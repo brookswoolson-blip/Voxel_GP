@@ -311,7 +311,7 @@ let HM,CM,CM2,CM4,SURF,NIDX,SOLID,BAND,PITS,CURB,GRAV,CA,SA,TBT,BANDR=8,GRASS=[7
 const hills=(x,y)=>Math.sin(x*.0041+1.3)*Math.cos(y*.0036+.4)*16+Math.sin((x+y)*.0093)*6+Math.sin(x*.021-y*.017)*2.2;
 const forest=(x,y)=>Math.sin(x*.013)+Math.sin(y*.011+2)+Math.sin((x-y)*.0071+1);
 const hash=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296};
-const step=()=>new Promise(r=>setTimeout(r,16));
+const step=()=>{musicTick(6);return new Promise(r=>setTimeout(r,16))};   // queue music ahead before each heavy chunk of work
 const inRange=(i,r)=>r&&(r.from!=null?(i>=r.from*N&&i<r.to*N):(i>=N+r.a||i<r.b));
 // kinds: 0 grass 1 asphalt 2 curb 3 gravel 4 tree 5 stand 6 wall 7 pit 8 building 9 line 10 checker 11 crop 12 custom colour 13 water
 const THEMES={
@@ -1627,7 +1627,7 @@ function startAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkit
   o1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(eg);eg.connect(ac.destination);o1.start();o2.start()}catch(e){ac=null}}
 function engine(rpm,mph){if(!ac)return;const f=34+rpm*190+mph*.12,t=ac.currentTime;
   o1.frequency.setTargetAtTime(f,t,.05);o2.frequency.setTargetAtTime(f/2,t,.05);
-  eg.gain.setTargetAtTime(muted||paused||!running?0:.045+(keys.up?.025:0),t,.08)}
+  eg.gain.setTargetAtTime(muted||paused||!running||$('start').style.display!=='none'?0:.045+(keys.up?.025:0),t,.08)}
 
 /* ---------- Menu music: an original 16-bit synthwave theme, played by the game's own synthesizer ----------
    Plays only while the main menu or pause menu is showing. It fades in when a menu opens, fades out quickly when you race,
@@ -1649,31 +1649,30 @@ const sec=(name,lead,drums,pad)=>PROG[name].forEach((ch,k)=>SONG.push({ch,lead:l
 sec('i',null,1,false);sec('v','v',2,false);sec('c','c',3,true);sec('b',null,0,true);sec('v','v',2,false);sec('c','c',3,true);
 const LOOP_BAR=4;
 const mtof=m=>440*Math.pow(2,(m-69)/12);
+let mc=null;   // the context the synth writes into: an offline one, so the theme is rendered once ahead of time
 function musicInit(){
-  if(MUS.gain||!ac)return;
-  MUS.gain=ac.createGain();MUS.gain.gain.value=0;MUS.gain.connect(ac.destination);
-  // 80s echo for the lead and a short hall for snare and lead
-  const d=ac.createDelay(1);d.delayTime.value=STEP*3;const fb=ac.createGain();fb.gain.value=.32;const dl=ac.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2600;
-  d.connect(dl);dl.connect(fb);fb.connect(d);dl.connect(MUS.gain);MUS.fx=d;
-  const rv=ac.createConvolver(),len=ac.sampleRate*1.6|0,ir=ac.createBuffer(2,len,ac.sampleRate);
-  for(let c=0;c<2;c++){const ch=ir.getChannelData(c);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
-  rv.buffer=ir;const rg=ac.createGain();rg.gain.value=.28;rv.connect(rg);rg.connect(MUS.gain);MUS.rev=rv;
   // 25% pulse wave, the classic console lead tone
   const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)im[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*.25);
-  MUS.pulse=ac.createPeriodicWave(re,im);
-  const nb=ac.createBuffer(1,ac.sampleRate*.5|0,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;MUS.noise=nb}
+  MUS.pulse=mc.createPeriodicWave(re,im);
+  const nb=mc.createBuffer(1,mc.sampleRate*.5|0,mc.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;MUS.noise=nb;
+  const len=mc.sampleRate*1.6|0,ir=mc.createBuffer(2,len,mc.sampleRate);
+  for(let c=0;c<2;c++){const ch=ir.getChannelData(c);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}MUS.ir=ir}
+function musicFx(){  // 80s echo for the lead and a short hall for snare and lead, feeding the current output
+  const d=mc.createDelay(1);d.delayTime.value=STEP*3;const fb=mc.createGain();fb.gain.value=.32;const dl=mc.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2600;
+  d.connect(dl);dl.connect(fb);fb.connect(d);dl.connect(MUS.gain);MUS.fx=d;
+  const rv=mc.createConvolver();rv.buffer=MUS.ir;const rg=mc.createGain();rg.gain.value=.28;rv.connect(rg);rg.connect(MUS.gain);MUS.rev=rv}
 function tone(t,dur,f,type,vol,{cut=4000,att=.005,rel=.06,send=0,verb=0,vib=0}={}){
-  const o=ac.createOscillator();if(type==='pulse')o.setPeriodicWave(MUS.pulse);else o.type=type;o.frequency.setValueAtTime(f,t);
-  if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*vib,t+Math.min(.25,dur));l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+rel)}
-  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;const g=ac.createGain();
+  const o=mc.createOscillator();if(type==='pulse')o.setPeriodicWave(MUS.pulse);else o.type=type;o.frequency.setValueAtTime(f,t);
+  if(vib){const l=mc.createOscillator(),lg=mc.createGain();l.frequency.value=5.5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*vib,t+Math.min(.25,dur));l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+rel)}
+  const lp=mc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;const g=mc.createGain();
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setValueAtTime(vol,t+Math.max(att,dur-.01));g.gain.linearRampToValueAtTime(0,t+dur+rel);
-  o.connect(lp);lp.connect(g);g.connect(MUS.gain);if(send){const s=ac.createGain();s.gain.value=send;g.connect(s);s.connect(MUS.fx)}
-  if(verb){const s=ac.createGain();s.gain.value=verb;g.connect(s);s.connect(MUS.rev)}
+  o.connect(lp);lp.connect(g);g.connect(MUS.gain);if(send){const s=mc.createGain();s.gain.value=send;g.connect(s);s.connect(MUS.fx)}
+  if(verb){const s=mc.createGain();s.gain.value=verb;g.connect(s);s.connect(MUS.rev)}
   o.start(t);o.stop(t+dur+rel+.02)}
-function noiseHit(t,dur,vol,hp,verb=0){const s=ac.createBufferSource();s.buffer=MUS.noise;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp;
-  const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(MUS.gain);
-  if(verb){const v=ac.createGain();v.gain.value=verb;g.connect(v);v.connect(MUS.rev)}s.start(t);s.stop(t+dur+.02)}
-function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
+function noiseHit(t,dur,vol,hp,verb=0){const s=mc.createBufferSource();s.buffer=MUS.noise;const f=mc.createBiquadFilter();f.type='highpass';f.frequency.value=hp;
+  const g=mc.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(MUS.gain);
+  if(verb){const v=mc.createGain();v.gain.value=verb;g.connect(v);v.connect(MUS.rev)}s.start(t);s.stop(t+dur+.02)}
+function kick(t){const o=mc.createOscillator(),g=mc.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
   g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(MUS.gain);o.start(t);o.stop(t+.32)}
 function playStep(gs,t){                                     // one sixteenth of the song
   const bar=Math.floor(gs/16)%SONG.length,s=gs%16,B=SONG[bar],[root,tones]=CH[B.ch];
@@ -1685,17 +1684,29 @@ function playStep(gs,t){                                     // one sixteenth of
   if(B.drums){if(s%4===0&&(B.drums>1||s%8===0))kick(t);
     if(B.drums>1&&(s===4||s===12))noiseHit(t,.22,.32,900,.9);                         // big gated-style snare
     if(s%2===0)noiseHit(t,.04,.07,7000);if(B.drums>2&&s%4===2)noiseHit(t,.16,.06,6000)}}
-function musicTick(){
-  if(!ac)return;musicInit();
-  const want=$('start').style.display!=='none'&&!muted,now=ac.currentTime,g=MUS.gain.gain;
-  if(want&&!MUS.on){MUS.on=true;MUS.stopAt=0;MUS.next=now+.06;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(.3,now+1.6)}   // fade in
-  else if(!want&&MUS.on&&!MUS.stopAt){MUS.stopAt=now+.3;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+.3)}     // quick fade out
-  if(!MUS.on)return;
-  if(MUS.stopAt){if(now>=MUS.stopAt){MUS.on=false;MUS.stopAt=0}return}               // paused: the song position is kept for next time
-  while(MUS.next<now+.15){playStep(MUS.step,MUS.next);MUS.step++;if(MUS.step>=SONG.length*16)MUS.step=LOOP_BAR*16;MUS.next+=STEP}}
+// Notes are scheduled on the audio clock well ahead of time (about a second, and several seconds before a track
+// build freezes the page), so loading a track or scrolling the menu doesn't starve the music. Each stretch of playing
+// has its own output, so notes already queued past a fade-out are cut off cleanly and nothing doubles up when it resumes.
+const SONG_STEPS=SONG.length*16,LOOP_STEPS=SONG_STEPS-LOOP_BAR*16;
+const songStep=k=>k<SONG_STEPS?k:LOOP_BAR*16+(k-SONG_STEPS)%LOOP_STEPS;
+let musK=0,musNext=0,musOut=null,musAhead=1;
+function musicTick(extra){
+  if(!ac)return;mc=ac;if(!MUS.pulse)musicInit();
+  const want=$('start').style.display!=='none'&&!muted,now=ac.currentTime;
+  if(want&&!musOut){                                                                    // fade in, carrying on where it left off
+    musOut=ac.createGain();musOut.connect(ac.destination);MUS.gain=musOut;musicFx();
+    musOut.gain.setValueAtTime(0,now);musOut.gain.linearRampToValueAtTime(.3,now+1.6);musNext=now+.06}
+  else if(!want&&musOut){                                                               // quick fade out; keep the place for next time
+    const end=now+.3,o=musOut;o.gain.cancelScheduledValues(now);o.gain.setValueAtTime(o.gain.value,now);o.gain.linearRampToValueAtTime(0,end);
+    musK=Math.max(0,musK-Math.max(0,Math.ceil((musNext-end)/STEP)));                   // un-queue the steps after the fade
+    setTimeout(()=>o.disconnect(),(end-now)*1000+80);musOut=null}
+  if(!musOut)return;
+  if(musNext<now){const miss=Math.ceil((now-musNext)/STEP);musK+=miss;musNext+=miss*STEP}  // page froze longer than the queue: skip, don't pile up
+  const ahead=extra||musAhead;
+  while(musNext<now+ahead){playStep(songStep(musK),musNext);musK++;musNext+=STEP}}
 // browsers only allow sound after you click or press a key: start it on the first one
 addEventListener('pointerdown',()=>startAudio(),{capture:true});addEventListener('keydown',()=>startAudio(),{capture:true});
-setInterval(musicTick,50);
+setInterval(()=>musicTick(),100);
 
 /* ---------- Input & loop ---------- */
 const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
@@ -1724,7 +1735,7 @@ function renderTrackList(){
 async function loadTrack(id){
   const go=$('go'),T=TRACKS.find(t=>t.id===id);building=true;go.disabled=true;
   running=false;paused=false;racing=false;countdown=0;TRK=T;
-  buildTrack(T);await buildWorld(T,s=>go.textContent=s);buildMinimap();buildAI();buildBoards(T);
+  musicTick(6);buildTrack(T);await buildWorld(T,s=>go.textContent=s);musicTick(6);buildMinimap();buildAI();buildBoards(T);
   if(!cars.length)buildCars(s=>go.textContent=s);else gridUp();
   best=loadBest(T);loadedId=id;standT=0;
   $('tlname').textContent=T.name;$('tlinfo').textContent=T.place+' · '+T.info;$('tnote').textContent=T.note;$('ctitle').textContent='Voxel Grand Prix';
