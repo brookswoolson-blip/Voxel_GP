@@ -185,9 +185,9 @@ const BIR_POLY=[[193,230,0,'','Front straight'],[546,651,200,'Turn 1',''],[842,5
 // Road Atlanta (Grand Prix circuit, 1998–): clockwise. [x, y, corner radius, corner name, name of the straight after it]
 const RATL_POLY=[[0,0,0,'','Front straight'],[400,0,120,'Turn 1','Turn 1'],[660,-90,70,'Turn 2','Turn 2'],[830,-100,55,'Turns 3–5 · The Esses','Turns 3–5 · The Esses'],
  [910,-220,55,'Turns 3–5 · The Esses','Turns 3–5 · The Esses'],[1020,-260,50,'Turns 3–5 · The Esses','Turns 3–5 · The Esses'],[1130,-430,90,'Turn 6','Turn 6'],[1060,-640,24,'Turn 7','Back straight'],
- [560,-680,500,'Turn 8','Back straight'],[150,-650,500,'Turn 9','Back straight'],[-180,-560,18,'Turn 10a','Turn 10a'],[-230,-600,18,'Turn 10b','Turn 10b'],
+ [560,-680,500,'Turn 8','Back straight'],[150,-650,500,'Turn 9','Back straight'],[-180,-560,18,'Turn 10A','Turn 10A'],[-230,-600,18,'Turn 10B','Turn 10B'],
  [-330,-470,80,'Turn 11','Turn 11'],[-360,0,105,'Turn 12','Front straight']];
-// heights (m) through the lap: up to the Turn 2 crest, down the Esses, up to Turn 7, down the back straight to 10a/10b,
+// heights (m) through the lap: up to the Turn 2 crest, down the Esses, up to Turn 7, down the back straight to 10A/10B,
 // over the Turn 11 rise and down through Turn 12
 const RATL_H=[[0,0,8],[400,0,18],[660,-90,30],[830,-100,26],[910,-220,18],[1020,-260,12],[1130,-430,10],[1060,-640,16],[560,-680,10],
  [150,-650,4],[-180,-560,0],[-230,-600,0],[-330,-470,8],[-360,0,3],[380,-330,14],[-600,-250,6],[1350,-200,14]];
@@ -239,7 +239,7 @@ const TRACKS=[
   note:'Approximate classic layout (no chicanes) built from published facts: Big Bend, the Lefthander and Righthander, No Name Straight, the Uphill, the Downhill and West Bend, about 21 m of climb; not survey-exact.'},
  {id:'ratl',boards:'yd',name:'Road Atlanta',place:'Braselton, Georgia',info:'2.54 mi · 12 turns · clockwise',poly:RATL_POLY,scale:1.086,half:6.5,theme:'forest',ground:ratlGround,
   pit:{side:1,a:-260,b:200},stands:[{side:-1,a:-220,b:160}],
-  note:'Approximate Grand Prix layout built from published facts (2.54 mi, 12 turns, uphill Turn 1 to the Turn 2 crest, the Esses, slow Turn 7 onto the long downhill back straight, the 10a/10b chicane, downhill Turn 12, about 30 m of elevation change); not survey-exact.'},
+  note:'Approximate Grand Prix layout built from published facts (2.54 mi, 12 turns, uphill Turn 1 to the Turn 2 crest, the Esses, slow Turn 7 onto the long downhill back straight, the 10A/10B chicane, downhill Turn 12, about 30 m of elevation change); not survey-exact.'},
  {id:'brainerd',boards:'yd',name:'Brainerd International Raceway',place:'Brainerd, Minnesota',info:'3.1 mi · 10 turns · Donnybrooke course',poly:BIR_POLY,scale:1.14,half:7.5,theme:'forest',ground:(x,y)=>Math.sin(x*.003)*1.5+Math.cos(y*.0025)*1.5,
   pit:{side:1,a:-300,b:200},stands:[{side:-1,a:-400,b:300}],
   note:'Approximate Donnybrooke layout built from published facts (3.1 mi, 10 turns, near-mile drag-strip straight into the flat-out 60° Turn 1, carousel before the straight); not survey-exact.'}];
@@ -343,7 +343,7 @@ async function buildWorld(T,say){
   const th=THEMES[T.theme],M2=MAP*MAP,R=36,R2=R*R;
   // perimeter fence: just outside the bleachers and paddock buildings (they reach 33 m + track half-width - 6 from the centreline)
   const DF=T.street?0:37+(HALF-6),RD=Math.max(R,DF+3),RD2=RD*RD;
-  const dist=new Float32Array(M2).fill(1e9);NIDX=new Uint16Array(M2).fill(65535);
+  const dist=new Float32Array(M2).fill(1e9);NIDX=new Uint16Array(M2).fill(65535);STANDM=new Uint8Array(M2);GRZ=new Uint8Array(M2);
   say('Laying asphalt…');await step();
   for(let i=0;i<N;i++){const cx=TX[i],cy=TY[i];
     const xa=Math.max(0,(cx-RD)|0),xb=Math.min(MAP-1,(cx+RD)|0),ya=Math.max(0,(cy-RD)|0),yb=Math.min(MAP-1,(cy+RD)|0);
@@ -373,7 +373,7 @@ async function buildWorld(T,say){
       else if(pit&&d<10.6+q){kind[o]=6;h+=1.1}
       else if(pit&&d<21+q){kind[o]=7;SURF[o]=0}
       else if(pit&&d<33+q&&i>N+T.pit.a+100&&i<N-40){kind[o]=8;h=tz+6.5+(d>31+q?.6:0)}
-      else if(T.stands&&d>15+q&&d<33+q&&T.stands.some(s=>inRange(i,s)&&side*s.side>0)){const st=T.stands.find(s=>inRange(i,s)&&side*s.side>0);kind[o]=5;h=tz+1.2+(d-15-q)*(st.slope||.55)}
+      else if(T.stands&&d>15+q&&d<33+q&&T.stands.some(s=>inRange(i,s)&&side*s.side>0)){const st=T.stands.find(s=>inRange(i,s)&&side*s.side>0);kind[o]=5;h=tz+1.2+(d-15-q)*(st.slope||.55);STANDM[o]=T.stands.indexOf(st)+1}
       else if(T.oval&&side<0&&d<HALF+5){kind[o]=7;SURF[o]=0}                         // apron
       else if(Math.abs(c)>1/70&&side*Math.sign(c)<0&&d>7.7&&d<20){kind[o]=3;SURF[o]=2}
     }else if(bil(cD,x,y)>46){
@@ -389,6 +389,7 @@ async function buildWorld(T,say){
     if((y&255)===255){say('Building the scenery… '+Math.round(y/MAP*100)+'%');await step()}}
   if(T.scenery)await T.scenery({kind,OVC,dist,say});
   buildFence(T,kind,dist,DF,(x,y)=>bil(cH,x,y));
+  if(DF>0){const D=DF*DF;for(let o=0;o<M2;o++)if(kind[o]===0&&dist[o]<D)GRZ[o]=1}             // mown grass, track to fence
   // the track band (asphalt, lines, curbs, walls, apron, pit wall) is drawn analytically from the exact distance to the centreline
   PITS=new Int8Array(N);CURB=new Uint8Array(N);GRAV=new Int8Array(N);CA=new Float32Array(N);SA=new Float32Array(N);TBT=new Float32Array(N);
   for(let i=0;i<N;i++){CA[i]=Math.cos(TA[i]);SA[i]=Math.sin(TA[i]);TBT[i]=Math.tan(TB[i])}
@@ -464,7 +465,7 @@ function maxPass(src,dst,off,r,horiz,min){            // sliding-window max (or 
 function buildObjMips(){
   const M2=MAP*MAP,A=new Float32Array(M2),B=new Float32Array(M2),dxs=new Int8Array(M2),dys=new Int8Array(M2);
   maxPass(HM,A,null,5,true,true);maxPass(A,B,null,5,false,true);          // local ground level (min filter)
-  const E=new Float32Array(M2);for(let o=0;o<M2;o++)E[o]=HM[o]-B[o]>2&&!FENCE[o]?HM[o]:-1e4;   // fence posts are too thin to spread   // only tall things: not walls, curbs or hills
+  const E=new Float32Array(M2);for(let o=0;o<M2;o++)E[o]=HM[o]-B[o]>2&&!FENCE[o]&&!STANDM[o]?HM[o]:-1e4;   // bleachers are drawn exactly instead   // fence posts are too thin to spread   // only tall things: not walls, curbs or hills
   for(let L=0;L<OBJR.length;L++){const r=OBJR[L];
     if(!EH[L]){EH[L]=new Uint16Array(M2);EO[L]=new Uint16Array(M2)}
     maxPass(E,A,dxs,r,true,false);maxPass(A,B,dys,r,false,false);
@@ -1527,6 +1528,31 @@ function asphalt(px,py,side,i){
   let rub=0;const dl=side-(LINE&&LINE.length===N?LINE[i]:0);if(dl>-1.42&&dl<1.42){const ru=1-dl*dl*.5;rub=ru*ru*13}   // rubber on the racing line
   let sm=0;if(FP<1.5){const dj=Math.abs((side<0?-side:side)-HALF*.34);if(dj<.07)sm=(1-dj/.07)*Math.min(1,.12/FP)*8}       // paving seams
   return 87+grain+tex-rub-sm}
+// Bleachers, drawn exactly: rows 0.8 m deep stepping up the slope, each with a concrete tread, blue seats and a darker
+// riser, and a concrete aisle every 14 m. Further away (once a row is smaller than a pixel or two) the rows blend into
+// their average colour on a smooth slope, so they stay sharp near and calm far, with no smearing or shimmer.
+let STANDM=new Uint8Array(1),GRZ=new Uint8Array(1),DZ=1;
+const ST_SEAT=[56,98,164],ST_TREAD=[150,156,166],ST_RISE=[104,108,116],ST_AISLE=[176,176,170];
+function standLook(o,px,py){
+  const i=NIDX[o];if(i===65535)return false;
+  const ca=CA[i],sa=SA[i],dx=px-TX[i],dy=py-TY[i],side=dx*ca+dy*sa,d=side<0?-side:side,q=HALF-6,dd=d-15-q;if(dd<0)return false;
+  const st=TRK.stands[STANDM[o]-1],sl=st.slope||.55,tz=TH[i]+(side>HALF?HALF:side<-HALF?-HALF:side)*TBT[i],RD=.8;
+  const along=dx*sa-dy*ca+i*TLEN/N,aisle=((along%14)+14)%14<1.3,top=aisle?ST_AISLE:ST_TREAD,av=aisle?ST_AISLE:ST_SEAT;
+  const ar=av[0]*.5+top[0]*.5,ag=av[1]*.5+top[1]*.5,ab=av[2]*.5+top[2]*.5;               // what a whole row averages to
+  let r=ar,g=ag,b=ab;
+  if(dd<.3){r=g=b=174;PH=tz+1.2}                                                             // concrete front wall
+  else{const e=dd-.3,rows=e/RD,r0=rows|0,fr=rows-r0,rw=DZ/RD;                               // rw: one ray step, in rows
+    if(rw<.5){                                                                                // rows visible: steps with treads, seats, risers
+      const riser=fr<Math.max(.07,rw),cl=riser?ST_RISE:!aisle&&fr>.5?ST_SEAT:top,k=rw<.2?0:(rw-.2)/.3;
+      r=cl[0]+(ar-cl[0])*k;g=cl[1]+(ag-cl[1])*k;b=cl[2]+(ab-cl[2])*k;PH=tz+1.2+(rw<.35?r0*RD*sl:e*sl)}
+    else PH=tz+1.2+e*sl}
+  PC=(0xff000000|((b|0)<<16)|((g|0)<<8)|(r|0))>>>0;return true}
+// Mown grass from the track out to the fence: diagonal mowing stripes and fine blade grain over the ground's own colour
+function grassDetail(c,px,py){
+  const st=((((px+py)|0)>>3)&1)*7-3.5;let gr=0;
+  if(FP<.3){const x=px*8,y=py*8;const g=FP<.045?texB(GTEX,9,511,x-.5,y-.5):GTEX[(((y|0)&511)<<9)|((x|0)&511)];gr=g*.09*(FP<.06?1:(.3-FP)/.24)}
+  const k=st+gr;let r=(c&255)+k*.6,g=((c>>8)&255)+k,b=((c>>16)&255)+k*.4;
+  return (0xff000000|((b<0?0:b>255?255:b|0)<<16)|((g<0?0:g>255?255:g|0)<<8)|(r<0?0:r>255?255:r|0))>>>0}
 function trackLook(o,px,py){
   const i=NIDX[o];if(i===65535)return false;
   const ca=CA[i],sa=SA[i],dx=px-TX[i],dy=py-TY[i];
@@ -1566,7 +1592,7 @@ function render(){
   while(z<ZF){
     const stp=z>240?2:1;
     let px=cam.x+(fx-rx*hw)*z,py=cam.y+(fy-ry*hw)*z;const sx=rx*2*hw*z/W*stp,sy=ry*2*hw*z/W*stp,inv=F/z;
-    const fog=z>F0?Math.min(1,(z-F0)/(ZF-F0)):0;FP=Math.max(.03,z/F*1.1);
+    const fog=z>F0?Math.min(1,(z-F0)/(ZF-F0)):0;FP=Math.max(.03,z/F*1.1);DZ=dz;
     const mip=z*kq,CMF=mip<32?CM:mip<100?CM2:CM4,CMO=mip<16?CM:mip<70?CM2:CM4;   // walls of tall things are seen edge-on: filter them sooner          // texture detail to match on-screen size
     const OL=dz<.7?-1:dz<2.6?0:dz<7.5?1:2,EHL=OL<0?null:EH[OL],EOL=OL<0?null:EO[OL];
     const FL=z>420?null:dz<1.1?FENCE:dz<2.6?FENW[0]:FENW[1],fa=(1-fog)*255;            // fence map for this ray step
@@ -1575,6 +1601,7 @@ function render(){
       if(px>=1&&py>=1&&px<MAP-2&&py<MAP-2){
         const q0=(py|0)*MAP+(px|0);
         if(z<BANDZ&&BAND[q0]&&trackLook(q0,px,py)){h=PH;c=PC}
+        else if(STANDM[q0]&&standLook(q0,px,py)){h=PH;c=PC}
         else{const qx=px-.5,qy=py-.5,ix=qx|0,iy=qy|0,tx=qx-ix,ty=qy-iy,o=iy*MAP+ix;
           const h0=HM[o],h1=HM[o+1],h2=HM[o+MAP],h3=HM[o+MAP+1];
           const mx=h0>h1?h0:h1,mx2=h2>h3?h2:h3,mn=h0<h1?h0:h1,mn2=h2<h3?h2:h3;
@@ -1584,7 +1611,8 @@ function render(){
           if(z<NEARC){const c0=CM[o],c1=CM[o+1],c2=CM[o+MAP],c3=CM[o+MAP+1];
           c=(0xff000000|((((c0>>16)&255)*w0+((c1>>16)&255)*w1+((c2>>16)&255)*w2+((c3>>16)&255)*w3)<<16)
             |((((c0>>8)&255)*w0+((c1>>8)&255)*w1+((c2>>8)&255)*w2+((c3>>8)&255)*w3)<<8)
-            |(((c0&255)*w0+(c1&255)*w1+(c2&255)*w2+(c3&255)*w3)|0))>>>0}else c=CMF[q0]}}}
+            |(((c0&255)*w0+(c1&255)*w1+(c2&255)*w2+(c3&255)*w3)|0))>>>0}else c=CMF[q0];
+          if(z<BANDZ&&GRZ[q0])c=grassDetail(c,px,py)}}}
       else{h=OUTH;c=OUTC}
       const hg=h;
       if(EHL&&px>=1&&py>=1&&px<MAP-2&&py<MAP-2){const q0=(py|0)*MAP+(px|0),e=EHL[q0];
@@ -1951,7 +1979,7 @@ function synthSfx(kind,seed,sr){
 function buildSfx(){if(SFX||!ac)return;SFX={};sfxOut=ac.createGain();sfxOut.gain.value=.5;sfxOut.connect(ac.destination);
   for(const k in SFXN){SFX[k]=[];for(let v=0;v<SFXN[k];v++){const d=synthSfx(k,v+1,ac.sampleRate),b=ac.createBuffer(1,d.length,ac.sampleRate);b.getChannelData(0).set(d);SFX[k].push(b)}}}
 function sfx(kind,x,y,vol){
-  if(!ac||muted||paused)return;if(!SFX)buildSfx();
+  if(!ac||muted||paused||$('start').style.display!=='none')return;                    // silent on every menu, like the engineif(!SFX)buildSfx();
   const dx=x-cam.x,dy=y-cam.y,dist=Math.hypot(dx,dy),g=vol*Math.max(0,1-dist/45);if(g<.03)return;
   const set=SFX[kind];let v=Math.floor(Math.random()*set.length);if(v===sfxLast[kind])v=(v+1+Math.floor(Math.random()*(set.length-1)))%set.length;sfxLast[kind]=v;
   const src=ac.createBufferSource(),gn=ac.createGain();src.buffer=set[v];src.playbackRate.value=.93+Math.random()*.14;gn.gain.value=g;
@@ -1959,13 +1987,15 @@ function sfx(kind,x,y,vol){
   node.connect(gn);gn.connect(sfxOut);src.start()}
 function engine(rpm,mph){if(!ac)return;const f=34+rpm*190+mph*.12,t=ac.currentTime;
   o1.frequency.setTargetAtTime(f,t,.05);o2.frequency.setTargetAtTime(f/2,t,.05);
-  eg.gain.setTargetAtTime(muted||paused||!running||$('start').style.display!=='none'?0:.045+(keys.up?.025:0),t,.08)}
+  const menu=muted||paused||!running||$('start').style.display!=='none';
+  eg.gain.setTargetAtTime(menu?0:.045+(keys.up?.025:0),t,.08);
+  if(sfxOut)sfxOut.gain.setTargetAtTime(menu?0:.5,t,.03)}                                 // collision sounds too
 
-/* ---------- Menu music: an original 16-bit synthwave theme, played by the game's own synthesizer ----------
+/* ---------- Menu music: six original 16-bit racing tunes, played by the game's own synthesizer ----------
    Plays only while the main menu or pause menu is showing. It fades in when a menu opens, fades out quickly when you race,
-   and carries on from where it stopped instead of starting over. */
+   and carries on from where it stopped instead of starting over. The songs play in order, each fading into the next. */
 const MUS={on:false,gain:null,fx:null,rev:null,step:0,next:0,stopAt:0,pulse:null,noise:null};
-const BPM=112,STEP=60/BPM/4;                                  // sixteenth notes
+const BPM=112;let STEP=60/BPM/4;                             // sixteenth notes (of the song playing now)
 // chords (bass root, chord tones) in D minor: Dm, Bb, F, C, Gm, A
 const CH={Dm:[38,[62,65,69]],Bb:[34,[58,62,65]],F:[41,[65,69,72]],C:[36,[60,64,67]],Gm:[43,[62,67,70]],A:[33,[61,64,69]]};
 const PROG={i:['Dm','Bb','F','C'],v:['Dm','Bb','F','C','Dm','Bb','F','C'],c:['Bb','C','Dm','Dm','Bb','C','F','A'],b:['Gm','Bb','Dm','C']};
@@ -1979,7 +2009,48 @@ const LEAD={
 const SONG=[];
 const sec=(name,lead,drums,pad)=>PROG[name].forEach((ch,k)=>SONG.push({ch,lead:lead?LEAD[lead][k]:null,drums,pad,arp:true}));
 sec('i',null,1,false);sec('v','v',2,false);sec('c','c',3,true);sec('b',null,0,true);sec('v','v',2,false);sec('c','c',3,true);
-const LOOP_BAR=4;
+// the five other songs: chords as [bass root, chord tones], melodies one bar per string as note.length (sixteenths)
+const NN=n=>{const m=/^([A-G])([#b]?)(-?\d)$/.exec(n);return 12*(+m[3]+1)+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
+const MEL=(...bars)=>bars.map(b=>{const o=[];let st=0;for(const tk of b.split(' ')){const p=tk.lastIndexOf('.'),l=+tk.slice(p+1);if(tk.slice(0,p)!=='-')o.push([st,l,NN(tk.slice(0,p))]);st+=l}
+  if(st!==16)throw Error('melody bar '+b);return o});
+const MK=(r,a,b,c)=>[r,[NN(a),NN(b),NN(c)]];
+function FORM(intro,verse,chorus,bridge,vl,cl,bd){const o=[],S=(prog,lead,drums,pad)=>prog.forEach((ch,k)=>o.push({ch,lead:lead?lead[k]:null,drums,pad,arp:true}));
+  S(intro,null,1,false);S(verse,vl,2,false);S(chorus,cl,3,true);S(bridge,null,bd,true);S(verse,vl,2,false);S(chorus,cl,3,true);return o}
+const TUNES=[
+ {name:'Green Flag',bpm:BPM,ch:CH,bars:SONG,bass:0,arp:[0,1,2,1,0,2,1,2],lead:'pulse',lv:.085,lc:5200},
+ {name:'Pole Position',bpm:138,bass:0,arp:[0,1,2,1,0,2,1,2],lead:'pulse',lv:.085,lc:5200,hat:true,
+  ch:{Am:MK(33,'C4','E4','A4'),F:MK(41,'C4','F4','A4'),C:MK(36,'C4','E4','G4'),G:MK(43,'B3','D4','G4'),Em:MK(40,'B3','E4','G4'),Dm:MK(38,'D4','F4','A4'),E:MK(40,'B3','E4','G#4')},
+  bars:FORM(['Am','F','C','G'],['Am','F','C','G','Am','F','C','G'],['F','G','Am','Am','F','G','E','E'],['Dm','Em','F','G'],
+   MEL('A4.2 C5.2 E5.4 D5.2 C5.2 D5.4','C5.6 A4.2 F5.8','E5.2 G5.2 E5.2 C5.2 D5.4 E5.4','D5.8 B4.4 G4.4','A4.2 C5.2 E5.4 D5.2 C5.2 A5.4','G5.4 F5.4 E5.4 C5.4','E5.2 G5.2 C6.4 B5.4 G5.4','B5.12 A5.2 B5.2'),
+   MEL('C6.6 A5.2 F5.4 A5.4','D6.6 B5.2 G5.4 B5.4','C6.4 B5.4 A5.4 E5.4','A5.12 -.4','F5.4 A5.4 C6.6 A5.2','G5.4 B5.4 D6.6 B5.2','B5.8 G#5.4 E5.4','G#5.12 B5.4'),1)},
+ {name:'Neon Straightaway',bpm:118,bass:2,arp:[0,2,1,2,0,2,1,2],lead:'pulse',lv:.08,lc:4200,
+  ch:{Em:MK(40,'B3','E4','G4'),C:MK(36,'C4','E4','G4'),G:MK(43,'B3','D4','G4'),D:MK(38,'D4','F#4','A4'),Bm:MK(35,'B3','D4','F#4'),Am:MK(45,'C4','E4','A4')},
+  bars:FORM(['Em','C','G','D'],['Em','C','G','D','Em','C','G','D'],['C','D','Bm','Em','C','D','Em','Em'],['Am','C','D','D'],
+   MEL('B4.4 E5.4 G5.6 F#5.2','E5.8 G5.4 E5.4','D5.4 G5.4 B5.6 A5.2','A5.12 F#5.4','B4.4 E5.4 G5.4 B5.4','C6.6 B5.2 G5.8','B5.4 A5.4 G5.4 D5.4','F#5.16'),
+   MEL('G5.6 E5.2 G5.4 C6.4','A5.6 F#5.2 A5.4 D6.4','B5.4 A5.4 F#5.4 D5.4','E5.4 G5.4 B5.8','C6.6 B5.2 G5.4 E5.4','F#5.6 A5.2 D6.8','B5.4 A5.4 G5.4 F#5.4','E5.16'),0)},
+ {name:'Apex Hunter',bpm:148,bass:1,arp:[0,1,2,1,0,2,1,2],lead:'pulse',lv:.085,lc:5200,hat:true,
+  ch:{Gm:MK(43,'D4','G4','Bb4'),Eb:MK(39,'Eb4','G4','Bb4'),Bb:MK(34,'D4','F4','Bb4'),F:MK(41,'C4','F4','A4'),Cm:MK(36,'C4','Eb4','G4'),D:MK(38,'D4','F#4','A4')},
+  bars:FORM(['Gm','Eb','Bb','F'],['Gm','Eb','Bb','F','Gm','Eb','Bb','F'],['Eb','F','Gm','Gm','Eb','F','D','D'],['Cm','Eb','F','F'],
+   MEL('G5.3 G5.3 A5.2 Bb5.4 A5.4','G5.6 F5.2 Eb5.8','F5.3 F5.3 G5.2 Bb5.4 D6.4','C6.8 A5.4 F5.4','G5.3 G5.3 A5.2 Bb5.4 D6.4','Eb6.6 D6.2 Bb5.8','D6.4 C6.4 Bb5.4 A5.4','A5.8 C6.8'),
+   MEL('G5.2 Bb5.2 Eb6.4 D6.4 Bb5.4','F5.2 A5.2 C6.4 Bb5.4 A5.4','Bb5.6 A5.2 G5.8','D5.4 G5.4 Bb5.4 D6.4','Eb6.6 D6.2 Bb5.8','C6.6 Bb5.2 A5.8','F#5.4 A5.4 D6.8','C6.4 A5.4 F#5.4 D5.4'),1)},
+ {name:'Checkered Sunset',bpm:128,bass:0,arp:[0,1,2,1,2,1,0,1],lead:'square',lv:.06,lc:3400,
+  ch:{D:MK(38,'D4','F#4','A4'),A:MK(33,'C#4','E4','A4'),Bm:MK(35,'B3','D4','F#4'),G:MK(43,'B3','D4','G4'),'F#m':MK(42,'C#4','F#4','A4'),Em:MK(40,'B3','E4','G4')},
+  bars:FORM(['D','A','Bm','G'],['D','A','Bm','G','D','A','Bm','G'],['G','A','F#m','Bm','G','A','D','D'],['Em','G','A','A'],
+   MEL('F#5.4 A5.4 D6.6 C#6.2','A5.8 E5.4 C#5.4','D5.4 F#5.4 B5.6 A5.2','G5.8 B5.4 D6.4','F#5.4 A5.4 D6.4 E6.4','C#6.6 B5.2 A5.8','B5.4 C#6.4 D6.4 F#5.4','G5.12 A5.4'),
+   MEL('B5.6 A5.2 G5.4 D6.4','C#6.6 B5.2 A5.4 E6.4','C#6.4 A5.4 F#5.4 A5.4','B5.6 C#6.2 D6.8','D6.4 B5.4 G5.4 B5.4','E6.4 C#6.4 A5.4 C#6.4','D6.12 C#6.4','D6.8 A5.4 F#5.4'),1)},
+ {name:'Redline',bpm:160,bass:2,arp:[0,1,2,0,1,2,0,1],lead:'square',lv:.06,lc:3800,hat:true,
+  ch:{Cm:MK(36,'C4','Eb4','G4'),Ab:MK(44,'C4','Eb4','Ab4'),Bb:MK(34,'D4','F4','Bb4'),G:MK(43,'B3','D4','G4'),Fm:MK(41,'C4','F4','Ab4')},
+  bars:FORM(['Cm','Ab','Bb','G'],['Cm','Ab','Bb','G','Cm','Ab','Bb','G'],['Ab','Bb','Cm','Cm','Ab','Bb','G','G'],['Fm','Ab','Bb','G'],
+   MEL('C5.2 C5.2 Eb5.2 C5.2 G5.4 F5.4','Eb5.6 C5.2 Ab5.8','D5.2 D5.2 F5.2 D5.2 Bb5.4 Ab5.4','G5.8 B5.8','C6.2 C6.2 Bb5.2 G5.2 Eb6.4 D6.4','C6.6 Bb5.2 Ab5.8','Bb5.4 D6.4 C6.4 Bb5.4','B5.12 D6.4'),
+   MEL('Eb6.6 C6.2 Ab5.8','F6.6 D6.2 Bb5.8','Eb6.4 D6.4 C6.4 G5.4','C6.16','Ab5.4 C6.4 Eb6.8','D6.4 F6.4 Bb5.8','B5.6 C6.2 D6.8','G5.4 B5.4 D6.4 F6.4'),2)}];
+// random order, each song once, then a fresh shuffle that never starts with the song that just ended
+function plNew(avoid){const o=[...TUNES.keys()];for(let i=o.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
+  if(o[0]===avoid){const j=1+(Math.random()*(o.length-1)|0);[o[0],o[j]]=[o[j],o[0]]}return o}
+let PLO=plNew(-1),PLI=0;
+const curTune=()=>TUNES[PLO[PLI]];
+// each song fades out over its last two bars and the next eases in over its first
+function songFade(t,k){const left=t.bars.length*16-k;let f=left<=32?(left-1)/32:1;if(k<16)f=Math.min(f,(k+1)/16);return f*f}
+let FADE=1,TN=curTune();
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 let mc=null;   // the context the synth writes into: an offline one, so the theme is rendered once ahead of time
 function musicInit(){
@@ -1993,7 +2064,7 @@ function musicFx(){  // 80s echo for the lead and a short hall for snare and lea
   const d=mc.createDelay(1);d.delayTime.value=STEP*3;const fb=mc.createGain();fb.gain.value=.32;const dl=mc.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2600;
   d.connect(dl);dl.connect(fb);fb.connect(d);dl.connect(MUS.gain);MUS.fx=d;
   const rv=mc.createConvolver();rv.buffer=MUS.ir;const rg=mc.createGain();rg.gain.value=.28;rv.connect(rg);rg.connect(MUS.gain);MUS.rev=rv}
-function tone(t,dur,f,type,vol,{cut=4000,att=.005,rel=.06,send=0,verb=0,vib=0}={}){
+function tone(t,dur,f,type,vol,{cut=4000,att=.005,rel=.06,send=0,verb=0,vib=0}={}){vol*=FADE;if(vol<1e-4)return;
   const o=mc.createOscillator();if(type==='pulse')o.setPeriodicWave(MUS.pulse);else o.type=type;o.frequency.setValueAtTime(f,t);
   if(vib){const l=mc.createOscillator(),lg=mc.createGain();l.frequency.value=5.5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*vib,t+Math.min(.25,dur));l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+rel)}
   const lp=mc.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;const g=mc.createGain();
@@ -2001,41 +2072,46 @@ function tone(t,dur,f,type,vol,{cut=4000,att=.005,rel=.06,send=0,verb=0,vib=0}={
   o.connect(lp);lp.connect(g);g.connect(MUS.gain);if(send){const s=mc.createGain();s.gain.value=send;g.connect(s);s.connect(MUS.fx)}
   if(verb){const s=mc.createGain();s.gain.value=verb;g.connect(s);s.connect(MUS.rev)}
   o.start(t);o.stop(t+dur+rel+.02)}
-function noiseHit(t,dur,vol,hp,verb=0){const s=mc.createBufferSource();s.buffer=MUS.noise;const f=mc.createBiquadFilter();f.type='highpass';f.frequency.value=hp;
-  const g=mc.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(MUS.gain);
+function noiseHit(t,dur,vol,hp,verb=0){if(FADE<1e-3)return;const s=mc.createBufferSource();s.buffer=MUS.noise;const f=mc.createBiquadFilter();f.type='highpass';f.frequency.value=hp;
+  const g=mc.createGain();g.gain.setValueAtTime(vol*FADE,t);g.gain.exponentialRampToValueAtTime(.001*FADE,t+dur);s.connect(f);f.connect(g);g.connect(MUS.gain);
   if(verb){const v=mc.createGain();v.gain.value=verb;g.connect(v);v.connect(MUS.rev)}s.start(t);s.stop(t+dur+.02)}
-function kick(t){const o=mc.createOscillator(),g=mc.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
-  g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(MUS.gain);o.start(t);o.stop(t+.32)}
-function playStep(gs,t){                                     // one sixteenth of the song
-  const bar=Math.floor(gs/16)%SONG.length,s=gs%16,B=SONG[bar],[root,tones]=CH[B.ch];
-  // octave-pumping bass, gritty like an FM chip
-  if(s%2===0)tone(t,STEP*1.7,mtof(root+(s%4===2?12:0)),'sawtooth',.16,{cut:900,rel:.03});
-  if(B.arp){const seq=[0,1,2,1,0,2,1,2];const m=tones[seq[s%8]]+(s%16>=8?12:0);tone(t,STEP*.9,mtof(m),'pulse',.045,{cut:3200,rel:.04,send:.25})}
+function kick(t){if(FADE<1e-3)return;const o=mc.createOscillator(),g=mc.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);
+  g.gain.setValueAtTime(.55*FADE,t);g.gain.exponentialRampToValueAtTime(.001*FADE,t+.3);o.connect(g);g.connect(MUS.gain);o.start(t);o.stop(t+.32)}
+function playStep(gs,t){                                     // one sixteenth of the song playing now (TN)
+  const T=TN,bar=Math.floor(gs/16)%T.bars.length,s=gs%16,B=T.bars[bar],[root,tones]=T.ch[B.ch];
+  // bass, gritty like an FM chip: octave-pumping eighths, a gallop, or driving sixteenths
+  if(T.bass===1){if(s%4!==1)tone(t,STEP*.85,mtof(root+(s%4===3?12:0)),'sawtooth',.15,{cut:1000,att:.004,rel:.02})}
+  else if(T.bass===2)tone(t,STEP*.8,mtof(root+(s%4===2?12:0)),'sawtooth',.13,{cut:950,att:.004,rel:.02});
+  else if(s%2===0)tone(t,STEP*1.7,mtof(root+(s%4===2?12:0)),'sawtooth',.16,{cut:900,rel:.03});
+  if(B.arp){const m=tones[T.arp[s%8]]+(s%16>=8?12:0);tone(t,STEP*.9,mtof(m),'pulse',.045,{cut:3200,rel:.04,send:.25})}
   if(B.pad&&s===0)for(const m of tones)tone(t,STEP*15.5,mtof(m-12),'sawtooth',.035,{cut:1400,att:.25,rel:.4,verb:.4});
-  if(B.lead)for(const[st,len,m]of B.lead)if(st===s)tone(t,STEP*len*.95,mtof(m),'pulse',.085,{cut:5200,att:.01,rel:.12,send:.45,verb:.3,vib:.012});
+  if(B.lead)for(const[st,len,m]of B.lead)if(st===s)tone(t,STEP*len*.95,mtof(m),T.lead,T.lv,{cut:T.lc,att:.01,rel:.12,send:.45,verb:.3,vib:.012});
   if(B.drums){if(s%4===0&&(B.drums>1||s%8===0))kick(t);
     if(B.drums>1&&(s===4||s===12))noiseHit(t,.22,.32,900,.9);                         // big gated-style snare
-    if(s%2===0)noiseHit(t,.04,.07,7000);if(B.drums>2&&s%4===2)noiseHit(t,.16,.06,6000)}}
+    if(s%2===0)noiseHit(t,.04,.07,7000);if(B.drums>2&&s%4===2)noiseHit(t,.16,.06,6000);
+    if(T.hat&&B.drums>1&&s%2===1)noiseHit(t,.03,.045,8000);
+    if(T.hat&&B.drums>2&&s===14&&bar%2===1)kick(t)}}                                    // a pickup kick into every other bar
 // Notes are scheduled on the audio clock well ahead of time (about a second, and several seconds before a track
 // build freezes the page), so loading a track or scrolling the menu doesn't starve the music. Each stretch of playing
 // has its own output, so notes already queued past a fade-out are cut off cleanly and nothing doubles up when it resumes.
-const SONG_STEPS=SONG.length*16,LOOP_STEPS=SONG_STEPS-LOOP_BAR*16;
-const songStep=k=>k<SONG_STEPS?k:LOOP_BAR*16+(k-SONG_STEPS)%LOOP_STEPS;
+function playAt(t){const tn=curTune();if(tn!==TN){TN=tn;if(MUS.fx)MUS.fx.delayTime.setValueAtTime(60/tn.bpm/4*3,t)}
+  STEP=60/tn.bpm/4;FADE=songFade(tn,musK);playStep(musK,t)}
+function musAdv(n){musK+=n;for(;;){const L=curTune().bars.length*16;if(musK<L)break;musK-=L;PLI++;if(PLI>=PLO.length){PLO=plNew(PLO[PLO.length-1]);PLI=0}}}
 let musK=0,musNext=0,musOut=null,musAhead=1;
 function musicTick(extra){
   if(!ac)return;mc=ac;if(!MUS.pulse)musicInit();
   const want=$('start').style.display!=='none'&&!muted,now=ac.currentTime;
   if(want&&!musOut){                                                                    // fade in, carrying on where it left off
     musOut=ac.createGain();musOut.connect(ac.destination);MUS.gain=musOut;musicFx();
-    musOut.gain.setValueAtTime(0,now);musOut.gain.linearRampToValueAtTime(.3,now+1.6);musNext=now+.06}
+    STEP=60/curTune().bpm/4;musOut.gain.setValueAtTime(0,now);musOut.gain.linearRampToValueAtTime(.3,now+1.6);musNext=now+.06}
   else if(!want&&musOut){                                                               // quick fade out; keep the place for next time
     const end=now+.3,o=musOut;o.gain.cancelScheduledValues(now);o.gain.setValueAtTime(o.gain.value,now);o.gain.linearRampToValueAtTime(0,end);
     musK=Math.max(0,musK-Math.max(0,Math.ceil((musNext-end)/STEP)));                   // un-queue the steps after the fade
     setTimeout(()=>o.disconnect(),(end-now)*1000+80);musOut=null}
   if(!musOut)return;
-  if(musNext<now){const miss=Math.ceil((now-musNext)/STEP);musK+=miss;musNext+=miss*STEP}  // page froze longer than the queue: skip, don't pile up
+  if(musNext<now){const miss=Math.ceil((now-musNext)/STEP);musAdv(miss);musNext+=miss*STEP}  // page froze longer than the queue: skip, don't pile up
   const ahead=extra||musAhead;
-  while(musNext<now+ahead){playStep(songStep(musK),musNext);musK++;musNext+=STEP}}
+  while(musNext<now+ahead){playAt(musNext);musAdv(1);musNext+=STEP}}
 // browsers only allow sound after you click or press a key: start it on the first one
 addEventListener('pointerdown',()=>startAudio(),{capture:true});addEventListener('keydown',()=>startAudio(),{capture:true});
 setInterval(()=>musicTick(),100);
