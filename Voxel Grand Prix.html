@@ -118,6 +118,7 @@ kbd{font:700 15px "Chakra Petch",sans-serif;background:#2a2f35;border-bottom:3px
 <label for="diff">Difficulty <output id="diffv"></output><input type="range" id="diff" min="0" max="4" step="1"></label>
 <label for="nlaps">Laps <output id="nlapsv"></output><input type="range" id="nlaps" min="1" max="25" step="1"></label>
 <label for="inmode">Controls<select id="inmode"><option value="kb">Keyboard</option><option value="pad">Xbox controller</option></select></label>
+<label for="physm">Handling<select id="physm"><option value="arcade">Arcade</option><option value="simcade">Simcade</option><option value="sim">Simulation</option></select></label>
 </div>
 <div class="keys" id="padkeys" hidden>
 <kbd>RT</kbd><span>Accelerate (analog)</span>
@@ -1221,46 +1222,46 @@ function buildFaces(m,col,vs,mode){ // mode 'body' = no wheels; a number = wheel
 
 /* ---------- Cars & race state ---------- */
 const CAR_DEFS=[
-  {name:'Fiero',cn:'red',m:FIERO,col:[200,16,46],vmax:220,acc:10.5,skill:0.97,bias:0},
-  {name:'Corvette',cn:'yellow',m:VETTE,col:[240,196,24],vmax:212,acc:10.9,skill:0.97,bias:-.6},
-  {name:'Mustang',cn:'blue',m:STANG,col:[30,72,178],vmax:206,acc:10.7,skill:0.98,bias:.5},
-  {name:'RX-8',cn:'stormy blue',m:RX8,col:[104,128,152],vmax:205,acc:10.7,skill:0.97,bias:-.2},
-  {name:'300ZX',cn:'bronze',m:ZXM,col:[150,96,52],vmax:200,acc:10.4,skill:0.97,bias:-.3},
-  {name:'Miata',cn:'mariner blue',m:MIATA,col:[26,62,146],vmax:182,acc:10.6,skill:0.98,bias:.3},
-  {name:'SLK',cn:'silver',m:SLKM,col:[184,188,194],vmax:190,acc:10.1,skill:0.99,bias:0},
-  {name:'Fiero',cn:'light blue',m:FIERO,col:[92,150,214],vmax:220,acc:10.5,skill:0.97,bias:.4},
-  {name:'Corvette',cn:'white',m:VETTE,col:[236,236,230],vmax:212,acc:10.9,skill:0.97,bias:.6},
-  {name:'RX-8',cn:'copper red',m:RX8,col:[142,54,36],vmax:205,acc:10.7,skill:0.97,bias:.4},
-  {name:'300ZX',cn:'teal',m:ZXM,col:[20,118,122],vmax:200,acc:10.4,skill:0.97,bias:.3},
-  {name:'Mustang',cn:'black',m:STANG,col:[30,30,34],vmax:206,acc:10.7,skill:0.98,bias:-.4},
-  {name:'Miata',cn:'crystal white',m:MIATA,col:[244,244,240],vmax:182,acc:10.6,skill:0.98,bias:-.3},
-  {name:'Fiero',cn:'gunmetal',m:FIERO,col:[88,92,100],vmax:220,acc:10.5,skill:0.97,bias:-.5},
-  {name:'SLK',cn:'navy',m:SLKM,col:[28,52,104],vmax:190,acc:10.1,skill:0.99,bias:.3},
-  {name:'S2000',cn:'New Formula red',m:S2K,col:[196,18,30],vmax:196,acc:10.8,skill:0.97,bias:.2},
-  {name:'S2000',cn:'Monte Carlo blue',m:S2K,col:[34,58,128],vmax:196,acc:10.8,skill:0.97,bias:-.2},
-  {name:'3000GT',cn:'Caracas red',m:GT3K,col:[170,22,32],vmax:210,acc:10.9,skill:0.97,bias:-.4},
-  {name:'3000GT',cn:'pearl white',m:GT3K,col:[236,234,226],vmax:210,acc:10.9,skill:0.97,bias:.4},
-  {name:'X1/9',cn:'yellow',m:X19,col:[236,180,32],vmax:176,acc:10.2,skill:0.98,bias:.1},
-  {name:'X1/9',cn:'red',m:X19,col:[188,32,28],vmax:176,acc:10.2,skill:0.98,bias:-.1},
-  {name:'Esprit',cn:'white',m:ESPRIT,col:[238,238,232],vmax:214,acc:11.0,skill:0.97,bias:.5},
-  {name:'Esprit',cn:'racing green',m:ESPRIT,col:[22,78,50],vmax:214,acc:11.0,skill:0.97,bias:-.5},
-  {name:'Countach',cn:'giallo yellow',m:CNTCH,col:[244,200,20],vmax:220,acc:11.2,skill:0.97,bias:.3},
-  {name:'Countach',cn:'rosso red',m:CNTCH,col:[180,16,22],vmax:220,acc:11.2,skill:0.97,bias:-.3},
-  {name:'Niro',cn:'snow white pearl',m:NIRO,col:[240,240,236],vmax:154,acc:10.3,skill:0.98,bias:.2},
-  {name:'Niro',cn:'gravity blue',m:NIRO,col:[52,66,92],vmax:154,acc:10.3,skill:0.98,bias:-.2},
-  {name:'Leaf',cn:'maroon',m:LEAF,col:[104,22,34],vmax:148,acc:10.1,skill:0.98,bias:-.3},
-  {name:'Leaf',cn:'deep blue pearl',m:LEAF,col:[30,46,96],vmax:148,acc:10.1,skill:0.98,bias:.3},
-  {name:'HHR',cn:'cyber gray',m:HHR,col:[78,80,86],vmax:162,acc:9.9,skill:0.98,bias:.4},
-  {name:'HHR',cn:'victory red',m:HHR,col:[164,20,26],vmax:162,acc:9.9,skill:0.98,bias:-.4},
-  {name:'Pantera',cn:'rosso',m:PANTERA,col:[178,22,24],vmax:214,acc:11.0,skill:0.97,bias:.2},
-  {name:'Pantera',cn:'blu le mans',m:PANTERA,col:[30,64,150],vmax:214,acc:11.0,skill:0.97,bias:-.2},
-  {name:'MR2',cn:'super red',m:MR2,col:[192,22,30],vmax:184,acc:10.6,skill:0.98,bias:-.1},
-  {name:'MR2',cn:'solar yellow',m:MR2,col:[240,200,34],vmax:184,acc:10.6,skill:0.98,bias:.1}];
+  {name:'Fiero',cn:'red',m:FIERO,col:[200,16,46],vmax:112,acc:10.5,skill:0.97,bias:0},
+  {name:'Corvette',cn:'yellow',m:VETTE,col:[240,196,24],vmax:180,acc:10.9,skill:0.97,bias:-.6},
+  {name:'Mustang',cn:'blue',m:STANG,col:[30,72,178],vmax:145,acc:10.7,skill:0.98,bias:.5},
+  {name:'RX-8',cn:'stormy blue',m:RX8,col:[104,128,152],vmax:145,acc:10.7,skill:0.97,bias:-.2},
+  {name:'300ZX',cn:'bronze',m:ZXM,col:[150,96,52],vmax:148,acc:10.4,skill:0.97,bias:-.3},
+  {name:'Miata',cn:'mariner blue',m:MIATA,col:[26,62,146],vmax:117,acc:10.6,skill:0.98,bias:.3},
+  {name:'SLK',cn:'silver',m:SLKM,col:[184,188,194],vmax:155,acc:10.1,skill:0.99,bias:0},
+  {name:'Fiero',cn:'light blue',m:FIERO,col:[92,150,214],vmax:112,acc:10.5,skill:0.97,bias:.4},
+  {name:'Corvette',cn:'white',m:VETTE,col:[236,236,230],vmax:180,acc:10.9,skill:0.97,bias:.6},
+  {name:'RX-8',cn:'copper red',m:RX8,col:[142,54,36],vmax:145,acc:10.7,skill:0.97,bias:.4},
+  {name:'300ZX',cn:'teal',m:ZXM,col:[20,118,122],vmax:148,acc:10.4,skill:0.97,bias:.3},
+  {name:'Mustang',cn:'black',m:STANG,col:[30,30,34],vmax:145,acc:10.7,skill:0.98,bias:-.4},
+  {name:'Miata',cn:'crystal white',m:MIATA,col:[244,244,240],vmax:117,acc:10.6,skill:0.98,bias:-.3},
+  {name:'Fiero',cn:'gunmetal',m:FIERO,col:[88,92,100],vmax:112,acc:10.5,skill:0.97,bias:-.5},
+  {name:'SLK',cn:'navy',m:SLKM,col:[28,52,104],vmax:155,acc:10.1,skill:0.99,bias:.3},
+  {name:'S2000',cn:'New Formula red',m:S2K,col:[196,18,30],vmax:150,acc:10.8,skill:0.97,bias:.2},
+  {name:'S2000',cn:'Monte Carlo blue',m:S2K,col:[34,58,128],vmax:150,acc:10.8,skill:0.97,bias:-.2},
+  {name:'3000GT',cn:'Caracas red',m:GT3K,col:[170,22,32],vmax:159,acc:10.9,skill:0.97,bias:-.4},
+  {name:'3000GT',cn:'pearl white',m:GT3K,col:[236,234,226],vmax:159,acc:10.9,skill:0.97,bias:.4},
+  {name:'X1/9',cn:'yellow',m:X19,col:[236,180,32],vmax:112,acc:10.2,skill:0.98,bias:.1},
+  {name:'X1/9',cn:'red',m:X19,col:[188,32,28],vmax:112,acc:10.2,skill:0.98,bias:-.1},
+  {name:'Esprit',cn:'white',m:ESPRIT,col:[238,238,232],vmax:175,acc:11.0,skill:0.97,bias:.5},
+  {name:'Esprit',cn:'racing green',m:ESPRIT,col:[22,78,50],vmax:175,acc:11.0,skill:0.97,bias:-.5},
+  {name:'Countach',cn:'giallo yellow',m:CNTCH,col:[244,200,20],vmax:182,acc:11.2,skill:0.97,bias:.3},
+  {name:'Countach',cn:'rosso red',m:CNTCH,col:[180,16,22],vmax:182,acc:11.2,skill:0.97,bias:-.3},
+  {name:'Niro',cn:'snow white pearl',m:NIRO,col:[240,240,236],vmax:101,acc:10.3,skill:0.98,bias:.2},
+  {name:'Niro',cn:'gravity blue',m:NIRO,col:[52,66,92],vmax:101,acc:10.3,skill:0.98,bias:-.2},
+  {name:'Leaf',cn:'maroon',m:LEAF,col:[104,22,34],vmax:90,acc:10.1,skill:0.98,bias:-.3},
+  {name:'Leaf',cn:'deep blue pearl',m:LEAF,col:[30,46,96],vmax:90,acc:10.1,skill:0.98,bias:.3},
+  {name:'HHR',cn:'cyber gray',m:HHR,col:[78,80,86],vmax:150,acc:9.9,skill:0.98,bias:.4},
+  {name:'HHR',cn:'victory red',m:HHR,col:[164,20,26],vmax:150,acc:9.9,skill:0.98,bias:-.4},
+  {name:'Pantera',cn:'rosso',m:PANTERA,col:[178,22,24],vmax:173,acc:11.0,skill:0.97,bias:.2},
+  {name:'Pantera',cn:'blu le mans',m:PANTERA,col:[30,64,150],vmax:173,acc:11.0,skill:0.97,bias:-.2},
+  {name:'MR2',cn:'super red',m:MR2,col:[192,22,30],vmax:130,acc:10.6,skill:0.98,bias:-.1},
+  {name:'MR2',cn:'solar yellow',m:MR2,col:[240,200,34],vmax:130,acc:10.6,skill:0.98,bias:.1}];
 CAR_DEFS.forEach(d=>{d.cn=d.cn.replace(/(^|\s)\S/g,m=>m.toUpperCase());d.id=d.name+' · '+d.cn});   // colour names in Title Case
 const DIFF=['Easiest','Easy','Intermediate','Hard','Hardest'];
-const SET={car:'Fiero · Red',opp:14,diff:0,laps:5,input:'kb'};
+const SET={car:'Fiero · Red',opp:14,diff:0,laps:5,input:'kb',phys:'arcade'};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('vgp-setup')||'{}'))}catch(e){}
-{const m=CAR_DEFS.find(d=>d.id.toLowerCase()===String(SET.car).toLowerCase());SET.car=m?m.id:'Fiero · Red'}SET.opp=clamp(SET.opp|0,0,14);SET.diff=clamp(SET.diff|0,0,4);SET.laps=clamp(SET.laps|0||5,1,25);if(SET.input!=='pad')SET.input='kb';
+{const m=CAR_DEFS.find(d=>d.id.toLowerCase()===String(SET.car).toLowerCase());SET.car=m?m.id:'Fiero · Red'}SET.opp=clamp(SET.opp|0,0,14);SET.diff=clamp(SET.diff|0,0,4);SET.laps=clamp(SET.laps|0||5,1,25);if(SET.input!=='pad')SET.input='kb';if(!['arcade','simcade','sim'].includes(SET.phys))SET.phys='arcade';
 const css3=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
 const mkCar=(o)=>Object.assign({f:1,gm:1,x:0,y:0,z:0,h:0,v:0,steer:0,pitch:0,roll:0,idx:0,lastIdx:0,dIdx:0,prog:0,surf:0,braking:false,
   latT:0,stuck:0,offT:0,draft:0,push:0,sdA:0,sdV:0,wallT:0,wallCD:0,pt:0,pm:0,wd:0},o);
@@ -1287,11 +1288,13 @@ function buildCars(say){
 // slower cars get a little more grip to balance them against the fast ones: none at 220 mph, +6% at the slowest (148);
 // the AI corners a matching touch faster (corner speed goes with the square root of grip)
 const slowGrip=vmax=>1+.06*clamp((220-vmax)/72,0,1);
-function setupField(){
+function setupField(){PHYS_NOW=physMode();buildVL();
   const mine=CAR_DEFS.find(d=>d.id===SET.car),pool=CAR_DEFS.filter(d=>d!==mine);
   for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
   const f=1+.07*SET.diff,mk=(d,me)=>{const c=mkCar(Object.assign({},d,{model:d.name,name:me?'You · '+d.name:d.id,sw:css3(d.col),player:me}));
-    const k=me?1:f,gb=slowGrip(d.vmax);const wg=RAIN?RAIN_GRIP:1;c.f=k*Math.sqrt(gb*wg);c.gm=k*k*gb*wg;c.vms=d.vmax*0.44704*k;c.acc=d.acc*k;Object.assign(c,MESH.get(d.id));return c};
+    const k=me?1:f;Object.assign(c,MESH.get(d.id));physSetup(c,d,k);
+    // grip relative to the field: the car's own tyre grip, the rain, and (Arcade only) the small help for slower cars
+    const wg=RAIN?RAIN_GRIP:1,gb=(dynPhys()?1:slowGrip(d.vmax))*c.latg/.88;c.f=Math.sqrt(gb*wg);c.gm=gb*wg;return c};
   car=mk(mine,true);
   const opp=pool.slice(0,SET.opp).map(d=>mk(d,false));
   opp.splice(Math.ceil(SET.opp/2),0,car);cars=opp;
@@ -1304,7 +1307,7 @@ function setupField(){
 function rollSkills(){for(const c of cars)if(!c.player){const d=CAR_DEFS.find(e=>e.name===c.model);c.skill=(d?d.skill:.97)-Math.random()*.04}}
 function gridUp(){sceneVer++;rollSkills();
   cars.forEach((c,slot)=>{const gi=N-30-slot*10,lat=slot%2?2.8:-2.8;
-    place(c,gi,lat);c.latT=lat;c.prog=gi-N;c.pm=c.prog;c.pt=0;c.wallT=0;c.roll=0;c.braking=false;c.draft=0;c.push=0;c.sdA=0;c.sdV=0;
+    place(c,gi,lat);c.latT=lat;physReset(c);c.prog=gi-N;c.pm=c.prog;c.pt=0;c.wallT=0;c.roll=0;c.braking=false;c.draft=0;c.push=0;c.sdA=0;c.sdV=0;
     c.broken=false;c.parked=false;c.ghost=false;c.bdT=0;c.bdProg=c!==car&&Math.random()<BD_P?N*(.3+Math.random()*(RACE_LAPS-.6)):Infinity});
   SMOKE.length=0;SPRAY.length=0;noteQ.length=0;notePend.length=0;noteT=0;$('note').style.display='none';
   lapT=0;lapN=0;lapProg=0;armed=false;lastLap=null;ww=0;racing=false;finished=false;raceT=0;
@@ -1316,13 +1319,22 @@ function buildAI(){
   const sc=new Float32Array(N),R=35;
   for(let i=0;i<N;i++){let t=0;for(let j=-R;j<=R;j++)t+=TC[(i+j+N)%N];sc[i]=t/(2*R+1)}
   const LL=TRK.street?2.8:4.2;LINE=new Float32Array(N);for(let i=0;i<N;i++)LINE[i]=clamp(380*sc[i]-240*sc[(i+45)%N],-LL,LL);
-  // corner speed limits, then braking distances back up the track
-  const ds=TLEN/N,lat=31,dec=12.5;VL=new Float32Array(N);
-  for(let i=0;i<N;i++){const c=Math.abs(TC[i]),la=lat+9.8*Math.tan(TB[i]);VL[i]=c<1e-4?120:Math.min(120,(.12+Math.sqrt(.0144+4*c*la))/(2*c))}
-  for(let p=0;p<2;p++)for(let i=N-1;i>=0;i--){const n=VL[(i+1)%N];VL[i]=Math.min(VL[i],Math.sqrt(n*n+2*dec*ds))}
-}
+  buildVL()}
+// corner speed limits, then braking distances back up the track, for an average car under the chosen handling model
+// (each car then scales them by its own grip); the tyre models leave the CPU drivers a margin below the limit
+function buildVL(){if(!N)return;const ds=TLEN/N,dyn=dynPhys(),M=physM(),g=9.81;
+  const lat=dyn?.88*g*M.mu*(M.wear?.93:.95):31*1.15,dec=dyn?.88*g*M.mu*(M.wear?.92:.95):12.5*1.15;VL=new Float32Array(N);
+  // (the racing line uses the track's width, so its corners are wider than the centreline's: about 25% counted with the
+  // driving aids, 12% without them)
+  const rl=M.wear?.89:.8;
+  for(let i=0;i<N;i++){const c=Math.abs(TC[i])*(dyn?rl:1),la=lat+9.8*Math.tan(TB[i]);
+    VL[i]=c<1e-4?120:Math.min(120,dyn?Math.sqrt(la/c):(.12+Math.sqrt(.0144+4*c*la))/(2*c))}
+  // braking back up the track; on the tyre models a car still cornering has less grip left to brake with
+  for(let p=0;p<2;p++)for(let i=N-1;i>=0;i--){const n=VL[(i+1)%N];let d=dec;
+    if(dyn){const u=n*n*Math.abs(TC[i])*rl/lat;d=dec*Math.sqrt(Math.max(.2,1-u*u))}
+    VL[i]=Math.min(VL[i],Math.sqrt(n*n+2*d*ds))}}
 function place(c,i,lat=0){const nx=Math.cos(TA[i]),ny=Math.sin(TA[i]);
-  c.x=TX[i]+nx*lat;c.y=TY[i]+ny*lat;c.h=TA[i];c.v=0;c.steer=0;c.z=hAt(c.x,c.y);c.idx=c.lastIdx=i;c.stuck=0;c.offT=0}
+  c.x=TX[i]+nx*lat;c.y=TY[i]+ny*lat;c.h=TA[i];c.v=0;c.w=0;c.r=0;c.spinT=0;c.steer=0;c.z=hAt(c.x,c.y);c.idx=c.lastIdx=i;c.stuck=0;c.offT=0}
 function nearestIdx(c){const o=cell(c.x,c.y);if(o>=0&&NIDX[o]!==65535)return NIDX[o];
   let bd=1e12,bi=0;for(let i=0;i<N;i+=3){const dx=TX[i]-c.x,dy=TY[i]-c.y,d=dx*dx+dy*dy;if(d<bd){bd=d;bi=i}}return bi}
 const latOf=(c,i)=>(c.x-TX[i])*Math.cos(TA[i])+(c.y-TY[i])*Math.sin(TA[i]);
@@ -1354,7 +1366,8 @@ function airEffects(dt){
     c.draft+=(t.tow*sf-c.draft)*k;c.push+=(t.push*sf-c.push)*k;c.sdA+=(t.sdA*sf-c.sdA)*k;c.sdV+=(t.sdV*sf-c.sdV)*k})}
 // how the air changes a car's pull, drag, top speed and cornering grip
 const airPull=c=>2.2*c.draft+.5*c.push+.8*c.sdA,airDrag=c=>1.6*c.sdV,
-  vCap=c=>c.vms*(1+.07*c.draft+.015*c.push+.015*c.sdA),airGrip=c=>1-.06*c.draft;
+  vCap=c=>c.lim?c.vt:1e9,   // only a limited (or geared-out) car has a hard top speed; the rest find theirs against drag
+airGrip=c=>1-.06*c.draft;
 // small notices at the bottom, one at a time; things that happen in the same moment are ordered by priority (best lap first)
 let noteT=0;const noteQ=[],notePend=[];function note(t,prio=1){notePend.push([prio,t])}
 function flash(t){const m=$('msg');m.textContent=t;m.style.display='block';msgT=2.5}
@@ -1389,6 +1402,111 @@ function resolveWall(c,nx,ny){
   for(let k=0;k<8&&hitsWall(c,c.x,c.y,c.h);k++){const qx=c.x+n[0]*.06,qy=c.y+n[1]*.06;if(solidAt(qx,qy))break;c.x=qx;c.y=qy}   // ease off, never through
   c.wallT=.3}
 
+// ---- Arcade: the original handling (heading turned directly, as fast as the grip allows), with real power, weight and
+// drag, 15% more grip, and a slide layer: ask for more turn than the tyres give and they squeal and the car drifts a
+// little wide; brake hard or run onto the grass or a kerb while far over the limit and it may spin (a full turn,
+// travelling on the way it was going, then carrying on)
+function stepArcade(c,inp,dt,grip,slope,latS,surf){
+  const m=carMass(c);let v=c.v,a=0;const sg=Math.sign(v),G=PHYSM.arcade.grip;
+  let Fd=0;
+  if(v>=-.05){
+    if(inp.up){Fd=driveForce(c,Math.max(v,0),inp.up);a+=Fd/m+inp.up*airPull(c)}
+    if(inp.down)a-=inp.down*(v>.3?(14*grip+2)*c.gm*G:c.player?4:0);
+  }else{
+    if(inp.down)a-=inp.down*(v>-9?4:0);
+    if(inp.up)a+=inp.up*15;
+  }
+  a-=sg*(CRR*9.81+.5*RHO*c.CdA*v*v/m+airDrag(c)+(inp.up?0:.25+.6*Math.min(1,Math.abs(v)/c.vt)));   // rolling, air, and engine braking off throttle
+  if(surf===2)a-=sg*(5+.03*v*v);else if(surf>=3)a-=sg*(2.2+.012*v*v);
+  a-=9.8*slope;
+  let nv=v+a*dt;
+  if(!inp.up&&!inp.down&&v!==0&&Math.sign(nv)!==sg)nv=0;
+  if(inp.down&&v>0&&nv<0)nv=0;
+  if(inp.hold)nv=0;
+  if(inp.up&&v<0&&nv>0)nv=0;
+  const cp=vCap(c);if(nv>cp)nv=Math.max(cp,v-1e-3);
+  burn(c,Fd,Math.max(v,0),dt);
+  const sp=Math.abs(nv);
+  const bankHelp=9.8*Math.max(0,-Math.sign(c.steer)*latS);                       // leaning into a banked turn adds grip
+  if(c.spinT>0){                                                                   // mid-spin: rotate, slide on, scrub speed
+    const T=1.3,rate=2*Math.PI*2/T*(c.spinT/T);c.h+=c.spinDir*rate*dt;nv*=1-dt*.9;c.sq=1;c.spinT-=dt;
+    if(c.spinT<=0){c.spinT=0;c.h=c.spinVh}c.w*=1-dt*3}
+  else if(sp>.1){
+    const geo=2.6*Math.min(sp/4,1),gy=(34*grip*c.gm*G*airGrip(c)+bankHelp)/sp+.12,yaw=Math.min(geo,gy);
+    c.h+=c.steer*yaw*dt*Math.sign(nv);
+    const over=Math.max(0,Math.abs(c.steer)*geo/gy-1);                             // how far past the grip the wheel asks
+    let sq=sp>8?clamp(over/.7,0,1)*clamp((sp-8)/10,0,1):0;
+    if(inp.up>.7&&nv>0&&nv<9&&Fd/m>grip*9.81*(c.dr==='A'?1:c.dr==='R'?1-c.fr:c.fr)*1.05)sq=Math.max(sq,.5);   // wheelspin
+    if(inp.down>.8&&nv>15&&!c.abs)sq=Math.max(sq,.35);                              // locking up without ABS
+    c.sq=sq;
+    const wt=over>0?-Math.sign(c.steer)*Math.min(sp*.05,over*sp*.04):0;          // drift a little wide
+    c.w+=(wt-c.w)*Math.min(1,dt*3);
+    if(over>.6&&sp>22&&(inp.down>.5||surf>=2)&&Math.random()<dt*over*.8){c.spinT=1.3;c.spinDir=Math.sign(c.steer)||1;c.spinVh=c.h}}
+  else{c.sq=0;c.w=0}
+  c.v=Number.isFinite(nv)?Math.max(nv,-9):0;if(inp.hold){c.v=0;c.w=0}
+}
+// ---- Simcade and Simulation: a single-track ("bicycle") car on a tyre model, stepped four times per physics tick.
+// Slip angle at each axle gives the cornering force (rising to a peak at about 6 degrees, then falling away past it);
+// braking, power and cornering share each tyre's grip (the friction circle); weight moves forward under braking and
+// back under power; too much brake locks an axle, too much power spins one. Cars with or without ABS, traction
+// control and stability help as set by the model, and CPU drivers always modulate like ABS/TC.
+function stepTyres(c,inp,dt,grip,slope,latS){
+  const M=physM(),n=4,h=dt/n,g=9.81,L=c.wb,a=L*(1-c.fr),b=L*c.fr;
+  const thr=inp.up||0,brk=inp.down||0,ai=!c.player;
+  const absOn=ai||M.abs===1||(M.abs===-1&&c.abs),tcOn=ai||M.tc;
+  const B=Math.tan(Math.PI/(2*M.C))/.10,df=c.dr==='F'?1:c.dr==='A'?.4:0;
+  let u=c.v,w=c.w||0,r=c.r||0,sq=0;
+  for(let st=0;st<n;st++){
+    const m=carMass(c),Iz=m*a*b*1.15;
+    const mu=c.latg*M.mu*grip*(1-.15*c.wear)*(RAIN?RAIN_GRIP:1)*airGrip(c);
+    const dmax=.6/(1+Math.abs(u)/10),beta=Math.abs(u)>3?Math.atan2(w,Math.abs(u)):0;
+    const delta=clamp(c.steer*dmax+M.cs*beta,-.6,.6);
+    const dF=m*c.ax*CGH/L*M.wt,lb=1+Math.abs(u*r)*Math.abs(latS)/g;   // a banked turn also presses the tyres down harder
+    const Fzf=Math.max(.2*m*g,m*g*c.fr*lb-dF),Fzr=Math.max(.2*m*g,m*g*(1-c.fr)*lb+dF),capF=mu*Fzf,capR=mu*1.06*Fzr;   // road cars are set up to understeer: grippier rears
+    // pedals: drive force at the driven wheels; the brakes are proportioned to the load on each axle (the rear gets less
+    // as weight moves forward, as a proportioning valve does), so the rear never locks first; stopped, the brake reverses
+    let Fd=0,Fbf=0,Fbr=0;
+    if(u<.3&&brk>0&&!thr&&!inp.hold&&!ai)Fd=-4*m*brk;                              // only you reverse; a CPU car just waits
+    else{Fd=u>=-.5?driveForce(c,Math.max(u,0),thr):(thr?15*m*thr:0);
+      const Fb=brk*1.35*mu*m*g*(u>=0?1:-1),rs=.88*Fzr/(Fzf+Fzr);Fbf=(1-rs)*Fb;Fbr=rs*Fb}
+    // cornering forces the slip angles ask for, before braking or power take their share of the grip
+    const au=Math.max(Math.abs(u),.5);
+    const af=delta-Math.atan2(w+a*r,au),ar=-Math.atan2(w-b*r,au);
+    const Fyf0=capF*Math.sin(M.C*Math.atan(B*af)),Fyr0=capR*Math.sin(M.C*Math.atan(B*1.15*ar));
+    let Ff=Fd*df-Fbf,Fr=Fd*(1-df)-Fbr;
+    // ABS and traction control hold each axle just inside what's left of its grip after cornering (never below 30%)
+    const roomF=Math.max(.3*capF,Math.sqrt(Math.max(0,capF*capF-Fyf0*Fyf0)))*.92,roomR=Math.max(.3*capR,Math.sqrt(Math.max(0,capR*capR-Fyr0*Fyr0)))*.92;
+    if(absOn&&brk>0){if(-Ff>roomF&&Fbf>0)Ff=-roomF;if(-Fr>roomR&&Fbr>0)Fr=-roomR}
+    if(tcOn&&Fd>0){if(Ff>roomF)Ff=roomF;if(Fr>roomR)Fr=roomR}
+    // an axle asked for more than its grip slides: a locked or spinning axle keeps 88% along and 35% sideways
+    let lf=1,lr=1;
+    if(Math.abs(Ff)>capF){Ff=Math.sign(Ff)*capF*.88;lf=.35;sq=1}else{const q=Ff/capF;lf=Math.sqrt(1-q*q);if(Math.abs(q)>.92)sq=Math.max(sq,(Math.abs(q)-.92)*8)}
+    if(Math.abs(Fr)>capR){Fr=Math.sign(Fr)*capR*.88;lr=.35;sq=1}else{const q=Fr/capR;lr=Math.sqrt(1-q*q);if(Math.abs(q)>.92)sq=Math.max(sq,(Math.abs(q)-.92)*8)}
+    const Fyf=Fyf0*lf,Fyr=Fyr0*lr;
+    sq=Math.max(sq,clamp((Math.abs(af)-.075)/.09,0,1),clamp((Math.abs(ar)-.075)/.09,0,1));
+    // air (less in a tow), rolling, the surface, engine braking, the hill
+    const sgu=Math.sign(u);
+    let Fres=.5*RHO*c.CdA*u*Math.abs(u)*(1-.38*c.draft)+sgu*(CRR*m*g+m*airDrag(c)+(thr?0:m*(.25+.6*Math.min(1,Math.abs(u)/c.vt))));
+    if(c.surf===2)Fres+=sgu*m*(5+.03*u*u);else if(c.surf>=3)Fres+=sgu*m*(2.2+.012*u*u);
+    Fres+=m*g*slope;
+    const cd=Math.cos(delta),sdl=Math.sin(delta);
+    let du=(Ff*cd-Fyf*sdl+Fr-Fres)/m+w*r,dw=(Fyf*cd+Ff*sdl+Fyr)/m-u*r-g*latS,dr=(a*(Fyf*cd+Ff*sdl)-b*Fyr)/Iz;
+    const u0=u;u+=du*h;w+=dw*h;r+=dr*h;
+    if(!thr&&!(brk&&u0<.3)&&u0!==0&&Math.sign(u)!==Math.sign(u0))u=0;               // rolling to a stop, not backwards
+    if(brk&&u0>0&&u<0&&Fd>=0)u=0;
+    // at walking pace the tyres just follow the wheels
+    const kin=clamp((Math.abs(u)-1.5)/2,0,1),rk=u*Math.tan(delta)/L;
+    r=r*kin+rk*(1-kin);w*=kin+(1-kin)*(1-h*10);
+    if(M.stab&&Math.abs(ar)>.08)r+=(rk-r)*Math.min(1,h*3);                          // stability help catches a big slide
+    c.h+=r*h;
+    c.ax+=(clamp((u-u0)/h,-15,15)-c.ax)*Math.min(1,h*12);
+    burn(c,Math.max(0,Ff+Fr+Fbf+Fbr),Math.max(u,0),h);
+    if(M.wear)c.wear=Math.min(1,c.wear+h*(Math.abs(Fyf*Math.tan(af))+Math.abs(Fyr*Math.tan(ar))+(lf<.5||lr<.5?.3*m*g:0))*au/(m*g)/9000);
+  }
+  if(c.lim&&u>vCap(c))u=vCap(c);
+  if(inp.hold){u=0;w=0;r=0}
+  c.v=Number.isFinite(u)?Math.max(u,-9):0;c.w=Number.isFinite(w)?clamp(w,-40,40):0;c.r=Number.isFinite(r)?clamp(r,-6,6):0;c.sq=Math.min(1,sq);
+}
 function stepCar(c,inp,dt){
   const o=cell(c.x,c.y),surf=o<0?3:SURF[o];c.surf=surf;
   const grip=surf===2?.5:surf===3||surf===4?.7:1;
@@ -1398,47 +1516,28 @@ function stepCar(c,inp,dt){
   c.steer+=clamp(tgt-c.steer,-dt*sr,dt*sr);
   const fx=Math.sin(c.h),fy=-Math.cos(c.h);
   const slope=(hAt(c.x+fx*2,c.y+fy*2)-hAt(c.x-fx*2,c.y-fy*2))/4;
-  let v=c.v,a=0;const sg=Math.sign(v);
-  if(v>=-.05){
-    if(inp.up)a+=inp.up*(c.acc*Math.max(0,1-Math.pow(Math.max(0,v)/c.vms,2.2))+.6+airPull(c));
-    if(inp.down)a-=inp.down*(v>.3?(14*grip+2)*c.gm:4);
-  }else{
-    if(inp.down)a-=inp.down*(v>-9?4:0);
-    if(inp.up)a+=inp.up*15;
-  }
-  a-=sg*(.35+.00028*v*v+airDrag(c));
-  if(surf===2)a-=sg*(5+.03*v*v);else if(surf>=3)a-=sg*(2.2+.012*v*v);
-  a-=9.8*slope;
-  let nv=v+a*dt;
-  if(!inp.up&&!inp.down&&v!==0&&Math.sign(nv)!==sg)nv=0;
-  if(inp.down&&v>0&&nv<0)nv=0;
-  if(inp.hold)nv=0;
-  if(inp.up&&v<0&&nv>0)nv=0;
-  // top speed: reaching it caps the car there, but speed carried from a tow out into clean air (a slingshot) isn't cut
-  // off; it bleeds away over a few seconds
-  const cp=vCap(c);if(nv>cp)nv=v<=cp?cp:Math.max(cp,nv-(v-cp)*.6*dt);
-  c.v=Number.isFinite(nv)?Math.max(nv,-9):0;
-  c.braking=inp.down>.04&&(c.v>0||inp.hold);c.thr=inp.up||0;
-  const sp=Math.abs(c.v);
-  // side-to-side ground slope (right side higher > 0). A sample that lands on a wall or other solid thing counts as level
-  // ground, so brushing a wall doesn't tip the car over
-  // On the track it comes from the track's own banking, so walls and kerbs never tip the car; off it, from the ground, ignoring
-  // anything solid or any sudden step (a wall top) beside the car
+  // side-to-side ground slope (right side higher > 0). On the track it comes from the track's own banking, so walls and
+  // kerbs never tip the car; off it, from the ground, ignoring anything solid or any sudden step (a wall top) beside the car
   let latS;const ti=c.idx,onT=ti>=0&&ti<N&&Math.abs((c.x-TX[ti])*CA[ti]+(c.y-TY[ti])*SA[ti])<HALF+.5;
   if(onT)latS=TBT[ti]*(Math.cos(c.h)*CA[ti]+Math.sin(c.h)*SA[ti]);
   else{const lx=Math.cos(c.h)*.9,ly=Math.sin(c.h)*.9,hc=hAt(c.x,c.y);let hr=hAt(c.x+lx,c.y+ly),hl=hAt(c.x-lx,c.y-ly);
     if(solidAt(c.x+lx,c.y+ly)||Math.abs(hr-hc)>.25)hr=hc;if(solidAt(c.x-lx,c.y-ly)||Math.abs(hl-hc)>.25)hl=hc;latS=(hr-hl)/1.8}
-  latS=clamp(latS,-.12,.12);
-  const bankHelp=9.8*Math.max(0,-Math.sign(c.steer)*latS);                       // leaning into a banked turn adds grip
-  if(sp>.1){const yaw=Math.min(2.6*Math.min(sp/4,1),(34*grip*c.gm*airGrip(c)+bankHelp)/sp+.12);c.h+=c.steer*yaw*dt*Math.sign(c.v)}
+  const bank=clamp(latS,-.3,.3);latS=clamp(latS,-.12,.12);                 // the tyre models feel the full banking
+  if(dynPhys())stepTyres(c,inp,dt,grip,slope,bank);else stepArcade(c,inp,dt,grip,slope,latS,surf);
+  c.braking=inp.down>.04&&(c.v>0||inp.hold);c.thr=inp.up||0;
+  const sp=Math.abs(c.v);
   c.wd=(c.wd||0)+c.v*dt;
-  const nx=c.x+Math.sin(c.h)*c.v*dt,ny=c.y-Math.cos(c.h)*c.v*dt;
+  // where the car goes: along its heading (or, mid-spin in Arcade, the way it was travelling), plus any sideways slide
+  const hv=c.spinT>0?c.spinVh:c.h,w=c.w||0;
+  const nx=c.x+Math.sin(hv)*c.v*dt+Math.cos(c.h)*w*dt,ny=c.y-Math.cos(hv)*c.v*dt+Math.sin(c.h)*w*dt;
+  const wx0=c.x,wy0=c.y,h0=c.h;
   if(c.broken&&(TRK.street||c.ghost)||!hitsWall(c,nx,ny,c.h)){c.x=nx;c.y=ny}
   else if(hitsWall(c,c.x,c.y,c.h)&&!solidAt(nx,ny)&&!solidAt((c.x+nx)/2,(c.y+ny)/2)){   // already brushing the wall: keep driving, ease away
     c.x=nx;c.y=ny;const h2=hitsWall(c,c.x,c.y,c.h),n=h2&&wallNormal(h2[0],h2[1]);
     if(h2){wallSpark(c,h2[0],h2[1]);if(c.sfxCD<=0&&Math.abs(c.v)>4){sfx('wallScrape',h2[0],h2[1],Math.min(.85,Math.abs(c.v)/45));c.sfxCD=.2+Math.random()*.1}}
     if(n&&!solidAt(c.x+n[0]*.08,c.y+n[1]*.08)){c.x+=n[0]*.08;c.y+=n[1]*.08}c.v*=.998;c.wallT=.3}
   else resolveWall(c,nx,ny);
+  if(c.wallT>.25||Math.abs(c.h-h0)>.02){c.w*=.3;c.r*=.3;if(c.spinT>0){c.spinT=0;c.h=c.spinVh}}   // a wall soaks up the slide
   if(c.wallT>0)c.wallT-=dt;if(c.wallCD>0)c.wallCD-=dt;
   c.z=hAt(c.x,c.y);c.pitch=slope;c.roll+=((c.steer*Math.min(sp/45,1)*.02-latS)-c.roll)*Math.min(1,dt*4);c.roll=clamp(c.roll,-.09,.09);   // stays near level
   if(c.spark>0)c.spark-=dt;if(c.sfxCD>0)c.sfxCD-=dt;
@@ -1447,6 +1546,62 @@ function stepCar(c,inp,dt){
   c.prog+=d;c.dIdx=d;c.lastIdx=c.idx;c.idx=i;
 }
 
+
+/* ---------- Car physics: real specifications, and three handling models (Arcade, Simcade, Simulation) ----------
+   Each car is its most powerful version (see PHYSICS_NOTES.md for every figure and its source): curb weight, power,
+   torque, top speed, fuel tank, front/rear weight split, driven wheels, road-tyre grip (skidpad g) and whether it had
+   ABS. Power at the wheels is rated power less 15% drivetrain loss. Drag (CdA) is set so each car reaches its real top
+   speed on that power (or a limiter / gearing cap where the car was limited), and a per-car factor fitted so its 0-60
+   matches published road tests. Cars start with a full tank (curb weight counts it; plus a 75 kg driver) and burn fuel
+   in proportion to the power they use (0.30 kg per kWh at the crank), so they get lighter as the race goes on; the
+   Leaf's battery doesn't lose weight but its power sags slightly as it drains.
+   Arcade: the original handling, 15% more grip, with tyre squeal, a little slide when you ask too much of the tyres
+   and the odd spin if you brake hard or drop wheels off while doing it. Simcade and Simulation: a tyre model (slip
+   angles, grip falling away past the limit, weight moving with braking and power, the friction circle shared between
+   cornering and braking or power, wheelspin and lock-ups), so cars understeer, oversteer and spin. Simcade gives more
+   grip, keeps less of the weight transfer and helps (ABS, traction control, a little automatic countersteer and yaw
+   damping); Simulation is the real grip, full weight transfer, ABS only on cars that had it, no other help, and tyres
+   that wear (lose grip) the harder they work. The model is one setting for every car; with keyboard controls it is
+   always Arcade (on/off keys can't drive the tyre models). */
+// curb kg, hp, lb-ft, top mph, tank litres, front weight share, driven wheels, lateral g, ABS, 0-60 factor, CdA m2, limited
+const PHYS_SPEC={
+  'Fiero':[1265,140,170,112,38.6,0.42,'R',0.8,0,1.009,0.75,1],
+  'Corvette':[1589,405,385,180,75.7,0.52,'R',0.92,1,1.039,0.767,0],
+  'Mustang':[1476,235,280,145,58.3,0.57,'R',0.85,0,1.146,0.833,0],
+  'SLK':[1540,355,376,155,70,0.55,'R',0.93,1,1.324,0.62,1],
+  '300ZX':[1375,200,227,148,72,0.53,'R',0.82,0,1.035,0.659,0],
+  'Miata':[960,116,100,117,45,0.5,'R',0.84,0,1,0.776,0],
+  'RX-8':[1385,232,159,145,60,0.5,'R',0.9,1,1.059,0.826,0],
+  'S2000':[1274,240,153,150,50,0.49,'R',0.92,1,1.073,0.777,0],
+  '3000GT':[1720,300,307,159,75,0.58,'A',0.93,1,0.918,0.807,0],
+  'X1/9':[920,85,87,112,48,0.414,'R',0.8,0,0.95,0.631,0],
+  'Esprit':[1380,350,295,175,73,0.42,'R',0.95,1,0.951,0.722,0],
+  'Countach':[1490,455,369,182,120,0.41,'R',0.9,0,0.703,0.842,0],
+  'Niro':[1464,139,195,101,45,0.6,'F',0.82,1,0.929,0.72,1],
+  'Leaf':[1510,107,187,90,0,0.57,'F',0.8,1,2,0.72,1],
+  'HHR':[1488,260,260,150,60.5,0.61,'F',0.86,1,1.112,0.837,0],
+  'Pantera':[1488,345,361,173,85,0.41,'R',0.88,0,0.708,0.732,0],
+  'MR2':[996,138,125,130,48,0.42,'R',0.88,1,0.931,0.675,0]};
+const PHYSM={arcade:{grip:1.15},simcade:{mu:1.25,C:1.2,wt:.6,abs:1,tc:1,cs:.45,stab:1,wear:0},sim:{mu:1,C:1.35,wt:1,abs:-1,tc:0,cs:0,stab:0,wear:1}};
+const RHO=1.2,CRR=.013,DRV_ETA=.85,BSFC=.30/3.6e6,FUEL_KG=.745,CGH=.5;
+// the model chosen in the menu takes effect when the field is set up for a race (not in the middle of one)
+let PHYS_NOW='arcade';
+const physMode=()=>SET.input==='pad'&&(SET.phys==='simcade'||SET.phys==='sim')?SET.phys:'arcade',physM=()=>PHYSM[PHYS_NOW],dynPhys=()=>PHYS_NOW!=='arcade';
+function physSetup(c,d,k){const s=PHYS_SPEC[d.name]||PHYS_SPEC.Fiero,[kg,hp,tq,mph,tank,fr,dr,latg,abs,fk,CdA,lim]=s;
+  c.fuelMax=tank*FUEL_KG;c.mDry=kg-c.fuelMax+75;c.P=hp*745.7*DRV_ETA*k*k*k;c.vt=mph*.44704*k;c.CdA=CdA;c.lim=!!lim;
+  c.q=Math.pow(tq/hp,.4);c.fk=fk;c.tq=tq*1.3558*k*k*k;c.fr=fr;c.dr=dr;c.latg=latg*k*k;c.abs=!!abs;c.ev=d.name==='Leaf';c.wb=Math.max(2.2,c.m.L*.58);
+  physReset(c)}
+function physReset(c){c.fuel=c.fuelMax;c.soc=1;c.wear=0;c.w=0;c.r=0;c.ax=0;c.sq=0;c.spinT=0}
+const carMass=c=>c.mDry+c.fuel;
+// force at the driven wheels for throttle thr at speed v: a power curve averaged over the gears at low speed (fitted to
+// 0-60 times, torquier engines pulling harder) that reaches full rated power at top speed; the EV pulls with full torque
+// from rest and loses up to 6% of its power as the battery drains
+function driveForce(c,v,thr){if(thr<=0)return 0;if(c.lim&&v>=vCap(c))return 0;
+  if(c.ev){const P=c.P*(.94+.06*c.soc);return thr*Math.min(c.tq*8.19*.92/.316*c.fk,P/Math.max(v,.1))}
+  const e=Math.min(1,.72*c.q*c.fk),u=Math.min(1,v/c.vt);return thr*c.P*(e+(1-e)*u*u)/Math.max(v,7)}
+// fuel (or charge) used for the power actually put down; a car never runs dry (no pit stops), it stops at a 4% reserve
+function burn(c,F,v,dt){const W=Math.max(0,F*v)/DRV_ETA*dt;
+  if(c.ev)c.soc=Math.max(0,c.soc-W/.9/(24*3.6e6));else c.fuel=Math.max(c.fuelMax*.04,c.fuel-W*BSFC)}
 
 /* ---------- Breakdowns: each CPU car has a 2% chance per race of a mechanical failure ---------- */
 let BD_P=.02;const SMOKE=[];
@@ -1527,7 +1682,7 @@ function aiInput(c,dt){
   c.latT+=clamp(want-c.latT,-dt*4,dt*4);
   const tx=TX[j]+Math.cos(TA[j])*c.latT,ty=TY[j]+Math.sin(TA[j])*c.latT;
   let err=Math.atan2(tx-c.x,-(ty-c.y))-c.h;err=Math.atan2(Math.sin(err),Math.cos(err));
-  let vt=1e9;for(let q=0;q<10;q++)vt=Math.min(vt,VL[(i+q)%N]);
+  let vt=1e9;const look=dynPhys()?10+Math.round(Math.abs(v)*.6/ds):10;for(let q=0;q<look;q++)vt=Math.min(vt,VL[(i+q)%N]);
   vt=Math.min(vt*(c.skill+chase*.03)*c.f,limit,vCap(c));
   if(off)vt=Math.min(vt,22);
   if(Math.abs(err)>.6)vt=Math.min(vt,14);
@@ -1535,16 +1690,30 @@ function aiInput(c,dt){
   c.pt+=dt;if(c.pt>3){c.stuck=c.prog-c.pm<8?99:0;c.pm=c.prog;c.pt=0}               // judged by real progress, not speed
   if(off)c.offT+=dt;else c.offT=0;
   if(c.stuck>2.5||c.offT>7){place(c,i,clamp(LINE[i]+c.bias,-2.5,2.5));c.latT=LINE[i];c.stuck=0;c.pm=c.prog;c.pt=0}
-  const[up,down]=aiPedals(c,v,vt);
-  return{up,down,steer:clamp(err*2.8,-1,1)}}
+  let[up,down]=aiPedals(c,v,vt),steer=clamp(err*2.8,-1,1);
+  if(dynPhys()&&v>3){
+    // on the tyre models, steer by pure pursuit from the way the car is actually travelling: the wheel angle that puts
+    // it on an arc through the target point, plus the slide angle (which countersteers by itself); gather up big slides
+    const beta=Math.atan2(c.w||0,v),hv=c.h+beta,dx=tx-c.x,dy=ty-c.y;
+    const yl=dx*Math.cos(hv)+dy*Math.sin(hv),xl=dx*Math.sin(hv)-dy*Math.cos(hv),k=2*yl/Math.max(1,xl*xl+yl*yl);
+    // ...and catch the rotation itself: turning faster than the arc needs (the tail stepping out) dials in opposite lock
+    const dmax=.6/(1+v/10);steer=clamp((Math.atan(k*c.wb)+beta-.3*((c.r||0)-v*k))/dmax,-1,1);
+    // how much of the cornering grip is in use: near the limit, ease off the brake (no trail braking into a spin) and the
+    // throttle, running a little wide rather than losing the rear
+    const bk=Math.abs(Math.tan(TB[i]||0)),gmu=c.latg*physM().mu*(RAIN?RAIN_GRIP:1);
+    const use=Math.abs(v*(c.r||0))/(9.81*(gmu+bk)/Math.max(.5,1-gmu*bk));            // banking adds to the grip available
+    // braking shares the tyres with cornering (the friction circle): brake no harder than the grip left over allows
+    down=Math.min(down,.68*Math.sqrt(Math.max(.04,1-use*use)));if(use>.95)up=Math.min(up,.6);
+    if(Math.abs(beta)>.3){up=0;down=Math.max(down,.25)}else if(Math.abs(beta)>.12)up*=.5}
+  return{up,down,steer,an:dynPhys()}}
 // The CPU drivers use the pedals the way a person with analog pedals would: over the target speed they brake in proportion
 // (lightly at first, fully by 1.5 m/s over); under it they hold the throttle that just balances drag, the surface and the
 // hill, plus more the further below they are (fully open by about 1.25 m/s under). (Same in the Windows version.)
-function aiPedals(c,v,vt){const e=vt-v;
-  if(e<-.3)return[0,clamp((-e-.3)/1.2,0,1)];
-  const fx=Math.sin(c.h),fy=-Math.cos(c.h),slope=(hAt(c.x+fx*2,c.y+fy*2)-hAt(c.x-fx*2,c.y-fy*2))/4;
-  let need=.35+.00028*v*v+airDrag(c)+9.8*slope;if(c.surf===2)need+=5+.03*v*v;else if(c.surf>=3)need+=2.2+.012*v*v;
-  const full=c.acc*Math.max(0,1-Math.pow(Math.max(0,v)/c.vms,2.2))+.6+airPull(c);
+function aiPedals(c,v,vt){const e=vt-v,dyn=dynPhys();
+  if(e<-.3)return[0,clamp((-e-.3)/1.2,0,dyn?.9:1)];
+  const fx=Math.sin(c.h),fy=-Math.cos(c.h),slope=(hAt(c.x+fx*2,c.y+fy*2)-hAt(c.x-fx*2,c.y-fy*2))/4,m=carMass(c);
+  let need=CRR*9.81+.5*RHO*c.CdA*v*v/m+airDrag(c)+9.8*slope;if(c.surf===2)need+=5+.03*v*v;else if(c.surf>=3)need+=2.2+.012*v*v;
+  const full=driveForce(c,Math.max(v,0),1)/m+(dyn?0:airPull(c));
   return[clamp((full>.05?need/full:1)+e*.8,0,1),0]}
 
 function collide(){
@@ -1562,12 +1731,12 @@ function collide(){
         const lon=(b.x-a.x)*Math.sin(a.h)-(b.y-a.y)*Math.cos(a.h);       // b's distance ahead of a
         if(Math.abs(lon)>a.m.L*.55){                                     // nose-to-tail hit: share speed
           const rear=lon>0?a:b,front=lon>0?b:a;
-          if(rear.v>front.v){const dv=rear.v-front.v,m=(rear.v+front.v)/2;rear.v=m-.3;front.v=Math.min(front.vms,m+.3);
+          if(rear.v>front.v){const dv=rear.v-front.v,m=(rear.v+front.v)/2;rear.v=m-.3;front.v=Math.min(vCap(front),m+.3);
             if(dv>1.5&&!(a.sfxC>0)){sfx('carHit',(ax+bx)/2,(ay+by)/2,Math.min(1,.3+dv/14));a.sfxC=b.sfxC=.3}}}
         if(!(a.sfxC>0)&&!(b.sfxC>0)&&Math.max(Math.abs(a.v),Math.abs(b.v))>4){                 // rubbing side by side
           sfx(ov>.12?'carHit':'carScrape',(ax+bx)/2,(ay+by)/2,Math.min(.8,.35+Math.abs(a.v-b.v)/10+ov));a.sfxC=b.sfxC=.22+Math.random()*.1}
         hit=true}}
-    if(hit){a.v*=.998;b.v*=.998}}}
+    if(hit){a.v*=.998;b.v*=.998;a.w*=.8;b.w*=.8;a.r*=.8;b.r*=.8}}}
 
 // before the lights go out every car sits on its brakes: firm enough to hold it on any slope on the grid
 const HOLD={up:0,down:1,steer:0,hold:true};
@@ -2210,9 +2379,12 @@ function engineTarget(c,me,thr){const sp=engSpec(c),e=ENGT[sp[0]],[rpm,frac]=eng
   if(!me){const dx=c.x-cam.x,dy=c.y-cam.y,dz=c.z-cam.z,d=Math.hypot(dx,dy,dz);if(d>ENG_HEAR)return null;
     t.gain*=Math.min(1,7/Math.max(d,1))*clamp((ENG_HEAR-d)/50,0,1);t.cut/=1+d/150;
     const fx=Math.sin(cam.h),fy=-Math.cos(cam.h);t.pan=clamp((dx*-fy+dy*fx)/Math.max(d,1),-1,1)*.85;
+    // behind you: your head shadows the sound, so it arrives duller and a little quieter (how we tell front from back),
+    // easing in from alongside (none) to dead behind (treble cut by about half, about 2 dB quieter)
+    const bh=clamp(-(dx*fx+dy*fy)/Math.max(d,1),0,1);t.cut*=1-.5*bh;t.gain*=1-.22*bh;
     const ux=dx/Math.max(d,1),uy=dy/Math.max(d,1),vr=(Math.sin(c.h)*c.v-Math.sin(car.h)*car.v)*ux+(-Math.cos(c.h)*c.v+Math.cos(car.h)*car.v)*uy;
     f*=clamp(343/(343+vr),.8,1.25)}
-  t.f=f;t.cut=clamp(t.cut,250,14000);return t}
+  t.f=f;t.cut=clamp(t.cut,250,14000);t.sq=c.sq||0;return t}
 let ENGV=[],engBus=null,engNoise=null,rainG=null;const engSlots=new Array(ENG_V).fill(null);
 function engInit(){engBus=ac.createGain();engBus.gain.value=0;engBus.connect(ac.destination);
   const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -2226,9 +2398,16 @@ function engInit(){engBus=ac.createGain();engBus.gain.value=0;engBus.connect(ac.
     v.ng=A.createGain();v.ng.gain.value=0;v.lg=A.createGain();v.lfo=A.createOscillator();v.lfoG=A.createGain();v.lfoG.gain.value=0;
     v.vol=A.createGain();v.vol.gain.value=0;v.pan=A.createStereoPanner();
     v.osc.connect(v.lp);engNoise.connect(v.hp);v.hp.connect(v.ng);v.ng.connect(v.lp);v.lp.connect(v.lg);v.lfo.connect(v.lfoG);v.lfoG.connect(v.lg.gain);
-    v.lg.connect(v.vol);v.vol.connect(v.pan);v.pan.connect(engBus);v.osc.frequency.value=20;v.osc.start();v.lfo.start();v.e=null;v.car=null;ENGV.push(v)}}
+    v.lg.connect(v.vol);v.vol.connect(v.pan);v.pan.connect(engBus);
+    // tyre squeal: a wavering tone near 600-1000 Hz with a band of hiss, sharing the car's pan and distance
+    v.sqo=A.createOscillator();v.sqo.type='triangle';v.sqo.frequency.value=700;v.sqb=A.createBiquadFilter();v.sqb.type='bandpass';v.sqb.frequency.value=900;v.sqb.Q.value=3;
+    v.sqg=A.createGain();v.sqg.gain.value=0;v.sqo.connect(v.sqb);v.sqn=A.createGain();v.sqn.gain.value=.25;engNoise.connect(v.sqn);v.sqn.connect(v.sqb);
+    v.sqb.connect(v.sqg);v.sqg.connect(v.pan);v.sqo.start();v.osc.frequency.value=20;v.osc.start();v.lfo.start();v.e=null;v.car=null;ENGV.push(v)}}
 function engSet(v,t,now){
-  if(!t){v.vol.gain.setTargetAtTime(0,now,.06);return}
+  if(!t){v.vol.gain.setTargetAtTime(0,now,.06);v.sqg.gain.setTargetAtTime(0,now,.06);return}
+  const sq=t.sq||0,sf=640+360*sq+40*Math.sin(now*23+t.f*.01);
+  v.sqo.frequency.setTargetAtTime(sf,now,.04);v.sqb.frequency.setTargetAtTime(sf*1.3,now,.06);
+  v.sqg.gain.setTargetAtTime(sq*sq*t.gain/.055*.07,now,.05);
   if(t.e!==v.e||t.car!==v.car){v.e=t.e;v.car=t.car;v.osc.setPeriodicWave(engWave(t.e));v.vol.gain.cancelScheduledValues(now);v.vol.gain.setValueAtTime(0,now);
     v.osc.frequency.setValueAtTime(t.f/4,now)}
   v.osc.frequency.setTargetAtTime(t.f/4,now,.03);v.lp.frequency.setTargetAtTime(t.cut,now,.05);v.hp.frequency.setTargetAtTime(t.f*2,now,.05);
@@ -2454,7 +2633,7 @@ function padPoll(){const p=padFind();if(!p){PAD.lt=PAD.rt=PAD.lx=0;PAD.prev=[];r
    and right change it, and A again or B lets it go. Settings can't be changed by the stick until A has made them active. */
 const PADNAV={sel:null,active:false,dir:0,rep:0};
 const navBox=e=>e.tagName==='BUTTON'?e:e.closest('label')||e;
-function navItems(){return[...document.querySelectorAll('#tracks .trk'),$('pcar'),$('nopp'),$('diff'),$('nlaps'),$('inmode'),$('go')].filter(e=>e&&navBox(e).offsetParent)}
+function navItems(){return[...document.querySelectorAll('#tracks .trk'),$('pcar'),$('nopp'),$('diff'),$('nlaps'),$('inmode'),$('physm'),$('go')].filter(e=>e&&navBox(e).offsetParent)}
 function navMark(){document.querySelectorAll('.padsel,.padact').forEach(e=>e.classList.remove('padsel','padact'));const e=PADNAV.sel;if(!e)return;
   const box=navBox(e);box.classList.add(PADNAV.active?'padact':'padsel');box.scrollIntoView({block:'nearest',inline:'nearest'})}
 function navMove(dir){                                                 // 1 up, 2 down, 3 left, 4 right
@@ -2540,9 +2719,14 @@ function initSetup(){
   $('nopp').addEventListener('input',e=>{SET.opp=+e.target.value;changed()});
   $('diff').addEventListener('input',e=>{SET.diff=+e.target.value;changed()});
   $('nlaps').addEventListener('input',e=>{SET.laps=+e.target.value;RACE_LAPS=SET.laps;changed()});
-  const im=$('inmode'),showKeys=()=>{$('padkeys').hidden=SET.input!=='pad';$('kbkeys').hidden=SET.input==='pad'};
+  // Handling: Simcade and Simulation need analog steering and pedals, so with keyboard controls it shows (and is) Arcade
+  const pm=$('physm'),showPhys=()=>{const kb=SET.input!=='pad';pm.disabled=kb;pm.value=kb?'arcade':SET.phys;
+    pm.title=kb?'Simcade and Simulation need an Xbox controller':''};
+  pm.addEventListener('change',()=>{if(SET.input!=='pad'){showPhys();return}const was=physMode();SET.phys=pm.value;saveSet();
+    if(physMode()!==was&&!building&&N&&!running)setupField()});
+  const im=$('inmode'),showKeys=()=>{$('padkeys').hidden=SET.input!=='pad';$('kbkeys').hidden=SET.input==='pad';showPhys()};
   im.value=SET.input;showKeys();
-  im.addEventListener('change',()=>{SET.input=im.value;saveSet();showKeys();for(const k in keys)keys[k]=0;
+  im.addEventListener('change',()=>{const was=physMode();SET.input=im.value;saveSet();showKeys();if(physMode()!==was&&!building&&N&&!running)setupField();for(const k in keys)keys[k]=0;
     if(SET.input==='pad'&&!padFind())flash(padBlocked?'Controllers are blocked here: download the game and open the file directly':'Connect an Xbox controller and press any button')});
 }
 initSetup();
