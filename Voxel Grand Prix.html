@@ -1216,10 +1216,61 @@ function buildFaces(m,col,vs,mode){ // mode 'body' = no wheels; a number = wheel
         const pl=sl+(sg>0?1:0),cor=[[p,q],[p+h,q],[p+h,q+w],[p,q+w]].map(([pp,qq])=>{const x=[0,0,0];x[d]=pl;x[a1]=pp;x[a2]=qq;return vid(x)});
         const cc=[0,0,0];cc[d]=pl;cc[a1]=p+h/2;cc[a2]=q+w/2;
         const g=v==='gl'&&d===2?1.4:v==='gl'&&d===0&&sg>0?1.2:(v==='chrome'&&d===2?1.15:1);
-        faces.push({M:null,v:cor,n:fnm,c:[u0+cc[0]*vs,s0+cc[1]*vs,cc[2]*vs],col:css(pal[v],sh*g),lit:LITC[v]?css(LITC[v],Math.max(sh,.9)):null,d:0})}}}
+        faces.push({M:null,v:cor,n:fnm,c:[u0+cc[0]*vs,s0+cc[1]*vs,cc[2]*vs],col:css(pal[v],sh*g),lit:LITC[v]?css(LITC[v],Math.max(sh,.9)):null,d:0,mat:v,sh:sh*g})}}}
   const M={faces,verts:new Float32Array(vl),sx:new Float32Array(vl.length/3),sy:new Float32Array(vl.length/3),ok:new Uint8Array(vl.length/3)};
   for(const f of faces)f.M=M;M.vs=vs;return M}
 
+/* ---------- Collision damage ----------
+   From photos of racing damage: a nose or tail hit crumples the bumper and the panel behind it back into the car in
+   folds, scrapes the paint through to grey primer and bare metal, and smashes the lights at that corner (a broken tail
+   light no longer lights under braking); a side hit caves the door or wing in. Each hit leaves a dent centred where the
+   cars touched (that corner, that far across, at bumper height), sized by the speed difference between the two cars:
+   under 8 km/h nothing; 8 to 16 km/h minor (a shallow dent and scuffed paint); 16 to 22 km/h minor or major, more
+   likely major the faster; over 22 km/h major (deep crumpling, bare metal, broken lights). The finished 3D model is
+   deformed in place (its corners pushed in around the dent, with a crumpled, uneven depth) and its faces repainted,
+   which takes a few milliseconds, so there's no pause when it happens. */
+const DMG_CUT=8,DMG_MIX=16,DMG_MAJ=22;
+function dmgHash(x,y,z){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(z|0,1274126177);h=Math.imul(h^(h>>>13),1103515245);return((h^(h>>>16))>>>0)/4294967296}
+function dmgNoise(x,y,seed){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,a=dmgHash(ix,iy,seed),b=dmgHash(ix+1,iy,seed),c=dmgHash(ix,iy+1,seed),d=dmgHash(ix+1,iy+1,seed);
+  const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}      // 0..1, smooth
+// how far a point of the body is pushed in by the dents, and how strongly it is marked: [du, ds, dz, mark 0..2]
+function dmgAt(m,dents,u,s,z){let du=0,ds=0,dz=0,mk=0;const L2=m.L/2,H=m.half;
+  for(const d of dents){const maj=d.lvl>1,end=d.zone<2;
+    const ext=end?(maj?.9:.4):(maj?.45:.25),dep=end?(maj?.3:.07):(maj?.17:.05),sg=end?(maj?.6:.35):(maj?.8:.45),sz=maj?.5:.35;
+    const t=end?(d.zone===0?u-(L2-ext):-u-(L2-ext))/ext:(d.zone===2?-s-(H-ext):s-(H-ext))/ext;if(t<=0)continue;
+    const along=end?s-d.at:u-d.at,w=Math.min(1,t)**1.2*Math.exp(-((along/sg)**2)-((z-d.zc)/sz)**2);if(w<.02)continue;
+    const n=.55+.45*dmgNoise(along*6+d.seed,z*6,d.seed),k=dep*w*n;
+    if(d.zone===0)du-=k;else if(d.zone===1)du+=k;else if(d.zone===2)ds+=k;else ds-=k;
+    dz+=k*(dmgNoise(along*9,z*9+3,d.seed+7)-.5)*.6;                              // folds: the crumple isn't flat
+    if(end)ds+=k*(dmgNoise(along*7+5,z*7,d.seed+3)-.5)*.5;else du+=k*(dmgNoise(along*7+5,z*7,d.seed+3)-.5)*.5;
+    mk=Math.max(mk,w*d.lvl)}
+  return[du,ds,dz,mk]}
+const DMGC={scuff:null,primer:[128,128,124],bare:[150,152,156],shard:[48,18,20],crack:[92,98,108]};
+function dmgMesh(M0,m,dents,col){
+  const vt=new Float32Array(M0.verts);
+  for(let o=0;o<vt.length;o+=3){const[du,ds,dz]=dmgAt(m,dents,vt[o],vt[o+1],vt[o+2]);vt[o]+=du;vt[o+1]+=ds;vt[o+2]+=dz}
+  const M={verts:vt,sx:new Float32Array(M0.sx.length),sy:new Float32Array(M0.sy.length),ok:new Uint8Array(M0.ok.length),vs:M0.vs,faces:[]};
+  const css=(c,f)=>`rgb(${Math.min(255,c[0]*f)|0},${Math.min(255,c[1]*f)|0},${Math.min(255,c[2]*f)|0})`;
+  for(const f of M0.faces){const[u,s,z]=f.c,[du,ds,dz,mk]=dmgAt(m,dents,u,s,z),g={...f,M,c:[u+du,s+ds,z+dz]};
+    if(mk>.12){const n=dmgNoise(u*11+s*7,z*11,dents.length),v=f.mat;
+      if((v==='tail'||v==='tailr'||v==='amber')&&mk>.5){g.lit=null;g.col=css(n>.35?DMGC.shard:PAL.blk,f.sh)}        // smashed: no light
+      else if(v==='lamp'&&mk>.5)g.col=css(DMGC.crack,f.sh);
+      else if(v==='gl'&&mk>.9)g.col=css(DMGC.crack,f.sh*.8);
+      else if((v==='body'||v==='trim'||v==='seam')&&n<mk*.55){const c2=mk>1.1&&n<mk*.3?(n<mk*.15?DMGC.bare:DMGC.primer):col.map(x=>x*.55+44);g.col=css(c2,f.sh)}}
+    M.faces.push(g)}
+  return M}
+// a dent for car c from a hit at world point (px,py), dkph the speed difference; returns how bad the hit was (0 none,
+// 1 minor, 2 major) even when the dent is already there, for the crash sound
+function addDent(c,px,py,dkph){
+  if(dkph<DMG_CUT)return 0;const maj=dkph>DMG_MAJ||(dkph>=DMG_MIX&&Math.random()<(dkph-DMG_MIX)/(DMG_MAJ-DMG_MIX));
+  const dx=px-c.x,dy=py-c.y,lu=dx*Math.sin(c.h)-dy*Math.cos(c.h),ls=dx*Math.cos(c.h)+dy*Math.sin(c.h);
+  const end=Math.abs(lu)/(c.m.L/2)>Math.abs(ls)/c.m.half,zone=end?(lu>0?0:1):(ls<0?2:3),at=end?ls:lu,lvl=maj?2:1;
+  c.dents=c.dents||[];const same=c.dents.find(d=>d.zone===zone&&Math.abs(d.at-at)<.45);
+  if(same){if(same.lvl>=lvl)return lvl;same.lvl=lvl}else{if(c.dents.length>=8)return lvl;c.dents.push({zone,at,zc:.42+Math.random()*.12,lvl,seed:(Math.random()*1e6)|0})}
+  dmgApply(c);return lvl}
+function dmgApply(c){const base=MESH.get(c.id).B,dents=c.dents||[];c.dmgPrev=c.dmgK;c.dmgK=dents.map(d=>d.zone+''+d.lvl+(d.at*10|0)).join(',');
+  if(!dents.length){c.B=base;return}
+  const memo=[];c.B=new Proxy([],{get:(o,k)=>{const l=+k;if(Number.isInteger(l)&&l>=0&&l<4)return memo[l]||(memo[l]=dmgMesh(base[l],c.m,dents,c.col));return base[k]}})}
 /* ---------- Cars & race state ---------- */
 const CAR_DEFS=[
   {name:'Fiero',cn:'red',m:FIERO,col:[200,16,46],vmax:112,acc:10.5,skill:0.97,bias:0},
@@ -1292,7 +1343,7 @@ function setupField(){PHYS_NOW=physMode();buildVL();
   const mine=CAR_DEFS.find(d=>d.id===SET.car),pool=CAR_DEFS.filter(d=>d!==mine);
   for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
   const f=1+.07*SET.diff,mk=(d,me)=>{const c=mkCar(Object.assign({},d,{model:d.name,name:me?'You · '+d.name:d.id,sw:css3(d.col),player:me}));
-    const k=me?1:f;Object.assign(c,MESH.get(d.id));physSetup(c,d,k);
+    const k=me?1:f;Object.assign(c,MESH.get(d.id));physSetup(c,d,k);c.aggr=0;
     // grip relative to the field: the car's own tyre grip, the rain, and (Arcade only) the small help for slower cars
     const wg=RAIN?RAIN_GRIP:1,gb=(dynPhys()?1:slowGrip(d.vmax))*c.latg/.88;c.f=Math.sqrt(gb*wg);c.gm=gb*wg;return c};
   car=mk(mine,true);
@@ -1304,10 +1355,11 @@ function setupField(){PHYS_NOW=physMode();buildVL();
 // everyone back to the grid: positions, progress, laps and timers (best lap is kept)
 // each race every opponent gets its own form on the day: from its model's best down to 4% under it, so which of two
 // same-model cars is quicker changes from race to race
-function rollSkills(){for(const c of cars)if(!c.player){const d=CAR_DEFS.find(e=>e.name===c.model);c.skill=(d?d.skill:.97)-Math.random()*.04}}
+function rollSkills(){for(const c of cars)if(!c.player){const d=CAR_DEFS.find(e=>e.name===c.model);c.skill=(d?d.skill:.97)-Math.random()*.04;
+  c.aggr=Math.random()**2}}   // most drivers race clean; now and then one squeezes and brakes late, so there's the odd bit of contact
 function gridUp(){sceneVer++;rollSkills();
   cars.forEach((c,slot)=>{const gi=N-30-slot*10,lat=slot%2?2.8:-2.8;
-    place(c,gi,lat);c.latT=lat;physReset(c);c.prog=gi-N;c.pm=c.prog;c.pt=0;c.wallT=0;c.roll=0;c.braking=false;c.draft=0;c.push=0;c.sdA=0;c.sdV=0;
+    place(c,gi,lat);c.latT=lat;physReset(c);c.dents=[];dmgApply(c);c.prog=gi-N;c.pm=c.prog;c.pt=0;c.wallT=0;c.roll=0;c.braking=false;c.draft=0;c.push=0;c.sdA=0;c.sdV=0;
     c.broken=false;c.parked=false;c.ghost=false;c.bdT=0;c.bdProg=c!==car&&Math.random()<BD_P?N*(.3+Math.random()*(RACE_LAPS-.6)):Infinity});
   SMOKE.length=0;SPRAY.length=0;noteQ.length=0;notePend.length=0;noteT=0;$('note').style.display='none';
   lapT=0;lapN=0;lapProg=0;armed=false;lastLap=null;ww=0;racing=false;finished=false;raceT=0;
@@ -1417,7 +1469,7 @@ function stepArcade(c,inp,dt,grip,slope,latS,surf){
     if(inp.up)a+=inp.up*15;
   }
   a-=sg*(CRR*9.81+.5*RHO*c.CdA*v*v/m+airDrag(c)+(inp.up?0:.25+.6*Math.min(1,Math.abs(v)/c.vt)));   // rolling, air, and engine braking off throttle
-  if(surf===2)a-=sg*(5+.03*v*v);else if(surf>=3)a-=sg*(2.2+.012*v*v);
+  if(surf===2)a-=sg*sandDrag(v);else if(surf>=3)a-=sg*(2.2+.012*v*v);
   a-=9.8*slope;
   let nv=v+a*dt;
   if(!inp.up&&!inp.down&&v!==0&&Math.sign(nv)!==sg)nv=0;
@@ -1443,13 +1495,14 @@ function stepArcade(c,inp,dt,grip,slope,latS,surf){
     c.w+=(wt-c.w)*Math.min(1,dt*3);
     if(over>.6&&sp>22&&(inp.down>.5||surf>=2)&&Math.random()<dt*over*.8){c.spinT=1.3;c.spinDir=Math.sign(c.steer)||1;c.spinVh=c.h}}
   else{c.sq=0;c.w=0}
-  c.v=Number.isFinite(nv)?Math.max(nv,-9):0;if(inp.hold){c.v=0;c.w=0}
+  c.v=Number.isFinite(nv)?Math.max(nv,-9):0;if(inp.hold){c.v=0;c.w=0;c.sq=0}
 }
 // ---- Simcade and Simulation: a single-track ("bicycle") car on a tyre model, stepped four times per physics tick.
 // Slip angle at each axle gives the cornering force (rising to a peak at about 6 degrees, then falling away past it);
 // braking, power and cornering share each tyre's grip (the friction circle); weight moves forward under braking and
 // back under power; too much brake locks an axle, too much power spins one. Cars with or without ABS, traction
 // control and stability help as set by the model, and CPU drivers always modulate like ABS/TC.
+const slideK=a=>1-.35*clamp((Math.abs(a)-.2)/.4,0,1);
 function stepTyres(c,inp,dt,grip,slope,latS){
   const M=physM(),n=4,h=dt/n,g=9.81,L=c.wb,a=L*(1-c.fr),b=L*c.fr;
   const thr=inp.up||0,brk=inp.down||0,ai=!c.player;
@@ -1460,9 +1513,14 @@ function stepTyres(c,inp,dt,grip,slope,latS){
     const m=carMass(c),Iz=m*a*b*1.15;
     const mu=c.latg*M.mu*grip*(1-.15*c.wear)*(RAIN?RAIN_GRIP:1)*airGrip(c);
     const dmax=.6/(1+Math.abs(u)/10),beta=Math.abs(u)>3?Math.atan2(w,Math.abs(u)):0;
-    const delta=clamp(c.steer*dmax+M.cs*beta,-.6,.6);
+    // the front wheels: the stick turns them (less lock at speed); the steering's self-aligning pull (caster) swings them
+    // part of the way into a slide, as a loose grip on a real wheel lets it, but that pull fades once the slide is big (the
+    // tyre's pneumatic trail collapses): a mild slide is easy to catch, a big one needs quick, exact hands or is gone.
+    // Steering into a slide always reaches far enough to point the wheels along it.
+    const phiF=Math.atan2(w+a*r,Math.max(Math.abs(u),.5)),csK=M.cs*clamp(1-(Math.abs(beta)-.2)/.25,0,1);
+    const delta=clamp(c.steer*(dmax+(c.steer*phiF>0?(1-csK)*Math.abs(phiF):0))+csK*beta,-.6,.6);
     const dF=m*c.ax*CGH/L*M.wt,lb=1+Math.abs(u*r)*Math.abs(latS)/g;   // a banked turn also presses the tyres down harder
-    const Fzf=Math.max(.2*m*g,m*g*c.fr*lb-dF),Fzr=Math.max(.2*m*g,m*g*(1-c.fr)*lb+dF),capF=mu*Fzf,capR=mu*1.06*Fzr;   // road cars are set up to understeer: grippier rears
+    const Fzf=Math.max(.2*m*g,m*g*c.fr*lb-dF),Fzr=Math.max(.2*m*g,m*g*(1-c.fr)*lb+dF),capF=mu*Fzf,capR=mu*1.1*Fzr;   // road cars are set up to understeer: grippier rears
     // pedals: drive force at the driven wheels; the brakes are proportioned to the load on each axle (the rear gets less
     // as weight moves forward, as a proportioning valve does), so the rear never locks first; stopped, the brake reverses
     let Fd=0,Fbf=0,Fbr=0;
@@ -1472,7 +1530,9 @@ function stepTyres(c,inp,dt,grip,slope,latS){
     // cornering forces the slip angles ask for, before braking or power take their share of the grip
     const au=Math.max(Math.abs(u),.5);
     const af=delta-Math.atan2(w+a*r,au),ar=-Math.atan2(w-b*r,au);
-    const Fyf0=capF*Math.sin(M.C*Math.atan(B*af)),Fyr0=capR*Math.sin(M.C*Math.atan(B*1.15*ar));
+    // past the peak a sliding tyre holds less and less: well into a slide it grips about a third less than at the limit,
+    // which is what turns a big slide into a spin
+    const Fyf0=capF*Math.sin(M.C*Math.atan(B*af))*slideK(af),Fyr0=capR*Math.sin(M.C*Math.atan(B*1.15*ar))*slideK(ar);
     let Ff=Fd*df-Fbf,Fr=Fd*(1-df)-Fbr;
     // ABS and traction control hold each axle just inside what's left of its grip after cornering (never below 30%)
     const roomF=Math.max(.3*capF,Math.sqrt(Math.max(0,capF*capF-Fyf0*Fyf0)))*.92,roomR=Math.max(.3*capR,Math.sqrt(Math.max(0,capR*capR-Fyr0*Fyr0)))*.92;
@@ -1487,29 +1547,31 @@ function stepTyres(c,inp,dt,grip,slope,latS){
     // air (less in a tow), rolling, the surface, engine braking, the hill
     const sgu=Math.sign(u);
     let Fres=.5*RHO*c.CdA*u*Math.abs(u)*(1-.38*c.draft)+sgu*(CRR*m*g+m*airDrag(c)+(thr?0:m*(.25+.6*Math.min(1,Math.abs(u)/c.vt))));
-    if(c.surf===2)Fres+=sgu*m*(5+.03*u*u);else if(c.surf>=3)Fres+=sgu*m*(2.2+.012*u*u);
+    if(c.surf===2)Fres+=sgu*m*sandDrag(u);else if(c.surf>=3)Fres+=sgu*m*(2.2+.012*u*u);
     Fres+=m*g*slope;
     const cd=Math.cos(delta),sdl=Math.sin(delta);
     let du=(Ff*cd-Fyf*sdl+Fr-Fres)/m+w*r,dw=(Fyf*cd+Ff*sdl+Fyr)/m-u*r-g*latS,dr=(a*(Fyf*cd+Ff*sdl)-b*Fyr)/Iz;
-    const u0=u;u+=du*h;w+=dw*h;r+=dr*h;
+    const u0=u,axT=du-w*r;u+=du*h;w+=dw*h;r+=dr*h;   // weight transfer follows what the tyres and air push along the car
     if(!thr&&!(brk&&u0<.3)&&u0!==0&&Math.sign(u)!==Math.sign(u0))u=0;               // rolling to a stop, not backwards
     if(brk&&u0>0&&u<0&&Fd>=0)u=0;
     // at walking pace the tyres just follow the wheels
     const kin=clamp((Math.abs(u)-1.5)/2,0,1),rk=u*Math.tan(delta)/L;
     r=r*kin+rk*(1-kin);w*=kin+(1-kin)*(1-h*10);
-    if(M.stab&&Math.abs(ar)>.08)r+=(rk-r)*Math.min(1,h*3);                          // stability help catches a big slide
+    if(M.stab&&Math.abs(ar)>.08)r+=(rk-r)*Math.min(1,h*3)*clamp(1-(Math.abs(beta)-.3)/.25,0,1);   // stability help catches a slide, not one gone too far
     c.h+=r*h;
-    c.ax+=(clamp((u-u0)/h,-15,15)-c.ax)*Math.min(1,h*12);
+    c.ax+=(clamp(axT,-15,15)-c.ax)*Math.min(1,h*12);
     burn(c,Math.max(0,Ff+Fr+Fbf+Fbr),Math.max(u,0),h);
     if(M.wear)c.wear=Math.min(1,c.wear+h*(Math.abs(Fyf*Math.tan(af))+Math.abs(Fyr*Math.tan(ar))+(lf<.5||lr<.5?.3*m*g:0))*au/(m*g)/9000);
   }
   if(c.lim&&u>vCap(c))u=vCap(c);
   if(inp.hold){u=0;w=0;r=0}
+  // a tyre can only squeal while the car is moving (held on the grid, the brakes don't skid anything)
+  if(inp.hold||Math.abs(u)<1&&Math.abs(w)<1)sq=0;
   c.v=Number.isFinite(u)?Math.max(u,-9):0;c.w=Number.isFinite(w)?clamp(w,-40,40):0;c.r=Number.isFinite(r)?clamp(r,-6,6):0;c.sq=Math.min(1,sq);
 }
 function stepCar(c,inp,dt){
   const o=cell(c.x,c.y),surf=o<0?3:SURF[o];c.surf=surf;
-  const grip=surf===2?.5:surf===3||surf===4?.7:1;
+  const grip=surf===2?.55:surf===3||surf===4?.7:1;
   // input: up (throttle) and down (brake) run from 0 to 1, steer from -1 to 1. The keyboard and the AI send whole values,
   // a controller sends anything in between; a stick (an) is followed quickly, keys ramp the wheel as before
   const tgt=inp.steer,sr=inp.an?14:tgt?8:10;
@@ -1531,7 +1593,7 @@ function stepCar(c,inp,dt){
   const hv=c.spinT>0?c.spinVh:c.h,w=c.w||0;
   const nx=c.x+Math.sin(hv)*c.v*dt+Math.cos(c.h)*w*dt,ny=c.y-Math.cos(hv)*c.v*dt+Math.sin(c.h)*w*dt;
   const wx0=c.x,wy0=c.y,h0=c.h;
-  if(c.broken&&(TRK.street||c.ghost)||!hitsWall(c,nx,ny,c.h)){c.x=nx;c.y=ny}
+  if(c.broken&&(c!==car||finished)&&(TRK.street||c.ghost)||!hitsWall(c,nx,ny,c.h)){c.x=nx;c.y=ny}
   else if(hitsWall(c,c.x,c.y,c.h)&&!solidAt(nx,ny)&&!solidAt((c.x+nx)/2,(c.y+ny)/2)){   // already brushing the wall: keep driving, ease away
     c.x=nx;c.y=ny;const h2=hitsWall(c,c.x,c.y,c.h),n=h2&&wallNormal(h2[0],h2[1]);
     if(h2){wallSpark(c,h2[0],h2[1]);if(c.sfxCD<=0&&Math.abs(c.v)>4){sfx('wallScrape',h2[0],h2[1],Math.min(.85,Math.abs(c.v)/45));c.sfxCD=.2+Math.random()*.1}}
@@ -1582,7 +1644,7 @@ const PHYS_SPEC={
   'HHR':[1488,260,260,150,60.5,0.61,'F',0.86,1,1.112,0.837,0],
   'Pantera':[1488,345,361,173,85,0.41,'R',0.88,0,0.708,0.732,0],
   'MR2':[996,138,125,130,48,0.42,'R',0.88,1,0.931,0.675,0]};
-const PHYSM={arcade:{grip:1.15},simcade:{mu:1.25,C:1.2,wt:.6,abs:1,tc:1,cs:.45,stab:1,wear:0},sim:{mu:1,C:1.35,wt:1,abs:-1,tc:0,cs:0,stab:0,wear:1}};
+const PHYSM={arcade:{grip:1.15},simcade:{mu:1.25,C:1.2,wt:.6,abs:1,tc:1,cs:.7,stab:1,wear:0},sim:{mu:1,C:1.35,wt:1,abs:-1,tc:0,cs:.7,stab:0,wear:1}};
 const RHO=1.2,CRR=.013,DRV_ETA=.85,BSFC=.30/3.6e6,FUEL_KG=.745,CGH=.5;
 // the model chosen in the menu takes effect when the field is set up for a race (not in the middle of one)
 let PHYS_NOW='arcade';
@@ -1593,6 +1655,9 @@ function physSetup(c,d,k){const s=PHYS_SPEC[d.name]||PHYS_SPEC.Fiero,[kg,hp,tq,m
   physReset(c)}
 function physReset(c){c.fuel=c.fuelMax;c.soc=1;c.wear=0;c.w=0;c.r=0;c.ax=0;c.sq=0;c.spinT=0}
 const carMass=c=>c.mDry+c.fuel;
+// sand and gravel traps: they bite hard at speed (about 1.1 g at 90 mph) but a car can crawl out (loose gravel's rolling
+// resistance, about 0.15 g, is less than what the tyres can push in it)
+const sandDrag=v=>1.5+.006*v*v;
 // force at the driven wheels for throttle thr at speed v: a power curve averaged over the gears at low speed (fitted to
 // 0-60 times, torquier engines pulling harder) that reaches full rated power at top speed; the EV pulls with full torque
 // from rest and loses up to 6% of its power as the battery drains
@@ -1603,19 +1668,22 @@ function driveForce(c,v,thr){if(thr<=0)return 0;if(c.lim&&v>=vCap(c))return 0;
 function burn(c,F,v,dt){const W=Math.max(0,F*v)/DRV_ETA*dt;
   if(c.ev)c.soc=Math.max(0,c.soc-W/.9/(24*3.6e6));else c.fuel=Math.max(c.fuelMax*.04,c.fuel-W*BSFC)}
 
-/* ---------- Breakdowns: each CPU car has a 2% chance per race of a mechanical failure ---------- */
+/* ---------- Breakdowns: each CPU car has a 2% chance per race of a random mechanical failure. Your car never gets those,
+   but it can still break down from something that happens to it (breakDown(car,why), e.g. a blown engine): the engine
+   dies, you coast and steer to a stop, and the race ends for you as a retirement ---------- */
 let BD_P=.02;const SMOKE=[];
 // where each car's engine sits (metres forward of the car's centre): front-engined vs mid-engined
 const ENGU=new Map([[FIERO,-1.05],[VETTE,1.35],[STANG,1.35],[SLKM,1.2],[ZXM,1.25],[MIATA,1.15],[RX8,1.25],[S2K,1.2],[GT3K,1.3],[X19,-1.0],[ESPRIT,-1.15],[CNTCH,-1.0],[NIRO,1.45],[LEAF,1.45],[HHR,1.5],[PANTERA,-1.05],[MR2,-.9]]);
-function breakDown(c){
-  c.broken=true;const i=c.idx,my=latOf(c,i),ds=TLEN/N;
+function breakDown(c,why){
+  if(c.broken)return;c.broken=true;c.bdWhy=why||'mechanical failure';c.outT=0;const i=c.idx,my=latOf(c,i),ds=TLEN/N;
   const offs=TRK.street?HALF+4.5:HALF+9;
   const clear=side=>{for(let q=6;q<70;q+=4){const j=(i+Math.round(q/ds))%N;for(const l of[HALF+2,offs*.6+HALF*.4,offs]){
       if(solidAt(TX[j]+Math.cos(TA[j])*l*side,TY[j]+Math.sin(TA[j])*l*side))return false}}return true};
   let side=my>=0?1:-1;
   if(!TRK.street&&!clear(side)){if(clear(-side))side=-side;else c.ghost=true}
   c.pullLat=side*offs;c.latT=my;
-  if(!finished)note(c.id+' has broken down')}
+  if(c===car){c.ghost=false;if(!finished){flash('Retired');note('Out of the race: '+c.bdWhy)}}
+  else if(!finished)note(c.id+' has broken down')}
 function brokenInput(c,dt){
   const ds=TLEN/N,i=c.idx,my=latOf(c,i),offT=Math.abs(my)>HALF+1.2;
   c.latT+=clamp(c.pullLat-c.latT,-dt*3,dt*3);
@@ -1669,16 +1737,25 @@ function aiInput(c,dt){
   if(!racing)return HOLD;
   const ds=TLEN/N,i=c.idx,v=c.v,off=c.surf>=2;
   const my=latOf(c,i),lim=TRK.street?HALF-c.m.half-1.9:4.4;   // street circuits: keep clear of the walls
-  let passLat=null,side=null,limit=1e9,chase=0;
+  let passLat=null,side=null,limit=1e9,chase=0,loL=-1e9,hiL=1e9;
   for(const o of cars){if(o===c)continue;
     let di=o.idx-i;if(di>N/2)di-=N;if(di<-N/2)di+=N;const ahead=di*ds;
     const ol=latOf(o,i),dl=ol-my;
-    if(Math.abs(ahead)<5&&Math.abs(dl)<2.4){side=clamp(my-Math.sign(dl||1)*2.6,-lim-.2,lim+.2)}       // alongside: make room
-    else if(ahead>=5&&ahead<30&&Math.abs(dl)<2.7){
-      chase=1;if(o.v<v+6){const room=Math.abs(ol+3.4)<=Math.abs(ol-3.4)?1:-1;passLat=clamp(ol+room*3.4,-lim-.2,lim+.2)} // dive for the gap
-      if(ahead<9+v*.15&&Math.abs(dl)<1.9)limit=Math.min(limit,Math.max(0,o.v-.5))}}       // don't punt them off
+    // a car alongside: hold this side of it with a little air between, instead of both heading for the same line
+    const reach=(c.m.L+o.m.L)/2+2+Math.max(0,v-o.v)*.4;
+    if(ahead>-reach&&ahead<reach&&Math.abs(dl)<5){const room=c.m.half+o.m.half+.6-1.1*c.aggr;
+      if(dl>0)hiL=Math.min(hiL,ol-room);else loL=Math.max(loL,ol+room);
+      if(Math.abs(ahead)<5&&Math.abs(dl)<room-.3)side=clamp(my-Math.sign(dl||1)*2.6,-lim-.2,lim+.2)}       // overlapping: make room
+    if(ahead>=5&&ahead<30&&Math.abs(dl)<2.7){
+      chase=1;if(o.v<v+6){const room=Math.abs(ol+3.4)<=Math.abs(ol-3.4)?1:-1;passLat=clamp(ol+room*3.4,-lim-.2,lim+.2)}} // dive for the gap
+    // a car ahead in this car's path: keep a gap it could still stop in if that car braked hard right now (a pushy
+    // driver cuts it finer)
+    if(ahead>0&&ahead<45+v&&Math.abs(dl)<c.m.half+o.m.half+.4){
+      const gap=ahead-(c.m.L+o.m.L)/2,dec=6*(dynPhys()?1:1.4)*(RAIN?RAIN_GRIP:1),ov=Math.max(o.v,0);
+      limit=Math.min(limit,Math.sqrt(ov*ov+2*dec*(1+.6*c.aggr)*Math.max(0,gap-1.5-.3*(1-c.aggr)*v)))}}
   const la=Math.max(4,Math.round((off?6:TRK.street?5+Math.abs(v)*.32:9+Math.abs(v)*.5)/ds)),j=(i+la)%N;
-  const want=off||c.wallT>0?0:side!=null?side:passLat!=null?passLat:clamp(LINE[j]+c.bias,-lim,lim);
+  let want=off||c.wallT>0?0:side!=null?side:passLat!=null?passLat:clamp(LINE[j]+c.bias,-lim,lim);
+  if(loL<hiL&&!off&&c.wallT<=0)want=clamp(clamp(want,loL,hiL),-lim-.2,lim+.2);
   c.latT+=clamp(want-c.latT,-dt*4,dt*4);
   const tx=TX[j]+Math.cos(TA[j])*c.latT,ty=TY[j]+Math.sin(TA[j])*c.latT;
   let err=Math.atan2(tx-c.x,-(ty-c.y))-c.h;err=Math.atan2(Math.sin(err),Math.cos(err));
@@ -1712,7 +1789,7 @@ function aiInput(c,dt){
 function aiPedals(c,v,vt){const e=vt-v,dyn=dynPhys();
   if(e<-.3)return[0,clamp((-e-.3)/1.2,0,dyn?.9:1)];
   const fx=Math.sin(c.h),fy=-Math.cos(c.h),slope=(hAt(c.x+fx*2,c.y+fy*2)-hAt(c.x-fx*2,c.y-fy*2))/4,m=carMass(c);
-  let need=CRR*9.81+.5*RHO*c.CdA*v*v/m+airDrag(c)+9.8*slope;if(c.surf===2)need+=5+.03*v*v;else if(c.surf>=3)need+=2.2+.012*v*v;
+  let need=CRR*9.81+.5*RHO*c.CdA*v*v/m+airDrag(c)+9.8*slope;if(c.surf===2)need+=sandDrag(v);else if(c.surf>=3)need+=2.2+.012*v*v;
   const full=driveForce(c,Math.max(v,0),1)/m+(dyn?0:airPull(c));
   return[clamp((full>.05?need/full:1)+e*.8,0,1),0]}
 
@@ -1725,6 +1802,15 @@ function collide(){
       const ax=a.x+Math.sin(a.h)*oa,ay=a.y-Math.cos(a.h)*oa,bx=b.x+Math.sin(b.h)*ob,by=b.y-Math.cos(b.h)*ob;
       const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy),rr=a.m.r+b.m.r;
       if(d<rr&&d>1e-3){const ov=(rr-d)/2,nx=dx/d,ny=dy/d;
+        const pk=p*64+q,lastT=CONTACT.get(pk);CONTACT.set(pk,simT);
+        if(lastT===undefined||simT-lastT>.5){                                     // first touch: dent both cars where they met
+          const vax=Math.sin(a.h)*a.v+Math.cos(a.h)*(a.w||0),vay=-Math.cos(a.h)*a.v+Math.sin(a.h)*(a.w||0),vbx=Math.sin(b.h)*b.v+Math.cos(b.h)*(b.w||0),vby=-Math.cos(b.h)*b.v+Math.sin(b.h)*(b.w||0);
+          const dk=Math.max(0,(vax-vbx)*nx+(vay-vby)*ny)*3.6,   // closing speed at the contact (sliding past each other doesn't crumple)
+            px=ax+nx*a.m.r,py=ay+ny*a.m.r,lv=Math.max(addDent(a,px,py,dk),addDent(b,px,py,dk));
+          // the sound matches the damage: under 8 km/h a bump, then a minor or a major crash, louder the harder the hit (a major
+          // crash is the densest sound, so it tops out lower)
+          if(dk>2){sfx(['carTap','carMinor','carMajor'][lv],px,py,lv===2?Math.min(.8,.6+(dk-DMG_MIX)/40):lv?Math.min(.9,.55+(dk-DMG_CUT)/30):Math.min(.7,.25+dk/16));
+            a.sfxC=b.sfxC=lv===2?.5:.3}}
         const fa=!a.parked&&!hitsWall(a,a.x-nx*ov,a.y-ny*ov,a.h),fb=!b.parked&&!hitsWall(b,b.x+nx*ov,b.y+ny*ov,b.h);
         if(fa){const k=fb?1:2;if(k===1||!hitsWall(a,a.x-nx*ov*2,a.y-ny*ov*2,a.h)){a.x-=nx*ov*k;a.y-=ny*ov*k}}
         if(fb){const k=fa?1:2;if(k===1||!hitsWall(b,b.x+nx*ov*2,b.y+ny*ov*2,b.h)){b.x+=nx*ov*k;b.y+=ny*ov*k}}
@@ -1732,18 +1818,21 @@ function collide(){
         if(Math.abs(lon)>a.m.L*.55){                                     // nose-to-tail hit: share speed
           const rear=lon>0?a:b,front=lon>0?b:a;
           if(rear.v>front.v){const dv=rear.v-front.v,m=(rear.v+front.v)/2;rear.v=m-.3;front.v=Math.min(vCap(front),m+.3);
-            if(dv>1.5&&!(a.sfxC>0)){sfx('carHit',(ax+bx)/2,(ay+by)/2,Math.min(1,.3+dv/14));a.sfxC=b.sfxC=.3}}}
+            if(dv>1.5&&!(a.sfxC>0)){sfx('carTap',(ax+bx)/2,(ay+by)/2,Math.min(1,.3+dv/14));a.sfxC=b.sfxC=.3}}}
         if(!(a.sfxC>0)&&!(b.sfxC>0)&&Math.max(Math.abs(a.v),Math.abs(b.v))>4){                 // rubbing side by side
-          sfx(ov>.12?'carHit':'carScrape',(ax+bx)/2,(ay+by)/2,Math.min(.8,.35+Math.abs(a.v-b.v)/10+ov));a.sfxC=b.sfxC=.22+Math.random()*.1}
+          sfx(ov>.12?'carTap':'carScrape',(ax+bx)/2,(ay+by)/2,Math.min(.8,.35+Math.abs(a.v-b.v)/10+ov));a.sfxC=b.sfxC=.22+Math.random()*.1}
         hit=true}}
     if(hit){a.v*=.998;b.v*=.998;a.w*=.8;b.w*=.8;a.r*=.8;b.r*=.8}}}
 
 // before the lights go out every car sits on its brakes: firm enough to hold it on any slope on the grid
 const HOLD={up:0,down:1,steer:0,hold:true};
-function update(dt){
+let simT=0;const CONTACT=new Map();
+function update(dt){simT+=dt;
   if(countdown>0){const before=Math.ceil(countdown);countdown-=dt;const now=Math.ceil(countdown);
     if(countdown<=0){racing=true;flash('GO!')}else if(now!==before)flash(String(now))}
-  const pin=!racing?HOLD:autopilot||finished?aiInput(car,dt):playerInput();
+  let pin=!racing?HOLD:car.broken&&finished?brokenInput(car,dt):autopilot||finished?aiInput(car,dt):playerInput();
+  if(car.broken&&!finished){pin={...pin,up:0};                       // a dead engine: you coast, steer and brake to a stop
+    car.outT+=dt;if(Math.abs(car.v)<.5&&car.outT>1.5||car.outT>12)finishRace()}
   airEffects(dt);
   for(const c of cars)if(!c.broken&&racing&&c.prog>=c.bdProg)breakDown(c);
   for(const c of cars){if(c.parked)continue;stepCar(c,c===car?pin:c.broken?brokenInput(c,dt):aiInput(c,dt),dt)}
@@ -1794,7 +1883,30 @@ function buildSky(){const hor=(H*.34)|0;SKY=new Uint32Array(H);FOGC=TOD===2?rgb(
     if(!TOD){SKY[y]=rgb(110+t*86|0,160+t*60|0,214+t*18|0);continue}
     const G=TOD===2?RAIN_SKY:LATE_SKY;let k=1;while(k<G.length-1&&G[k][0]<t)k++;const[t0,a]=G[k-1],[t1,b]=G[k],u=(t-t0)/(t1-t0);
     SKY[y]=rgb(a[0]+(b[0]-a[0])*u|0,a[1]+(b[1]-a[1])*u|0,a[2]+(b[2]-a[2])*u|0)}}
-function rollTimeOfDay(){const r=Math.random();TOD=r<.55?0:r<.9?1:2;buildSky();sceneVer++}
+/* Weather is rolled once as each race begins: rain with the chance it rains on any day of the year where the track is,
+   otherwise 65% daytime and 35% late afternoon. Rainy days are Weather Spark's yearly averages (the "Days of Rain" row of
+   each place's climate page, summed over the months: days with at least 0.04 in / 1 mm of rain, from the MERRA-2 1980-2016
+   reanalysis), one source and one threshold for every track; chance = days / 365. Where Weather Spark has no page for the
+   town itself, the nearest one is used.
+     track                  climate page used               rainy days  chance
+     Road America           Sheboygan Falls, WI                  80     21.9%
+     Laguna Seca            Monterey, CA                         45     12.3%
+     Des Moines GP          Des Moines, IA                       84     23.0%
+     I-29 Speedway          Glenwood, IA (Pacific Junction)      79     21.6%
+     Iowa Speedway          Newton, IA                           85     23.3%
+     Surfers Paradise       Gold Coast, Australia                99     27.1%
+     Spa-Francorchamps      Stavelot, Belgium                   108     29.6%
+     Brands Hatch           Sevenoaks, Kent                      92     25.2%
+     Watkins Glen           Watkins Glen, NY                     88     24.1%
+     Monza                  Monza, Italy                         89     24.4%
+     Silverstone            Silverstone, England                 91     24.9%
+     Interlagos             São Paulo, Brazil                   147     40.3%
+     Motorsport Park Hast.  Hastings, NE                         68     18.6%
+     Lime Rock Park         Kent, CT (nearest to Lakeville)      85     23.3%
+     Road Atlanta           Braselton, GA                       111     30.4%
+     Brainerd               Brainerd, MN                         67     18.4%   (Same table in the Windows version.) */
+const RAIN_DAYS={ra:80,laguna:45,dsm:84,i29:79,iowa:85,sp:99,spa:108,brands:92,watkins:88,monza:89,silverstone:91,interlagos:147,mph:68,lime:85,ratl:111,brainerd:67};
+function rollTimeOfDay(){const p=(RAIN_DAYS[TRK.id]||36.5)/365,r=Math.random();TOD=r<p?2:(r-p)/(1-p)<.65?0:1;buildSky();sceneVer++}
 resize();addEventListener('resize',()=>{resize();if(!building&&N&&car)render()});
 function veil(c,ya,yb,ft,rw,rail,a){for(let y=ya,p=ya*W+c;y<yb;y++,p+=W){const v=Math.max(1,y-ft<rw?rail:a);if(v>VEIL[p])VEIL[p]=v}}
 const FENCEC=0xff8a8680;   // galvanised mesh (ABGR)
@@ -1983,7 +2095,7 @@ function render(){
 // (and from your chase-camera distance for your own car). Drawing a picture costs almost nothing, however detailed
 // the model is, so detail no longer costs frame rate. Pictures are made the first time an angle is needed and kept.
 const SPR=new Map(),SPOOL=new Map();let sprCredit=0,sprBudget=0,sprBytes=0,SPR_ME=128;const SPR_MAX=110e6;
-function sprKey(c,yb,eb,Ds,ppm,ph,br){return c.id+'|'+yb+'|'+eb+'|'+Ds+'|'+ppm+'|'+ph+'|'+(br?1:0)}
+function sprKey(c,yb,eb,Ds,ppm,ph,br){return c.id+'|'+(c.dmgK||'')+'|'+yb+'|'+eb+'|'+Ds+'|'+ppm+'|'+ph+'|'+(br?1:0)}
 function makeSprite(c,a,el,Ds,ppm,lod,ph,br){
   const m=c.m,mag=Ds/Math.max(1,Ds-m.L*.55),se=.6;   // size fixed per car and distance (not angle), so canvases can be reused
   const w=Math.ceil(m.L*1.08*ppm*mag)+16,h=Math.ceil((m.H*1.05+m.L*.55*se+.5)*ppm*mag)+16,cy=Math.round(h-(m.L*.55*se+.25)*ppm*mag-8);
@@ -2024,6 +2136,10 @@ function spriteFor(c,dx,dy,dep,F,me){
   for(let k=1;k<=6;k++)for(const s of[1,-1]){const o=SPR.get(sprKey(c,(yb+s*k+YB)%YB,eb,Ds,ppm,ph,br))||SPR.get(sprKey(c,(yb+s*k+YB)%YB,eb,Ds,ppm,-1,false));if(o)return o}
   for(let e=1;e<=2;e++)for(const s of[1,-1])for(let k=0;k<=3;k++)for(const t of[1,-1]){
     const o=SPR.get(sprKey(c,(yb+t*k+YB)%YB,eb+s*e,Ds,ppm,ph,br))||SPR.get(sprKey(c,(yb+t*k+YB)%YB,eb+s*e,Ds,ppm,-1,false));if(o)return o}
+  // just dented and its new pictures aren't made yet: show its previous ones for a moment rather than nothing
+  if(c.dmgPrev!==undefined&&c.dmgPrev!==c.dmgK){const k=c.dmgK;c.dmgK=c.dmgPrev;
+    let o=SPR.get(sprKey(c,yb,eb,Ds,ppm,ph,br))||SPR.get(sprKey(c,yb,eb,Ds,ppm,-1,false));
+    for(let q=1;q<=6&&!o;q++)for(const sg of[1,-1])o=o||SPR.get(sprKey(c,(yb+sg*q+YB)%YB,eb,Ds,ppm,-1,false));c.dmgK=k;if(o)return o}
   return null}
 // your car's finest model is built as the race starts, with the pictures for the usual chase-camera angles
 function warmPlayer(){car.B[0];if(VIEW===1)return;const Ds=7,eb=Math.round(Math.atan2(2.5,7.2)/.04);
@@ -2044,7 +2160,7 @@ function drawCars(F,hor,fx,fy,rx,ry){
     if(c.life){const k=F/dep,r=((c.s0||.35)+c.t*(c.gr||.85))*k;if(r<.6||r>H*.6)continue;const sx=W/2+((c.x-cam.x)*rx+(c.y-cam.y)*ry)*k,sy=hor+(cam.z-c.z)*k,g=Math.min(250,c.g+c.t*28|0);
       if(c.blk){if(dep<5||r>H*.05)continue;const q=Math.max(1,Math.round(r*1.6)),bx=Math.round(sx-q/2),by=Math.round(sy-q/2);   // spray: small square puffs, pixel-aligned like the voxels
         ctx.save();if(clipBehind(bx,bx+q,dep-1)){ctx.fillStyle=`rgba(${g},${g},${g+4},${(c.a*(1-c.t/c.life)*Math.min(1,(dep-5)/4)).toFixed(3)})`;ctx.fillRect(bx,by,q,q)}ctx.restore();continue}
-      ctx.save();if(clipBehind(sx-r,sx+r,dep-1)){ctx.fillStyle=`rgba(${g},${g},${g+4},${((c.a||.55)*(1-c.t/c.life)).toFixed(3)})`;ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fill()}ctx.restore();continue}
+      ctx.save();if(clipBehind(sx-r,sx+r,dep-1)){ctx.fillStyle=`rgba(${g},${g},${g+4},${((c.a||.55)*(1-c.t/c.life)*clamp((dep-.8)/6,.15,1)).toFixed(3)})`;ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fill()}ctx.restore();continue}
     if(c.lab){const k=F/dep,bw=1.9*k,bh=1.15*k,by=hor+(cam.z-c.z-1.15)/dep*F;ctx.save();
       if(clipBehind(bsx-bw/2,bsx+bw/2,dep-1.5)){if(bw>=3)ctx.drawImage(boardSprite(c.lab),bsx-bw/2,by,bw,bh);else{ctx.fillStyle='#eee';ctx.fillRect(bsx-bw/2,by,bw,bh)}}ctx.restore();continue}
     const me=c===car,dx=c.x-cam.x,dy=c.y-cam.y;
@@ -2287,31 +2403,69 @@ function hud(dt){
 let ac=null,eg=null,o1=null,o2=null,muted=false;
 function startAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();
   engInit();setTimeout(buildSfx,50)}catch(e){ac=null}}
-// Collision sounds, synthesized once from fixed seeds: concrete-wall impacts and scrapes, car-to-car impacts and scrapes,
-// several variations of each. Each play picks a different variation from the last, with a slight pitch change, panned to
+// Collision sounds, synthesized once from fixed seeds: concrete-wall impacts and scrapes; car-to-car light bumps, minor
+// and major crashes (matching the damage they do) and scrapes; several variations of each. Each play picks a different variation from the last, with a slight pitch change, panned to
 // the side it happened on and quieter with distance.
-const SFXN={wallHit:5,wallScrape:6,carHit:5,carScrape:6};let SFX=null,sfxOut=null;const sfxLast={};
+const SFXN={wallHit:5,wallScrape:6,carTap:4,carMinor:4,carMajor:4,carScrape:5};let SFX=null,sfxOut=null;const sfxLast={};
 function rngSeed(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function bp(sr,f,bw){const r=Math.exp(-Math.PI*bw/sr),a1=2*r*Math.cos(2*Math.PI*f/sr),a2=-r*r,g=1-r;let y1=0,y2=0;return x=>{const y=x*g+a1*y1+a2*y2;y2=y1;y1=y;return y}}
+// Car-to-car collisions, after real crash recordings and foley breakdowns: a crash is a stack of short layers, not a
+// ringing tone. The body's mass is a low thud (40-150 Hz, falling in pitch as the panel gives); plastic bumpers and trim
+// crack in a few sharp clicks; crumpling sheet metal is a dense burst of grit through the panels' resonances (300 Hz to
+// 3 kHz); a smashed light or window is a sparse scatter of short high pings (2-5 kHz) as the pieces fall. A light bump
+// is just the thud and a dull knock; a minor hit adds the crack and a short crunch; a major hit has a heavier thud with
+// one or two secondary contacts, a longer crumple and the glass. Rubbing door to door is a stick-slip grind.
+// Everything is band-limited and short up top, so nothing hisses or rings like a cymbal.
+const CARK={carTap:0,carMinor:1,carMajor:2,carScrape:3};
+function synthCar(kind,seed,sr){
+  const K=CARK[kind],r=rngSeed(seed*7919+K*977+51);
+  const d=(K>2?.45:[.22,.42,.9][K])+r()*(K>2?.25:[.08,.12,.25][K]),n=Math.floor(d*sr),out=new Float32Array(n);
+  const lp=f=>{const a=1-Math.exp(-2*Math.PI*f/sr);let y=0;return x=>y+=a*(x-y)},soft=lp(5200);   // and a gentle top cut
+  let thp=0;
+  if(K>2){   // rubbing: stick-slip grinding in two low bands, a little grit through a panel, a faint rumble
+    const l1=11+r()*12,l2=2+r()*3,ph1=r()*6.3,ph2=r()*6.3,s1=bp(sr,260+r()*200,220),s2=bp(sr,750+r()*450,420),s3=bp(sr,1600+r()*600,650),
+      pm=bp(sr,420+r()*220,70),dens=110+r()*150,rf=65+r()*30;
+    for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,t/.01)*(t>d*.6?Math.max(0,1-(t-d*.6)/(d*.4)):1);
+      const lfo=.45+.55*Math.abs(Math.sin(2*Math.PI*l1*t+ph1))*(.6+.4*Math.sin(2*Math.PI*l2*t+ph2));
+      const w=r()*2-1,g=r()<dens/sr?(r()*.7+.3)*(r()<.5?-1:1):0;thp+=2*Math.PI*rf/sr;
+      out[i]=soft(s1(w*lfo)+s2(w*lfo)*1.3+s3(g)*2.5+pm(g)*1.2+.1*lfo*Math.sin(thp))*env}}
+  else{
+    const f0=[85,62,44][K]+r()*[30,22,16][K],fd=[60,85,75][K]+r()*40,tk=[.035,.07,.14][K]*(.85+r()*.3);   // thud pitch, drop, decay
+    const ev=K===2?[[0,1],[.07+r()*.08,.6],[.19+r()*.13,.38]]:[[0,1]];                                   // contacts: [time, strength]
+    const pf=150+r()*90,pms=[1,1.55+r()*.3,2.4+r()*.4,3.5+r()*.5].slice(0,K+2).map(m=>bp(sr,pf*m,28+r()*30));   // panel modes, well damped: a bonk, not a ringing pot
+    const kb=bp(sr,220+r()*180,260),tkn=[.012,.02,.035][K];                                                // dull knock
+    const ck=bp(sr,1300+r()*900,900),tcr=[.012,.035,.06][K],pcr=[90,240,300][K];                           // plastic cracking
+    const dg=[0,380,950][K]+r()*300,tc=[.03,.09,.26][K]*(.8+r()*.4);                                       // crumple grit density, decay
+    const c1=bp(sr,450+r()*450,320),c2=bp(sr,1000+r()*600,480),c3=bp(sr,1800+r()*700,650),cn=bp(sr,700+r()*500,500);
+    const tg=.02+r()*.04,gr=[2300+r()*600,3000+r()*700,3700+r()*700,4400+r()*600].map(f=>bp(sr,f,40+r()*30));   // glass shards
+    const ka=[.9,1.2,1.7][K],kc=[12,9.6,7.2][K],kg=[3.2,7.2,6.4][K],kn=[.1,1.2,1.2][K];
+    for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,t/.002)*(t>d*.7?Math.max(0,1-(t-d*.7)/(d*.3)):1);
+      let eT=0,eK=0,eC=0,eP=0;for(const[te,a]of ev)if(t>=te){const u=t-te;eT+=a*Math.exp(-u/tk);eK+=a*Math.exp(-u/tkn);eC+=a*Math.exp(-u/tc)*Math.min(1,u/.004);eP+=a*Math.exp(-u/.02)}
+      const w=r()*2-1,g=r()<dg*eC/sr?(r()*.8+.4)*(r()<.5?-1:1):0,cl=t<tcr&&r()<pcr/sr?(r()*.6+.6)*(r()<.5?-1:1):0;
+      thp+=2*Math.PI*(f0+fd*eP)/sr;
+      const kno=kb(w)*eK;let pm=0;for(const p of pms)pm+=p(kno*.6+g*.5+(i<3?1.5:0));
+      let y=Math.sin(thp)*eT*ka+kno*.7+pm*.15+ck(cl)*kc+(c1(g)*1.3+c2(g)*.9+(K>1?c3(g)*.55:0))*kg+cn(w)*eC*kn;
+      if(K===2){let j=-1,a=0;if(t>tg&&r()<170*Math.exp(-(t-tg)/.17)/sr){j=Math.floor(r()*4);a=r()*.7+.3}
+        for(let q=0;q<4;q++)y+=gr[q](q===j?a:0)*200}
+      out[i]=soft(Math.tanh(y*.5))*env}}                                                                  // a little saturation glues the layers
+  let pk=0;for(const v of out)pk=Math.max(pk,Math.abs(v));const k=.9/(pk||1);for(let i=0;i<n;i++)out[i]*=k;
+  return out}
 function synthSfx(kind,seed,sr){
-  const r=rngSeed(seed*7919+kind.length*131),hit=kind.endsWith('Hit'),wall=kind.startsWith('wall');
+  if(kind.startsWith('car'))return synthCar(kind,seed,sr);
+  const r=rngSeed(seed*7919+kind.length*131),hit=kind==='wallHit';
   const d=hit?.38+r()*.18:.45+r()*.25,n=Math.floor(d*sr),out=new Float32Array(n);
-  const ph1=r()*6.3,ph2=r()*6.3,l1=8+r()*9,l2=2.5+r()*4,dens=(wall?220:140)+r()*200;
-  // concrete: grinding bands and grit; metal: ringing panel partials, a thin squeal
-  const b1=bp(sr,wall?600+r()*500:900+r()*600,wall?450:300),b2=bp(sr,wall?1800+r()*1600:3200+r()*1500,wall?1300:900),gh=bp(sr,5200+r()*1500,3000);
-  const base=420+r()*380,parts=[1,2.41+r()*.2,3.83+r()*.3,5.2+r()*.4,6.97+r()*.5].map(m=>bp(sr,base*m,hit?3+r()*4:14+r()*16));
-  const sq=2100+r()*1400,vib=6+r()*3,thf=wall?55+r()*30:90+r()*40;let thp=0,sqp=0;
+  const ph1=r()*6.3,ph2=r()*6.3,l1=8+r()*9,l2=2.5+r()*4,dens=220+r()*200;
+  // concrete: grinding bands and grit, and a thud on impact
+  const b1=bp(sr,600+r()*500,450),b2=bp(sr,1800+r()*1600,1300),gh=bp(sr,5200+r()*1500,3000);
+  for(let j=0;j<12;j++)r();                                      // draws the old car sounds used, kept so these don't change
+  const thf=55+r()*30;let thp=0;
   for(let i=0;i<n;i++){const t=i/sr;
     const env=Math.min(1,t/.004)*(t>d*.65?Math.max(0,1-(t-d*.65)/(d*.35)):1);
     const lfo=.5+.5*Math.sin(2*Math.PI*l1*t+ph1)*Math.sin(2*Math.PI*l2*t+ph2);
     const w=r()*2-1,g=r()<dens/sr?(r()*.8+.4)*(r()<.5?-1:1):0;
-    let y;
-    if(wall)y=(b1(w*lfo)*1.4+b2(w*lfo)*.9)+gh(g)*.9;
-    else{let m=0;for(const p of parts)m+=p(g*3+w*.04);y=m*1.6+b2(w*lfo)*.6+.12*lfo*Math.sin(sqp)}
-    sqp+=2*Math.PI*(sq+40*Math.sin(2*Math.PI*vib*t))/sr;
-    if(hit){const kick=Math.exp(-t/(wall?.09:.07));thp+=2*Math.PI*(thf+(wall?110:160)*Math.exp(-t/.016))/sr;
-      y=y*(.45+.55*Math.min(1,t/.06))+Math.sin(thp)*kick*(wall?1.3:.55)+(r()*2-1)*Math.exp(-t/.012)*(wall?1.2:1.9);   // car hits: more crunch, less thud
-      if(!wall&&i<6)for(const p of parts)p(8)}
+    let y=(b1(w*lfo)*1.4+b2(w*lfo)*.9)+gh(g)*.9;
+    if(hit){const kick=Math.exp(-t/.09);thp+=2*Math.PI*(thf+110*Math.exp(-t/.016))/sr;
+      y=y*(.45+.55*Math.min(1,t/.06))+Math.sin(thp)*kick*1.3+(r()*2-1)*Math.exp(-t/.012)*1.2}
     out[i]=y*env}
   let pk=0;for(const v of out)pk=Math.max(pk,Math.abs(v));const k=.9/(pk||1);for(let i=0;i<n;i++)out[i]*=k;
   return out}
@@ -2698,9 +2852,9 @@ async function loadTrack(id){
 async function pickTrack(id){if(building)return;wantId=id;renderTrackList();if(id!==loadedId)await loadTrack(id);$('trk-'+id)?.focus()}
 // race over after RACE_LAPS (set in the menu): first place wins, anything else loses; the Fiero cruises on under autopilot
 function finishRace(){finished=true;
-  const pos=1+cars.filter(c=>c!==car&&!c.broken&&c.prog>car.prog).length,won=pos===1;
-  $('ctitle').textContent=won?'You won!':'You lost';
-  $('result').textContent=(won?'Chequered flag — first of '+cars.length:'Finished P'+pos+' of '+cars.length)+' at '+TRK.name+' · race time '+fmt(raceT)+(best!=null?' · best lap '+fmt(best):'');
+  const pos=1+cars.filter(c=>c!==car&&!c.broken&&c.prog>car.prog).length,won=pos===1&&!car.broken;
+  $('ctitle').textContent=car.broken?'Retired':won?'You won!':'You lost';
+  $('result').textContent=(car.broken?'Out on lap '+Math.max(1,lapN)+' of '+RACE_LAPS+' ('+car.bdWhy+')':won?'Chequered flag — first of '+cars.length:'Finished P'+pos+' of '+cars.length)+' at '+TRK.name+' · race time '+fmt(raceT)+(best!=null?' · best lap '+fmt(best):'');
   $('result').className=won?'res win':'res';
   wantId=loadedId;renderTrackList();$('go').textContent='Race again';$('msg').style.display='none';msgT=0;$('start').style.display='grid';$('go').focus({preventScroll:true});$('card').scrollTop=0}
 function toMainMenu(){$('result').textContent='';running=false;paused=false;racing=false;countdown=0;gridUp();wantId=loadedId;renderTrackList();
