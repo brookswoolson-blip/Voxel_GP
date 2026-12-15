@@ -89,8 +89,8 @@ kbd{font:700 15px "Chakra Petch",sans-serif;background:#2a2f35;border-bottom:3px
 #go:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #card small{display:block;margin-top:14px;font-size:13px;opacity:.6}
 .res{margin:6px 0 4px;font-size:18px;font-weight:700;color:#ffb3bf}.res:empty{display:none}.res.win{color:#ffd54a}
-#setup{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:10px 14px;margin:0 0 16px}
-@media(max-width:560px){#setup{grid-template-columns:minmax(0,1fr)}}
+#setup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin:0 0 16px}
+#setup>label:first-child{grid-column:span 2}
 #setup label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#c9ced4}
 #setup output{color:#fff;font-weight:700}
 #setup select{font:inherit;font-size:16px;color:#fff;background:#1c2127;border:2px solid #2c333b;padding:8px;min-height:44px}
@@ -99,19 +99,38 @@ kbd{font:700 15px "Chakra Petch",sans-serif;background:#2a2f35;border-bottom:3px
 .keys[hidden]{display:none}
 .padsel{outline:3px solid #fff!important;outline-offset:2px}
 .padact{outline:3px solid var(--red)!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(210,16,60,.35)}
-#tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
-@media(max-width:760px){#tracks,#setup{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){#tracks{grid-template-columns:minmax(0,1fr)}}
-.trk{font:inherit;color:#fff;text-align:left;background:#1c2127;border:2px solid #2c333b;padding:9px 12px;cursor:pointer;min-height:44px}
-.trk:hover{border-color:#59626d}.trk[aria-pressed=true]{border-color:var(--red);background:#2a1418}
-.trk:focus-visible{outline:3px solid #fff;outline-offset:1px}
-.trk b{display:block;font-size:17px;line-height:1.2}.trk span{display:block;font-size:13px;opacity:.75}.trk em{display:block;font-style:normal;font-size:13px;margin-top:3px;color:#ffb3bf}
+@media(max-width:760px){#setup{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#setup{grid-template-columns:minmax(0,1fr)}#setup>label:first-child{grid-column:auto}}
+/* track picker: one selector (arrows or the list) and a preview card with the circuit's map; nothing is built until Start */
+#tpick{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;margin:0 0 16px;align-items:start}
+@media(max-width:560px){#tpick{grid-template-columns:minmax(0,1fr)}#tmap{width:160px;height:160px}}
+#tmap{width:220px;height:220px;background:#0b0d10;border-left:4px solid var(--red);display:block}
+#tpick .tsel{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#c9ced4}
+#tpick .tsel span{float:right;opacity:.75;font-variant-numeric:tabular-nums}
+.trow{display:flex;gap:6px}
+.trow button{font:700 15px "Chakra Petch",sans-serif;color:#fff;background:#2c323a;border:0;width:44px;min-height:44px;cursor:pointer;flex:none}
+.trow button:hover{background:#3a414b}
+#trk{flex:1;font:inherit;font-size:17px;font-weight:700;color:#fff;background:#1c2127;border:2px solid #2c333b;padding:8px;min-height:44px}
+#trk:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#treg{margin:12px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#ff8a9c}
+#tname{margin:2px 0 0;font-size:26px;line-height:1.1}
+#tplace{margin:3px 0 0;font-size:14px;color:#c9ced4}
+#tfacts{margin:8px 0 0;font-size:14px}
+#tfacts b{display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:var(--red);padding:2px 7px;margin-right:8px;vertical-align:1px}
+#tbest{margin:6px 0 0;font-size:14px;color:#ffb3bf}
+#tabout{margin:8px 0 0;font-size:12.5px;opacity:.6}
 </style>
 <div id="start"><div id="card">
 <h2 id="ctitle">Voxel Grand Prix</h2>
 <p id="result" class="res"></p>
-<p class="sub">Pick your car from seventeen models, up to fourteen CPU opponents, how hard they push and how many laps (1–25). Finish first to win. Lights out after a 3-second countdown.</p>
-<div id="tracks" role="group" aria-label="Tracks"></div>
+<p class="sub">Sixteen circuits, seventeen cars, up to fourteen CPU opponents, 1–25 laps. Finish first to win; lights out after a 3-second countdown.</p>
+<div id="tpick">
+<canvas id="tmap" width="440" height="440" role="img" aria-label="Track map"></canvas>
+<div>
+<label for="trk" class="tsel"><div>Track <span id="tcount"></span></div>
+<div class="trow"><button type="button" id="tprev" tabindex="-1" aria-label="Previous track">◀</button><select id="trk"></select><button type="button" id="tnext" tabindex="-1" aria-label="Next track">▶</button></div></label>
+<p id="treg"></p><h3 id="tname"></h3><p id="tplace"></p><p id="tfacts"></p><p id="tbest"></p><p id="tabout"></p>
+</div></div>
 <div id="setup">
 <label for="pcar">Your car<select id="pcar"></select></label>
 <label for="nopp">Opponents <output id="noppv"></output><input type="range" id="nopp" min="0" max="14" step="1"></label>
@@ -119,6 +138,7 @@ kbd{font:700 15px "Chakra Petch",sans-serif;background:#2a2f35;border-bottom:3px
 <label for="nlaps">Laps <output id="nlapsv"></output><input type="range" id="nlaps" min="1" max="25" step="1"></label>
 <label for="inmode">Controls<select id="inmode"><option value="kb">Keyboard</option><option value="pad">Xbox controller</option></select></label>
 <label for="physm">Handling<select id="physm"><option value="arcade">Arcade</option><option value="simcade">Simcade</option><option value="sim">Simulation</option></select></label>
+<label for="units">Speed in<select id="units"><option value="mph">MPH</option><option value="kph">KPH</option></select></label>
 </div>
 <div class="keys" id="padkeys" hidden>
 <kbd>RT</kbd><span>Accelerate (analog)</span>
@@ -129,6 +149,7 @@ kbd{font:700 15px "Chakra Petch",sans-serif;background:#2a2f35;border-bottom:3px
 <kbd>Menu</kbd><span>Start · pause · resume · <kbd>M</kbd> mutes from the keyboard</span>
 <kbd>Left stick · A · B</kbd><span>In menus: move · select, or make a setting active (then left/right) · let it go</span>
 <kbd>D-pad ← →</kbd><span>Previous / next song</span>
+<kbd>LB · RB</kbd><span>In menus: previous / next track</span>
 </div>
 <div class="keys" id="kbkeys">
 <kbd>↑</kbd><span>Accelerate</span>
@@ -137,6 +158,7 @@ kbd{font:700 15px "Chakra Petch",sans-serif;background:#2a2f35;border-bottom:3px
 <kbd>R</kbd><span>Restart the race from the grid</span>
 <kbd>V</kbd><span>Switch view: chase camera or cockpit</span>
 <kbd>P</kbd><span>Pause · <kbd>Esc</kbd> main menu · <kbd>M</kbd> mute sound</span>
+<kbd>Enter</kbd><span>Start · <kbd>← →</kbd> on Track: browse</span>
 </div>
 <button id="go" disabled>Building the circuit…</button>
 <small id="tnote"></small>
@@ -286,14 +308,19 @@ function filletPoly(P,scale){ // rounded-corner closed polyline, 1 m samples, ta
   for(let i=0;i<n;i++){const a=P[(i-1+n)%n],b=P[i],c=P[(i+1)%n];
     const ax=b[0]-a[0],ay=b[1]-a[1],la=Math.hypot(ax,ay),bx=c[0]-b[0],by=c[1]-b[1],lb=Math.hypot(bx,by);
     const u1=[ax/la,ay/la],u2=[bx/lb,by/lb],cr=u1[0]*u2[1]-u1[1]*u2[0],th=Math.acos(clamp(u1[0]*u2[0]+u1[1]*u2[1],-1,1));
-    let t=b[2]>0?b[2]*scale*Math.tan(th/2):0;t=Math.min(t,la*scale*.45,lb*scale*.45);co.push({b:[b[0]*scale,b[1]*scale],u1,u2,t,th,cr})}
+    // a vertex with no radius is meant to be straight through; if the straights still meet at an angle there, ease them
+    // into each other with a long gentle bend rather than a kink (Lime Rock's start line sat on one)
+    const ease=!(b[2]>0)&&th>1e-3;let t=(ease?300:b[2])*scale*Math.tan(th/2);t=Math.min(t,la*scale*.45,lb*scale*.45);co.push({b:[b[0]*scale,b[1]*scale],u1,u2,t,th,cr,ease})}
   const pts=[];
-  for(let i=0;i<n;i++){const{b,u1,u2,t,th,cr}=co[i];
+  let rot=0;
+  for(let i=0;i<n;i++){const{b,u1,u2,t,th,cr,ease}=co[i];
     if(t>0&&th>1e-3){const rr=t/Math.tan(th/2),s=cr>0?1:-1,p0=[b[0]-u1[0]*t,b[1]-u1[1]*t],cx=p0[0]-u1[1]*rr*s,cy=p0[1]+u1[0]*rr*s;
       const a0=Math.atan2(p0[1]-cy,p0[0]-cx),m=Math.max(2,Math.round(rr*th));
-      for(let k=0;k<=m;k++)pts.push([cx+rr*Math.cos(a0+s*th*k/m),cy+rr*Math.sin(a0+s*th*k/m),'c',i])}
+      for(let k=0;k<=m;k++)pts.push([cx+rr*Math.cos(a0+s*th*k/m),cy+rr*Math.sin(a0+s*th*k/m),ease?'s':'c',i]);
+      if(ease&&i===0)rot=m>>1}                                  // keep the start line at the vertex, mid-bend
     else pts.push([b[0],b[1],'c',i]);
     pts[pts.length-1][2]='s'}
+  pts.push(...pts.splice(0,rot));
   const out=[];
   for(let k=0;k<pts.length;k++){const a=pts[k],b=pts[(k+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(l));
     for(let j=0;j<m;j++)out.push([a[0]+(b[0]-a[0])*j/m,a[1]+(b[1]-a[1])*j/m,a[2],a[3]])}
@@ -306,9 +333,12 @@ function buildTrack(T){
   SEGS=[];HALF=T.half||6;let xs=[],ys=[],raw,smooth=45,sp=1,bseg=null;
   if(T.seq){
     const ss=[0],keys=[[0,0]];let x=0,y=0,h=0,s=0;xs=[0];ys=[0];
+    // the arcs must add up to whole turns or the lap ends at the wrong heading and kinks at the line (Iowa's came to 335°):
+    // share any shortfall among the arcs in proportion to their angle
+    const tot=T.seq.reduce((t,g)=>g[0]==='S'?t:t+g[1],0),kA=tot?Math.round(tot/360)*360/tot:1;
     for(const g of T.seq){const st=xs.length-1;
       if(g[0]==='S'){for(let i=0;i<g[1];i++){x+=Math.sin(h);y-=Math.cos(h);s+=1;xs.push(x);ys.push(y);ss.push(s)}}
-      else{const a=g[1]*Math.PI/180,len=Math.abs(a)*g[2],n=Math.max(2,Math.round(len));
+      else{const a=g[1]*kA*Math.PI/180,len=Math.abs(a)*g[2],n=Math.max(2,Math.round(len));
         for(let i=0;i<n;i++){h+=a/n;x+=Math.sin(h)*len/n;y-=Math.cos(h)*len/n;s+=len/n;xs.push(x);ys.push(y);ss.push(s)}}
       const en=xs.length-1;SEGS.push({a:st,b:en,name:g[0]==='S'?g[2]:g[3],bank:(g[0]==='S'?g[4]:g[5])||0});keys.push([en,g[0]==='S'?g[3]:g[4]])}
     const S=s,ex=x,ey=y;xs.pop();ys.pop();ss.pop();N=xs.length;sp=T.len/S;
@@ -345,6 +375,17 @@ function buildTrack(T){
   TX=new Float32Array(N);TY=new Float32Array(N);TH=new Float32Array(N);TA=new Float32Array(N);TC=new Float32Array(N);
   for(let i=0;i<N;i++){TX[i]=xs[i]+OX;TY[i]=ys[i]+OY}
   for(let i=0;i<N;i++){let sum=0;for(let j=-smooth;j<=smooth;j++)sum+=raw[(i+j+N)%N];TH[i]=sum/(2*smooth+1)}
+  // GPS heights carry noise that scaling to the official climb can turn into impossible walls (Laguna had stretches of
+  // 30-90%): ease any grade steeper than the track's real steepest (18%, the Corkscrew), keeping the total climb
+  {const cap=.18,d=new Float32Array(N);for(let i=0;i<N;i++){const n=(i+1)%N;d[i]=Math.max(.1,Math.hypot(xs[n]-xs[i],ys[n]-ys[i]))}
+    let lo0=Infinity,hi0=-Infinity;for(let i=0;i<N;i++){lo0=Math.min(lo0,TH[i]);hi0=Math.max(hi0,TH[i])}
+    const steep=()=>{for(let i=0;i<N;i++)if(Math.abs(TH[(i+1)%N]-TH[i])>.22*d[i])return true;return false};   // only a track with impossible walls
+    if(steep())for(let pass=0;pass<4;pass++){
+      for(let it=0;it<4000;it++){let moved=false;
+        for(let i=0;i<N;i++){const n=(i+1)%N,dz=TH[n]-TH[i],m=cap*d[i];if(Math.abs(dz)>m){const e=(Math.abs(dz)-m)/2*Math.sign(dz);TH[i]+=e;TH[n]-=e;moved=true}}
+        if(!moved)break}
+      let lo=Infinity,hi=-Infinity;for(let i=0;i<N;i++){lo=Math.min(lo,TH[i]);hi=Math.max(hi,TH[i])}
+      const k=(hi0-lo0)/Math.max(hi-lo,.01);if(k<1.005)break;for(let i=0;i<N;i++)TH[i]=lo0+(TH[i]-lo)*k}}
   for(let i=0;i<N;i++){const p=(i-1+N)%N,n=(i+1)%N;TA[i]=Math.atan2(TX[n]-TX[p],-(TY[n]-TY[p]))}
   for(let i=0;i<N;i++){let d=TA[(i+6)%N]-TA[(i-6+N)%N];d=Math.atan2(Math.sin(d),Math.cos(d));TC[i]=d/(12*sp)}
   for(const sg of SEGS)sg.b=Math.min(sg.b,N-1);
@@ -1216,27 +1257,78 @@ function buildFaces(m,col,vs,mode){ // mode 'body' = no wheels; a number = wheel
         const pl=sl+(sg>0?1:0),cor=[[p,q],[p+h,q],[p+h,q+w],[p,q+w]].map(([pp,qq])=>{const x=[0,0,0];x[d]=pl;x[a1]=pp;x[a2]=qq;return vid(x)});
         const cc=[0,0,0];cc[d]=pl;cc[a1]=p+h/2;cc[a2]=q+w/2;
         const g=v==='gl'&&d===2?1.4:v==='gl'&&d===0&&sg>0?1.2:(v==='chrome'&&d===2?1.15:1);
-        faces.push({M:null,v:cor,n:fnm,c:[u0+cc[0]*vs,s0+cc[1]*vs,cc[2]*vs],col:css(pal[v],sh*g),lit:LITC[v]?css(LITC[v],Math.max(sh,.9)):null,d:0})}}}
+        faces.push({M:null,v:cor,n:fnm,c:[u0+cc[0]*vs,s0+cc[1]*vs,cc[2]*vs],col:css(pal[v],sh*g),lit:LITC[v]?css(LITC[v],Math.max(sh,.9)):null,d:0,mat:v,sh:sh*g})}}}
   const M={faces,verts:new Float32Array(vl),sx:new Float32Array(vl.length/3),sy:new Float32Array(vl.length/3),ok:new Uint8Array(vl.length/3)};
   for(const f of faces)f.M=M;M.vs=vs;return M}
 
+/* ---------- Collision damage ----------
+   From photos of racing damage: a nose or tail hit crumples the bumper and the panel behind it back into the car in
+   folds, scrapes the paint through to grey primer and bare metal, and smashes the lights at that corner (a broken tail
+   light no longer lights under braking); a side hit caves the door or wing in. Each hit leaves a dent centred where the
+   cars touched (that corner, that far across, at bumper height), sized by the speed difference between the two cars:
+   under 8 km/h nothing; 8 to 16 km/h minor (a shallow dent and scuffed paint); 16 to 22 km/h minor or major, more
+   likely major the faster; over 22 km/h major (deep crumpling, bare metal, broken lights). The finished 3D model is
+   deformed in place (its corners pushed in around the dent, with a crumpled, uneven depth) and its faces repainted,
+   which takes a few milliseconds, so there's no pause when it happens. */
+const DMG_CUT=8,DMG_MIX=16,DMG_MAJ=22;
+function dmgHash(x,y,z){let h=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul(z|0,1274126177);h=Math.imul(h^(h>>>13),1103515245);return((h^(h>>>16))>>>0)/4294967296}
+function dmgNoise(x,y,seed){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,a=dmgHash(ix,iy,seed),b=dmgHash(ix+1,iy,seed),c=dmgHash(ix,iy+1,seed),d=dmgHash(ix+1,iy+1,seed);
+  const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}      // 0..1, smooth
+// how far a point of the body is pushed in by the dents, and how strongly it is marked: [du, ds, dz, mark 0..2]
+function dmgAt(m,dents,u,s,z){let du=0,ds=0,dz=0,mk=0;const L2=m.L/2,H=m.half;
+  for(const d of dents){const maj=d.lvl>1,end=d.zone<2;
+    const ext=end?(maj?.9:.4):(maj?.45:.25),dep=end?(maj?.3:.07):(maj?.17:.05),sg=end?(maj?.6:.35):(maj?.8:.45),sz=maj?.5:.35;
+    const t=end?(d.zone===0?u-(L2-ext):-u-(L2-ext))/ext:(d.zone===2?-s-(H-ext):s-(H-ext))/ext;if(t<=0)continue;
+    const along=end?s-d.at:u-d.at,w=Math.min(1,t)**1.2*Math.exp(-((along/sg)**2)-((z-d.zc)/sz)**2);if(w<.02)continue;
+    const n=.55+.45*dmgNoise(along*6+d.seed,z*6,d.seed),k=dep*w*n;
+    if(d.zone===0)du-=k;else if(d.zone===1)du+=k;else if(d.zone===2)ds+=k;else ds-=k;
+    dz+=k*(dmgNoise(along*9,z*9+3,d.seed+7)-.5)*.6;                              // folds: the crumple isn't flat
+    if(end)ds+=k*(dmgNoise(along*7+5,z*7,d.seed+3)-.5)*.5;else du+=k*(dmgNoise(along*7+5,z*7,d.seed+3)-.5)*.5;
+    mk=Math.max(mk,w*d.lvl)}
+  return[du,ds,dz,mk]}
+const DMGC={scuff:null,primer:[128,128,124],bare:[150,152,156],shard:[48,18,20],crack:[92,98,108]};
+function dmgMesh(M0,m,dents,col){
+  const vt=new Float32Array(M0.verts);
+  for(let o=0;o<vt.length;o+=3){const[du,ds,dz]=dmgAt(m,dents,vt[o],vt[o+1],vt[o+2]);vt[o]+=du;vt[o+1]+=ds;vt[o+2]+=dz}
+  const M={verts:vt,sx:new Float32Array(M0.sx.length),sy:new Float32Array(M0.sy.length),ok:new Uint8Array(M0.ok.length),vs:M0.vs,faces:[]};
+  const css=(c,f)=>`rgb(${Math.min(255,c[0]*f)|0},${Math.min(255,c[1]*f)|0},${Math.min(255,c[2]*f)|0})`;
+  for(const f of M0.faces){const[u,s,z]=f.c,[du,ds,dz,mk]=dmgAt(m,dents,u,s,z),g={...f,M,c:[u+du,s+ds,z+dz]};
+    if(mk>.12){const n=dmgNoise(u*11+s*7,z*11,dents.length),v=f.mat;
+      if((v==='tail'||v==='tailr'||v==='amber')&&mk>.5){g.lit=null;g.col=css(n>.35?DMGC.shard:PAL.blk,f.sh)}        // smashed: no light
+      else if(v==='lamp'&&mk>.5)g.col=css(DMGC.crack,f.sh);
+      else if(v==='gl'&&mk>.9)g.col=css(DMGC.crack,f.sh*.8);
+      else if((v==='body'||v==='trim'||v==='seam')&&n<mk*.55){const c2=mk>1.1&&n<mk*.3?(n<mk*.15?DMGC.bare:DMGC.primer):col.map(x=>x*.55+44);g.col=css(c2,f.sh)}}
+    M.faces.push(g)}
+  return M}
+// a dent for car c from a hit at world point (px,py), dkph the speed difference; returns how bad the hit was (0 none,
+// 1 minor, 2 major) even when the dent is already there, for the crash sound
+function addDent(c,px,py,dkph){
+  if(dkph<DMG_CUT)return 0;const maj=dkph>DMG_MAJ||(dkph>=DMG_MIX&&Math.random()<(dkph-DMG_MIX)/(DMG_MAJ-DMG_MIX));
+  const dx=px-c.x,dy=py-c.y,lu=dx*Math.sin(c.h)-dy*Math.cos(c.h),ls=dx*Math.cos(c.h)+dy*Math.sin(c.h);
+  const end=Math.abs(lu)/(c.m.L/2)>Math.abs(ls)/c.m.half,zone=end?(lu>0?0:1):(ls<0?2:3),at=end?ls:lu,lvl=maj?2:1;
+  c.dents=c.dents||[];const same=c.dents.find(d=>d.zone===zone&&Math.abs(d.at-at)<.45);
+  if(same){if(same.lvl>=lvl)return lvl;same.lvl=lvl}else{if(c.dents.length>=8)return lvl;c.dents.push({zone,at,zc:.42+Math.random()*.12,lvl,seed:(Math.random()*1e6)|0})}
+  dmgApply(c);return lvl}
+function dmgApply(c){const base=MESH.get(c.id).B,dents=c.dents||[];c.dmgPrev=c.dmgK;c.dmgK=dents.map(d=>d.zone+''+d.lvl+(d.at*10|0)).join(',');
+  if(!dents.length){c.B=base;return}
+  const memo=[];c.B=new Proxy([],{get:(o,k)=>{const l=+k;if(Number.isInteger(l)&&l>=0&&l<4)return memo[l]||(memo[l]=dmgMesh(base[l],c.m,dents,c.col));return base[k]}})}
 /* ---------- Cars & race state ---------- */
 const CAR_DEFS=[
-  {name:'Fiero',cn:'red',m:FIERO,col:[200,16,46],vmax:112,acc:10.5,skill:0.97,bias:0},
+  {name:'Fiero V8',cn:'red',m:FIERO,col:[200,16,46],vmax:196,acc:10.5,skill:0.97,bias:0},   // LS7 swap (see the gearboxes)
   {name:'Corvette',cn:'yellow',m:VETTE,col:[240,196,24],vmax:180,acc:10.9,skill:0.97,bias:-.6},
   {name:'Mustang',cn:'blue',m:STANG,col:[30,72,178],vmax:145,acc:10.7,skill:0.98,bias:.5},
   {name:'RX-8',cn:'stormy blue',m:RX8,col:[104,128,152],vmax:145,acc:10.7,skill:0.97,bias:-.2},
   {name:'300ZX',cn:'bronze',m:ZXM,col:[150,96,52],vmax:148,acc:10.4,skill:0.97,bias:-.3},
   {name:'Miata',cn:'mariner blue',m:MIATA,col:[26,62,146],vmax:117,acc:10.6,skill:0.98,bias:.3},
-  {name:'SLK',cn:'silver',m:SLKM,col:[184,188,194],vmax:155,acc:10.1,skill:0.99,bias:0},
-  {name:'Fiero',cn:'light blue',m:FIERO,col:[92,150,214],vmax:112,acc:10.5,skill:0.97,bias:.4},
+  {name:'SLK',cn:'silver',m:SLKM,col:[184,188,194],vmax:173,acc:10.1,skill:0.99,bias:0},
+  {name:'Fiero',cn:'light blue',m:FIERO,col:[92,150,214],vmax:125,acc:10.5,skill:0.97,bias:.4},
   {name:'Corvette',cn:'white',m:VETTE,col:[236,236,230],vmax:180,acc:10.9,skill:0.97,bias:.6},
   {name:'RX-8',cn:'copper red',m:RX8,col:[142,54,36],vmax:145,acc:10.7,skill:0.97,bias:.4},
   {name:'300ZX',cn:'teal',m:ZXM,col:[20,118,122],vmax:148,acc:10.4,skill:0.97,bias:.3},
   {name:'Mustang',cn:'black',m:STANG,col:[30,30,34],vmax:145,acc:10.7,skill:0.98,bias:-.4},
   {name:'Miata',cn:'crystal white',m:MIATA,col:[244,244,240],vmax:117,acc:10.6,skill:0.98,bias:-.3},
-  {name:'Fiero',cn:'gunmetal',m:FIERO,col:[88,92,100],vmax:112,acc:10.5,skill:0.97,bias:-.5},
-  {name:'SLK',cn:'navy',m:SLKM,col:[28,52,104],vmax:155,acc:10.1,skill:0.99,bias:.3},
+  {name:'Fiero',cn:'gunmetal',m:FIERO,col:[88,92,100],vmax:125,acc:10.5,skill:0.97,bias:-.5},
+  {name:'SLK',cn:'navy',m:SLKM,col:[28,52,104],vmax:173,acc:10.1,skill:0.99,bias:.3},
   {name:'S2000',cn:'New Formula red',m:S2K,col:[196,18,30],vmax:150,acc:10.8,skill:0.97,bias:.2},
   {name:'S2000',cn:'Monte Carlo blue',m:S2K,col:[34,58,128],vmax:150,acc:10.8,skill:0.97,bias:-.2},
   {name:'3000GT',cn:'Caracas red',m:GT3K,col:[170,22,32],vmax:159,acc:10.9,skill:0.97,bias:-.4},
@@ -1249,19 +1341,24 @@ const CAR_DEFS=[
   {name:'Countach',cn:'rosso red',m:CNTCH,col:[180,16,22],vmax:182,acc:11.2,skill:0.97,bias:-.3},
   {name:'Niro',cn:'snow white pearl',m:NIRO,col:[240,240,236],vmax:101,acc:10.3,skill:0.98,bias:.2},
   {name:'Niro',cn:'gravity blue',m:NIRO,col:[52,66,92],vmax:101,acc:10.3,skill:0.98,bias:-.2},
-  {name:'Leaf',cn:'maroon',m:LEAF,col:[104,22,34],vmax:90,acc:10.1,skill:0.98,bias:-.3},
-  {name:'Leaf',cn:'deep blue pearl',m:LEAF,col:[30,46,96],vmax:90,acc:10.1,skill:0.98,bias:.3},
+  {name:'Leaf',cn:'maroon',m:LEAF,col:[104,22,34],vmax:91,acc:10.1,skill:0.98,bias:-.3},
+  {name:'Leaf',cn:'deep blue pearl',m:LEAF,col:[30,46,96],vmax:91,acc:10.1,skill:0.98,bias:.3},
   {name:'HHR',cn:'cyber gray',m:HHR,col:[78,80,86],vmax:150,acc:9.9,skill:0.98,bias:.4},
   {name:'HHR',cn:'victory red',m:HHR,col:[164,20,26],vmax:150,acc:9.9,skill:0.98,bias:-.4},
-  {name:'Pantera',cn:'rosso',m:PANTERA,col:[178,22,24],vmax:173,acc:11.0,skill:0.97,bias:.2},
-  {name:'Pantera',cn:'blu le mans',m:PANTERA,col:[30,64,150],vmax:173,acc:11.0,skill:0.97,bias:-.2},
-  {name:'MR2',cn:'super red',m:MR2,col:[192,22,30],vmax:130,acc:10.6,skill:0.98,bias:-.1},
-  {name:'MR2',cn:'solar yellow',m:MR2,col:[240,200,34],vmax:130,acc:10.6,skill:0.98,bias:.1}];
+  {name:'Pantera',cn:'rosso',m:PANTERA,col:[178,22,24],vmax:158,acc:11.0,skill:0.97,bias:.2},
+  {name:'Pantera',cn:'blu le mans',m:PANTERA,col:[30,64,150],vmax:158,acc:11.0,skill:0.97,bias:-.2},
+  {name:'MR2',cn:'super red',m:MR2,col:[192,22,30],vmax:128,acc:10.6,skill:0.98,bias:-.1},
+  {name:'MR2',cn:'solar yellow',m:MR2,col:[240,200,34],vmax:128,acc:10.6,skill:0.98,bias:.1}];
 CAR_DEFS.forEach(d=>{d.cn=d.cn.replace(/(^|\s)\S/g,m=>m.toUpperCase());d.id=d.name+' · '+d.cn});   // colour names in Title Case
 const DIFF=['Easiest','Easy','Intermediate','Hard','Hardest'];
-const SET={car:'Fiero · Red',opp:14,diff:0,laps:5,input:'kb',phys:'arcade'};
+const SET={car:'Fiero V8 · Red',opp:14,diff:0,laps:5,input:'kb',phys:'arcade',units:'mph'};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('vgp-setup')||'{}'))}catch(e){}
-{const m=CAR_DEFS.find(d=>d.id.toLowerCase()===String(SET.car).toLowerCase());SET.car=m?m.id:'Fiero · Red'}SET.opp=clamp(SET.opp|0,0,14);SET.diff=clamp(SET.diff|0,0,4);SET.laps=clamp(SET.laps|0||5,1,25);if(SET.input!=='pad')SET.input='kb';if(!['arcade','simcade','sim'].includes(SET.phys))SET.phys='arcade';
+if(String(SET.car).toLowerCase()==='fiero · red')SET.car='Fiero V8 · Red';   // the red Fiero became the Fiero V8: an old saved choice follows it
+{const m=CAR_DEFS.find(d=>d.id.toLowerCase()===String(SET.car).toLowerCase());SET.car=m?m.id:'Fiero V8 · Red'}SET.opp=clamp(SET.opp|0,0,14);SET.diff=clamp(SET.diff|0,0,4);SET.laps=clamp(SET.laps|0||5,1,25);if(SET.input!=='pad')SET.input='kb';if(!['arcade','simcade','sim'].includes(SET.phys))SET.phys='arcade';if(SET.units!=='kph')SET.units='mph';
+// Speed units (display only: the physics stays in metres and seconds). Track lengths follow along, miles or kilometres.
+const KPH=()=>SET.units==='kph',spdLab=()=>KPH()?'KPH':'MPH';
+const spdU=mph=>KPH()?mph*1.609344:mph;                         // a speed in mph, in the units shown
+const lenU=s=>KPH()?s.replace(/(\d+(?:\.(\d+))?) mi\b/,(m,v,d)=>(v*1.609344).toFixed(d?d.length:0)+' km'):s;   // "4.048 mi" -> "6.515 km"
 const css3=c=>`rgb(${c[0]},${c[1]},${c[2]})`;
 const mkCar=(o)=>Object.assign({f:1,gm:1,x:0,y:0,z:0,h:0,v:0,steer:0,pitch:0,roll:0,idx:0,lastIdx:0,dIdx:0,prog:0,surf:0,braking:false,
   latT:0,stuck:0,offT:0,draft:0,push:0,sdA:0,sdV:0,wallT:0,wallCD:0,pt:0,pm:0,wd:0},o);
@@ -1288,26 +1385,28 @@ function buildCars(say){
 // slower cars get a little more grip to balance them against the fast ones: none at 220 mph, +6% at the slowest (148);
 // the AI corners a matching touch faster (corner speed goes with the square root of grip)
 const slowGrip=vmax=>1+.06*clamp((220-vmax)/72,0,1);
+const showUnit=()=>{const d=CAR_DEFS.find(d=>d.id===SET.car);$('unit').textContent=spdLab()+' · max '+Math.round(spdU(d.vmax))};
 function setupField(){PHYS_NOW=physMode();buildVL();
   const mine=CAR_DEFS.find(d=>d.id===SET.car),pool=CAR_DEFS.filter(d=>d!==mine);
   for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
   const f=1+.07*SET.diff,mk=(d,me)=>{const c=mkCar(Object.assign({},d,{model:d.name,name:me?'You · '+d.name:d.id,sw:css3(d.col),player:me}));
-    const k=me?1:f;Object.assign(c,MESH.get(d.id));physSetup(c,d,k);
+    const k=me?1:f;Object.assign(c,MESH.get(d.id));physSetup(c,d,k);c.aggr=0;
     // grip relative to the field: the car's own tyre grip, the rain, and (Arcade only) the small help for slower cars
-    const wg=RAIN?RAIN_GRIP:1,gb=(dynPhys()?1:slowGrip(d.vmax))*c.latg/.88;c.f=Math.sqrt(gb*wg);c.gm=gb*wg;return c};
+    c.gDry=(dynPhys()?1:slowGrip(d.vmax))*c.latg/.88;c.gm=c.gDry*wetGrip();c.f=Math.sqrt(c.gm);return c};   // grip with the rain: kept up to date as it changes
   car=mk(mine,true);
   const opp=pool.slice(0,SET.opp).map(d=>mk(d,false));
   opp.splice(Math.ceil(SET.opp/2),0,car);cars=opp;
-  $('unit').textContent='MPH · max '+mine.vmax;standT=0;
+  showUnit();standT=0;
   if(N)gridUp();
 }
 // everyone back to the grid: positions, progress, laps and timers (best lap is kept)
 // each race every opponent gets its own form on the day: from its model's best down to 4% under it, so which of two
 // same-model cars is quicker changes from race to race
-function rollSkills(){for(const c of cars)if(!c.player){const d=CAR_DEFS.find(e=>e.name===c.model);c.skill=(d?d.skill:.97)-Math.random()*.04}}
+function rollSkills(){for(const c of cars)if(!c.player){const d=CAR_DEFS.find(e=>e.name===c.model);c.skill=(d?d.skill:.97)-Math.random()*.04;
+  c.aggr=Math.random()**2}}   // most drivers race clean; now and then one squeezes and brakes late, so there's the odd bit of contact
 function gridUp(){sceneVer++;rollSkills();
   cars.forEach((c,slot)=>{const gi=N-30-slot*10,lat=slot%2?2.8:-2.8;
-    place(c,gi,lat);c.latT=lat;physReset(c);c.prog=gi-N;c.pm=c.prog;c.pt=0;c.wallT=0;c.roll=0;c.braking=false;c.draft=0;c.push=0;c.sdA=0;c.sdV=0;
+    place(c,gi,lat);c.latT=lat;physReset(c);c.dents=[];dmgApply(c);c.prog=gi-N;c.pm=c.prog;c.pt=0;c.wallT=0;c.roll=0;c.braking=false;c.draft=0;c.push=0;c.sdA=0;c.sdV=0;
     c.broken=false;c.parked=false;c.ghost=false;c.bdT=0;c.bdProg=c!==car&&Math.random()<BD_P?N*(.3+Math.random()*(RACE_LAPS-.6)):Infinity});
   SMOKE.length=0;SPRAY.length=0;noteQ.length=0;notePend.length=0;noteT=0;$('note').style.display='none';
   lapT=0;lapN=0;lapProg=0;armed=false;lastLap=null;ww=0;racing=false;finished=false;raceT=0;
@@ -1326,13 +1425,23 @@ function buildVL(){if(!N)return;const ds=TLEN/N,dyn=dynPhys(),M=physM(),g=9.81;
   const lat=dyn?.88*g*M.mu*(M.wear?.93:.95):31*1.15,dec=dyn?.88*g*M.mu*(M.wear?.92:.95):12.5*1.15;VL=new Float32Array(N);
   // (the racing line uses the track's width, so its corners are wider than the centreline's: about 25% counted with the
   // driving aids, 12% without them)
-  const rl=M.wear?.89:.8;
-  for(let i=0;i<N;i++){const c=Math.abs(TC[i])*(dyn?rl:1),la=lat+9.8*Math.tan(TB[i]);
+  // On the tyre models corner speeds come from the racing line's own curvature: it cuts most corners, but not a long
+  // constant-radius one like Lime Rock's Big Bend, where a flat allowance sent cars in too fast. Arcade keeps the allowance.
+  const rl=M.wear?.89:.8,kl=dyn?lineCurv():null,cAt=i=>kl?Math.max(kl[i],Math.abs(TC[i])*.5):Math.abs(TC[i])*(dyn?rl:1);
+  for(let i=0;i<N;i++){const c=cAt(i),la=lat+9.8*Math.tan(TB[i]);
     VL[i]=c<1e-4?120:Math.min(120,dyn?Math.sqrt(la/c):(.12+Math.sqrt(.0144+4*c*la))/(2*c))}
   // braking back up the track; on the tyre models a car still cornering has less grip left to brake with
   for(let p=0;p<2;p++)for(let i=N-1;i>=0;i--){const n=VL[(i+1)%N];let d=dec;
-    if(dyn){const u=n*n*Math.abs(TC[i])*rl/lat;d=dec*Math.sqrt(Math.max(.2,1-u*u))}
+    if(dyn){const u=n*n*cAt(i)/lat;d=dec*Math.sqrt(Math.max(.2,1-u*u))}
     VL[i]=Math.min(VL[i],Math.sqrt(n*n+2*d*ds))}}
+// lineCurv: how sharply the racing line itself bends at each point (1/m), averaged over about 12 m either way
+function lineCurv(){if(!LINE||LINE.length!==N)return null;const ds=TLEN/N,X=new Float64Array(N),Y=new Float64Array(N);
+  for(let i=0;i<N;i++){X[i]=TX[i]+Math.cos(TA[i])*LINE[i];Y[i]=TY[i]+Math.sin(TA[i])*LINE[i]}
+  const s=Math.max(2,Math.round(12/ds)),k=new Float64Array(N);
+  for(let i=0;i<N;i++){const a=(i-s+N)%N,c=(i+s)%N,h1=Math.atan2(X[i]-X[a],-(Y[i]-Y[a])),h2=Math.atan2(X[c]-X[i],-(Y[c]-Y[i]));
+    const d=Math.atan2(Math.sin(h2-h1),Math.cos(h2-h1)),L=Math.hypot(X[i]-X[a],Y[i]-Y[a])+Math.hypot(X[c]-X[i],Y[c]-Y[i]);k[i]=Math.abs(d)/Math.max(L/2,.1)}
+  const w=Math.max(1,Math.round(12/ds)),out=new Float64Array(N);
+  for(let i=0;i<N;i++){let m=0;for(let j=-w;j<=w;j++)m+=k[(i+j+N)%N];out[i]=m/(2*w+1)}return out}
 function place(c,i,lat=0){const nx=Math.cos(TA[i]),ny=Math.sin(TA[i]);
   c.x=TX[i]+nx*lat;c.y=TY[i]+ny*lat;c.h=TA[i];c.v=0;c.w=0;c.r=0;c.spinT=0;c.steer=0;c.z=hAt(c.x,c.y);c.idx=c.lastIdx=i;c.stuck=0;c.offT=0}
 function nearestIdx(c){const o=cell(c.x,c.y);if(o>=0&&NIDX[o]!==65535)return NIDX[o];
@@ -1417,7 +1526,7 @@ function stepArcade(c,inp,dt,grip,slope,latS,surf){
     if(inp.up)a+=inp.up*15;
   }
   a-=sg*(CRR*9.81+.5*RHO*c.CdA*v*v/m+airDrag(c)+(inp.up?0:.25+.6*Math.min(1,Math.abs(v)/c.vt)));   // rolling, air, and engine braking off throttle
-  if(surf===2)a-=sg*(5+.03*v*v);else if(surf>=3)a-=sg*(2.2+.012*v*v);
+  if(surf===2)a-=sg*sandDrag(v);else if(surf>=3)a-=sg*(2.2+.012*v*v);
   a-=9.8*slope;
   let nv=v+a*dt;
   if(!inp.up&&!inp.down&&v!==0&&Math.sign(nv)!==sg)nv=0;
@@ -1443,13 +1552,14 @@ function stepArcade(c,inp,dt,grip,slope,latS,surf){
     c.w+=(wt-c.w)*Math.min(1,dt*3);
     if(over>.6&&sp>22&&(inp.down>.5||surf>=2)&&Math.random()<dt*over*.8){c.spinT=1.3;c.spinDir=Math.sign(c.steer)||1;c.spinVh=c.h}}
   else{c.sq=0;c.w=0}
-  c.v=Number.isFinite(nv)?Math.max(nv,-9):0;if(inp.hold){c.v=0;c.w=0}
+  c.v=Number.isFinite(nv)?Math.max(nv,-9):0;if(inp.hold){c.v=0;c.w=0;c.sq=0}
 }
 // ---- Simcade and Simulation: a single-track ("bicycle") car on a tyre model, stepped four times per physics tick.
 // Slip angle at each axle gives the cornering force (rising to a peak at about 6 degrees, then falling away past it);
 // braking, power and cornering share each tyre's grip (the friction circle); weight moves forward under braking and
 // back under power; too much brake locks an axle, too much power spins one. Cars with or without ABS, traction
 // control and stability help as set by the model, and CPU drivers always modulate like ABS/TC.
+const slideK=a=>1-.35*clamp((Math.abs(a)-.2)/.4,0,1);
 function stepTyres(c,inp,dt,grip,slope,latS){
   const M=physM(),n=4,h=dt/n,g=9.81,L=c.wb,a=L*(1-c.fr),b=L*c.fr;
   const thr=inp.up||0,brk=inp.down||0,ai=!c.player;
@@ -1458,11 +1568,16 @@ function stepTyres(c,inp,dt,grip,slope,latS){
   let u=c.v,w=c.w||0,r=c.r||0,sq=0;
   for(let st=0;st<n;st++){
     const m=carMass(c),Iz=m*a*b*1.15;
-    const mu=c.latg*M.mu*grip*(1-.15*c.wear)*(RAIN?RAIN_GRIP:1)*airGrip(c);
+    const mu=c.latg*M.mu*grip*(1-.15*c.wear)*wetGrip()*airGrip(c);
     const dmax=.6/(1+Math.abs(u)/10),beta=Math.abs(u)>3?Math.atan2(w,Math.abs(u)):0;
-    const delta=clamp(c.steer*dmax+M.cs*beta,-.6,.6);
+    // the front wheels: the stick turns them (less lock at speed); the steering's self-aligning pull (caster) swings them
+    // part of the way into a slide, as a loose grip on a real wheel lets it, but that pull fades once the slide is big (the
+    // tyre's pneumatic trail collapses): a mild slide is easy to catch, a big one needs quick, exact hands or is gone.
+    // Steering into a slide always reaches far enough to point the wheels along it.
+    const phiF=Math.atan2(w+a*r,Math.max(Math.abs(u),.5)),csK=M.cs*clamp(1-(Math.abs(beta)-.2)/.25,0,1);
+    const delta=clamp(c.steer*(dmax+(c.steer*phiF>0?(1-csK)*Math.abs(phiF):0))+csK*beta,-.6,.6);
     const dF=m*c.ax*CGH/L*M.wt,lb=1+Math.abs(u*r)*Math.abs(latS)/g;   // a banked turn also presses the tyres down harder
-    const Fzf=Math.max(.2*m*g,m*g*c.fr*lb-dF),Fzr=Math.max(.2*m*g,m*g*(1-c.fr)*lb+dF),capF=mu*Fzf,capR=mu*1.06*Fzr;   // road cars are set up to understeer: grippier rears
+    const Fzf=Math.max(.2*m*g,m*g*c.fr*lb-dF),Fzr=Math.max(.2*m*g,m*g*(1-c.fr)*lb+dF),capF=mu*Fzf,capR=mu*1.1*Fzr;   // road cars are set up to understeer: grippier rears
     // pedals: drive force at the driven wheels; the brakes are proportioned to the load on each axle (the rear gets less
     // as weight moves forward, as a proportioning valve does), so the rear never locks first; stopped, the brake reverses
     let Fd=0,Fbf=0,Fbr=0;
@@ -1470,9 +1585,13 @@ function stepTyres(c,inp,dt,grip,slope,latS){
     else{Fd=u>=-.5?driveForce(c,Math.max(u,0),thr):(thr?15*m*thr:0);
       const Fb=brk*1.35*mu*m*g*(u>=0?1:-1),rs=.88*Fzr/(Fzf+Fzr);Fbf=(1-rs)*Fb;Fbr=rs*Fb}
     // cornering forces the slip angles ask for, before braking or power take their share of the grip
-    const au=Math.max(Math.abs(u),.5);
+    const au=Math.max(Math.abs(u),3);   // at walking pace tyres roll where they point; a tiny speed would make every turned wheel a huge slide
     const af=delta-Math.atan2(w+a*r,au),ar=-Math.atan2(w-b*r,au);
-    const Fyf0=capF*Math.sin(M.C*Math.atan(B*af)),Fyr0=capR*Math.sin(M.C*Math.atan(B*1.15*ar));
+    // past the peak a sliding tyre holds less and less: well into a slide it grips about a third less than at the limit,
+    // which is what turns a big slide into a spin
+    // a tyre only builds its sideways pull once it rolls: fade it in over the first few m/s, where the low-speed steering
+    // takes over anyway, so turned wheels don't pin a car that is pulling away up a hill
+    const lowK=clamp(Math.abs(u)/3,0,1),Fyf0=capF*Math.sin(M.C*Math.atan(B*af))*slideK(af)*lowK,Fyr0=capR*Math.sin(M.C*Math.atan(B*1.15*ar))*slideK(ar)*lowK;
     let Ff=Fd*df-Fbf,Fr=Fd*(1-df)-Fbr;
     // ABS and traction control hold each axle just inside what's left of its grip after cornering (never below 30%)
     const roomF=Math.max(.3*capF,Math.sqrt(Math.max(0,capF*capF-Fyf0*Fyf0)))*.92,roomR=Math.max(.3*capR,Math.sqrt(Math.max(0,capR*capR-Fyr0*Fyr0)))*.92;
@@ -1487,29 +1606,31 @@ function stepTyres(c,inp,dt,grip,slope,latS){
     // air (less in a tow), rolling, the surface, engine braking, the hill
     const sgu=Math.sign(u);
     let Fres=.5*RHO*c.CdA*u*Math.abs(u)*(1-.38*c.draft)+sgu*(CRR*m*g+m*airDrag(c)+(thr?0:m*(.25+.6*Math.min(1,Math.abs(u)/c.vt))));
-    if(c.surf===2)Fres+=sgu*m*(5+.03*u*u);else if(c.surf>=3)Fres+=sgu*m*(2.2+.012*u*u);
+    if(c.surf===2)Fres+=sgu*m*sandDrag(u);else if(c.surf>=3)Fres+=sgu*m*(2.2+.012*u*u);
     Fres+=m*g*slope;
     const cd=Math.cos(delta),sdl=Math.sin(delta);
     let du=(Ff*cd-Fyf*sdl+Fr-Fres)/m+w*r,dw=(Fyf*cd+Ff*sdl+Fyr)/m-u*r-g*latS,dr=(a*(Fyf*cd+Ff*sdl)-b*Fyr)/Iz;
-    const u0=u;u+=du*h;w+=dw*h;r+=dr*h;
+    const u0=u,axT=du-w*r;u+=du*h;w+=dw*h;r+=dr*h;   // weight transfer follows what the tyres and air push along the car
     if(!thr&&!(brk&&u0<.3)&&u0!==0&&Math.sign(u)!==Math.sign(u0))u=0;               // rolling to a stop, not backwards
     if(brk&&u0>0&&u<0&&Fd>=0)u=0;
     // at walking pace the tyres just follow the wheels
     const kin=clamp((Math.abs(u)-1.5)/2,0,1),rk=u*Math.tan(delta)/L;
     r=r*kin+rk*(1-kin);w*=kin+(1-kin)*(1-h*10);
-    if(M.stab&&Math.abs(ar)>.08)r+=(rk-r)*Math.min(1,h*3);                          // stability help catches a big slide
+    if(M.stab&&Math.abs(ar)>.08)r+=(rk-r)*Math.min(1,h*3)*clamp(1-(Math.abs(beta)-.3)/.25,0,1);   // stability help catches a slide, not one gone too far
     c.h+=r*h;
-    c.ax+=(clamp((u-u0)/h,-15,15)-c.ax)*Math.min(1,h*12);
+    c.ax+=(clamp(axT,-15,15)-c.ax)*Math.min(1,h*12);
     burn(c,Math.max(0,Ff+Fr+Fbf+Fbr),Math.max(u,0),h);
     if(M.wear)c.wear=Math.min(1,c.wear+h*(Math.abs(Fyf*Math.tan(af))+Math.abs(Fyr*Math.tan(ar))+(lf<.5||lr<.5?.3*m*g:0))*au/(m*g)/9000);
   }
   if(c.lim&&u>vCap(c))u=vCap(c);
   if(inp.hold){u=0;w=0;r=0}
+  // a tyre can only squeal while the car is moving (held on the grid, the brakes don't skid anything)
+  if(inp.hold||Math.abs(u)<1&&Math.abs(w)<1)sq=0;
   c.v=Number.isFinite(u)?Math.max(u,-9):0;c.w=Number.isFinite(w)?clamp(w,-40,40):0;c.r=Number.isFinite(r)?clamp(r,-6,6):0;c.sq=Math.min(1,sq);
 }
 function stepCar(c,inp,dt){
   const o=cell(c.x,c.y),surf=o<0?3:SURF[o];c.surf=surf;
-  const grip=surf===2?.5:surf===3||surf===4?.7:1;
+  const grip=surf===2?.55:surf===3||surf===4?.7:1;
   // input: up (throttle) and down (brake) run from 0 to 1, steer from -1 to 1. The keyboard and the AI send whole values,
   // a controller sends anything in between; a stick (an) is followed quickly, keys ramp the wheel as before
   const tgt=inp.steer,sr=inp.an?14:tgt?8:10;
@@ -1522,6 +1643,7 @@ function stepCar(c,inp,dt){
   if(onT)latS=TBT[ti]*(Math.cos(c.h)*CA[ti]+Math.sin(c.h)*SA[ti]);
   else{const lx=Math.cos(c.h)*.9,ly=Math.sin(c.h)*.9,hc=hAt(c.x,c.y);let hr=hAt(c.x+lx,c.y+ly),hl=hAt(c.x-lx,c.y-ly);
     if(solidAt(c.x+lx,c.y+ly)||Math.abs(hr-hc)>.25)hr=hc;if(solidAt(c.x-lx,c.y-ly)||Math.abs(hl-hc)>.25)hl=hc;latS=(hr-hl)/1.8}
+  gearbox(c,inp.up||0,dt);
   const bank=clamp(latS,-.3,.3);latS=clamp(latS,-.12,.12);                 // the tyre models feel the full banking
   if(dynPhys())stepTyres(c,inp,dt,grip,slope,bank);else stepArcade(c,inp,dt,grip,slope,latS,surf);
   c.braking=inp.down>.04&&(c.v>0||inp.hold);c.thr=inp.up||0;
@@ -1531,7 +1653,7 @@ function stepCar(c,inp,dt){
   const hv=c.spinT>0?c.spinVh:c.h,w=c.w||0;
   const nx=c.x+Math.sin(hv)*c.v*dt+Math.cos(c.h)*w*dt,ny=c.y-Math.cos(hv)*c.v*dt+Math.sin(c.h)*w*dt;
   const wx0=c.x,wy0=c.y,h0=c.h;
-  if(c.broken&&(TRK.street||c.ghost)||!hitsWall(c,nx,ny,c.h)){c.x=nx;c.y=ny}
+  if(c.broken&&(c!==car||finished)&&(TRK.street||c.ghost)||!hitsWall(c,nx,ny,c.h)){c.x=nx;c.y=ny}
   else if(hitsWall(c,c.x,c.y,c.h)&&!solidAt(nx,ny)&&!solidAt((c.x+nx)/2,(c.y+ny)/2)){   // already brushing the wall: keep driving, ease away
     c.x=nx;c.y=ny;const h2=hitsWall(c,c.x,c.y,c.h),n=h2&&wallNormal(h2[0],h2[1]);
     if(h2){wallSpark(c,h2[0],h2[1]);if(c.sfxCD<=0&&Math.abs(c.v)>4){sfx('wallScrape',h2[0],h2[1],Math.min(.85,Math.abs(c.v)/45));c.sfxCD=.2+Math.random()*.1}}
@@ -1539,7 +1661,7 @@ function stepCar(c,inp,dt){
   else resolveWall(c,nx,ny);
   if(c.wallT>.25||Math.abs(c.h-h0)>.02){c.w*=.3;c.r*=.3;if(c.spinT>0){c.spinT=0;c.h=c.spinVh}}   // a wall soaks up the slide
   if(c.wallT>0)c.wallT-=dt;if(c.wallCD>0)c.wallCD-=dt;
-  c.z=hAt(c.x,c.y);c.pitch=slope;c.roll+=((c.steer*Math.min(sp/45,1)*.02-latS)-c.roll)*Math.min(1,dt*4);c.roll=clamp(c.roll,-.09,.09);   // stays near level
+  c.z=hAt(c.x,c.y);c.pitch+=(slope-c.pitch)*Math.min(1,dt*6);c.roll+=((c.steer*Math.min(sp/45,1)*.02-latS)-c.roll)*Math.min(1,dt*4);c.roll=clamp(c.roll,-.09,.09);   // stays near level; the body's drawn tilt eases to the slope so bumps don't jitter it
   if(c.spark>0)c.spark-=dt;if(c.sfxCD>0)c.sfxCD-=dt;
   const i=nearestIdx(c);let d=i-c.idx;if(d>N/2)d-=N;if(d<-N/2)d+=N;
   if(Math.abs(d)>=60)d=0;
@@ -1550,9 +1672,9 @@ function stepCar(c,inp,dt){
 /* ---------- Car physics: real specifications, and three handling models (Arcade, Simcade, Simulation) ----------
    Each car is its most powerful version (see PHYSICS_NOTES.md for every figure and its source): curb weight, power,
    torque, top speed, fuel tank, front/rear weight split, driven wheels, road-tyre grip (skidpad g) and whether it had
-   ABS. Power at the wheels is rated power less 15% drivetrain loss. Drag (CdA) is set so each car reaches its real top
-   speed on that power (or a limiter / gearing cap where the car was limited), and a per-car factor fitted so its 0-60
-   matches published road tests. Cars start with a full tank (curb weight counts it; plus a 75 kg driver) and burn fuel
+   ABS. Power at the wheels is rated power less 15% drivetrain loss, through each car's real gearbox (see the gearboxes
+   below). Drag (CdA) is set so each car reaches its real top speed in the gear its automatic picks (unless its gearing
+   runs out of revs first, or it has a limiter), and a per-car factor fitted so its 0-60 matches published road tests. Cars start with a full tank (curb weight counts it; plus a 75 kg driver) and burn fuel
    in proportion to the power they use (0.30 kg per kWh at the crank), so they get lighter as the race goes on; the
    Leaf's battery doesn't lose weight but its power sags slightly as it drains.
    Arcade: the original handling, 15% more grip, with tyre squeal, a little slide when you ask too much of the tyres
@@ -1565,57 +1687,128 @@ function stepCar(c,inp,dt){
    always Arcade (on/off keys can't drive the tyre models). */
 // curb kg, hp, lb-ft, top mph, tank litres, front weight share, driven wheels, lateral g, ABS, 0-60 factor, CdA m2, limited
 const PHYS_SPEC={
-  'Fiero':[1265,140,170,112,38.6,0.42,'R',0.8,0,1.009,0.75,1],
-  'Corvette':[1589,405,385,180,75.7,0.52,'R',0.92,1,1.039,0.767,0],
-  'Mustang':[1476,235,280,145,58.3,0.57,'R',0.85,0,1.146,0.833,0],
-  'SLK':[1540,355,376,155,70,0.55,'R',0.93,1,1.324,0.62,1],
-  '300ZX':[1375,200,227,148,72,0.53,'R',0.82,0,1.035,0.659,0],
-  'Miata':[960,116,100,117,45,0.5,'R',0.84,0,1,0.776,0],
-  'RX-8':[1385,232,159,145,60,0.5,'R',0.9,1,1.059,0.826,0],
-  'S2000':[1274,240,153,150,50,0.49,'R',0.92,1,1.073,0.777,0],
-  '3000GT':[1720,300,307,159,75,0.58,'A',0.93,1,0.918,0.807,0],
-  'X1/9':[920,85,87,112,48,0.414,'R',0.8,0,0.95,0.631,0],
-  'Esprit':[1380,350,295,175,73,0.42,'R',0.95,1,0.951,0.722,0],
-  'Countach':[1490,455,369,182,120,0.41,'R',0.9,0,0.703,0.842,0],
-  'Niro':[1464,139,195,101,45,0.6,'F',0.82,1,0.929,0.72,1],
-  'Leaf':[1510,107,187,90,0,0.57,'F',0.8,1,2,0.72,1],
-  'HHR':[1488,260,260,150,60.5,0.61,'F',0.86,1,1.112,0.837,0],
-  'Pantera':[1488,345,361,173,85,0.41,'R',0.88,0,0.708,0.732,0],
-  'MR2':[996,138,125,130,48,0.42,'R',0.88,1,0.931,0.675,0]};
-const PHYSM={arcade:{grip:1.15},simcade:{mu:1.25,C:1.2,wt:.6,abs:1,tc:1,cs:.45,stab:1,wear:0},sim:{mu:1,C:1.35,wt:1,abs:-1,tc:0,cs:0,stab:0,wear:1}};
+  'Fiero':[1265,140,170,125,38.6,0.42,'R',0.8,0,0.935,0.756,0],
+  'Fiero V8':[1330,505,470,196,38.6,0.40,'R',0.8,0,0.935,0.756,0],
+  'Corvette':[1589,405,385,180,75.7,0.52,'R',0.92,1,0.947,0.761,0],
+  'Mustang':[1476,235,280,145,58.3,0.57,'R',0.85,0,1.024,0.77,0],
+  'SLK':[1540,355,376,173,70,0.55,'R',0.93,1,1.121,0.753,0],
+  '300ZX':[1375,200,227,148,72,0.53,'R',0.82,0,0.889,0.658,0],
+  'Miata':[960,116,100,117,45,0.5,'R',0.84,0,0.874,0.776,0],
+  'RX-8':[1385,232,159,145,60,0.5,'R',0.9,1,0.818,0.826,0],
+  'S2000':[1274,240,153,150,50,0.49,'R',0.92,1,0.881,0.759,0],
+  '3000GT':[1720,300,307,159,75,0.58,'A',0.93,1,0.833,0.807,0],
+  'X1/9':[920,85,87,112,48,0.414,'R',0.8,0,0.751,0.63,0],
+  'Esprit':[1380,350,295,175,73,0.42,'R',0.95,1,0.757,0.718,0],
+  'Countach':[1490,455,369,182,120,0.41,'R',0.9,0,0.688,0.839,0],
+  'Niro':[1464,139,195,101,45,0.6,'F',0.82,1,0.672,0.72,1],
+  'Leaf':[1510,107,187,91,0,0.57,'F',0.8,1,2,0.72,1],
+  'HHR':[1488,260,260,150,60.5,0.61,'F',0.86,1,1.039,0.833,0],
+  'Pantera':[1488,345,361,158,85,0.41,'R',0.88,0,0.709,0.732,0],
+  'MR2':[996,138,125,128,48,0.42,'R',0.88,1,0.809,0.675,0]};
+const PHYSM={arcade:{grip:1.15},simcade:{mu:1.25,C:1.2,wt:.6,abs:1,tc:1,cs:.7,stab:1,wear:0},sim:{mu:1,C:1.35,wt:1,abs:-1,tc:0,cs:.7,stab:0,wear:1}};
 const RHO=1.2,CRR=.013,DRV_ETA=.85,BSFC=.30/3.6e6,FUEL_KG=.745,CGH=.5;
 // the model chosen in the menu takes effect when the field is set up for a race (not in the middle of one)
 let PHYS_NOW='arcade';
 const physMode=()=>SET.input==='pad'&&(SET.phys==='simcade'||SET.phys==='sim')?SET.phys:'arcade',physM=()=>PHYSM[PHYS_NOW],dynPhys=()=>PHYS_NOW!=='arcade';
 function physSetup(c,d,k){const s=PHYS_SPEC[d.name]||PHYS_SPEC.Fiero,[kg,hp,tq,mph,tank,fr,dr,latg,abs,fk,CdA,lim]=s;
   c.fuelMax=tank*FUEL_KG;c.mDry=kg-c.fuelMax+75;c.P=hp*745.7*DRV_ETA*k*k*k;c.vt=mph*.44704*k;c.CdA=CdA;c.lim=!!lim;
-  c.q=Math.pow(tq/hp,.4);c.fk=fk;c.tq=tq*1.3558*k*k*k;c.fr=fr;c.dr=dr;c.latg=latg*k*k;c.abs=!!abs;c.ev=d.name==='Leaf';c.wb=Math.max(2.2,c.m.L*.58);
+  c.fk=fk;c.tq=tq*1.3558*k*k*k;c.fr=fr;c.dr=dr;c.latg=latg*k*k;c.abs=!!abs;c.wb=Math.max(2.2,c.m.L*.58);
+  // opponents sped up by the difficulty get taller gearing to match (k times the speed at the same revs)
+  c.gb=GEARBOX[d.name]||GEARBOX.Fiero;c.rw=c.gb.rw*k;c.ev=!!c.gb.ev;
+  if(c.ev)c.vt=vRed(c);                     // the electric car's top speed is its motor's top speed through the reduction
   physReset(c)}
-function physReset(c){c.fuel=c.fuelMax;c.soc=1;c.wear=0;c.w=0;c.r=0;c.ax=0;c.sq=0;c.spinT=0}
+// gear in use (0 = first), engine rpm, time left in an upshift, engine health (1 = undamaged), over-rev losses reported
+function physReset(c){c.fuel=c.fuelMax;c.soc=1;c.wear=0;c.w=0;c.r=0;c.ax=0;c.sq=0;c.spinT=0;c.gear=0;c.shT=0;c.eng=1;c.engN=0;c.rpm=engSpec(c)[1]}
 const carMass=c=>c.mDry+c.fuel;
-// force at the driven wheels for throttle thr at speed v: a power curve averaged over the gears at low speed (fitted to
-// 0-60 times, torquier engines pulling harder) that reaches full rated power at top speed; the EV pulls with full torque
-// from rest and loses up to 6% of its power as the battery drains
-function driveForce(c,v,thr){if(thr<=0)return 0;if(c.lim&&v>=vCap(c))return 0;
-  if(c.ev){const P=c.P*(.94+.06*c.soc);return thr*Math.min(c.tq*8.19*.92/.316*c.fk,P/Math.max(v,.1))}
-  const e=Math.min(1,.72*c.q*c.fk),u=Math.min(1,v/c.vt);return thr*c.P*(e+(1-e)*u*u)/Math.max(v,7)}
+// sand and gravel traps: they bite hard at speed (about 1.1 g at 90 mph) but a car can crawl out (loose gravel's rolling
+// resistance, about 0.15 g, is less than what the tyres can push in it)
+const sandDrag=v=>1.5+.006*v*v;
+// force at the driven wheels for throttle thr at speed v, through the gear in use (see the gearboxes). The 0-60 factor fk
+// (a driver's launch and shifts, fitted to road tests) counts fully from rest and fades out by top speed, so it never
+// moves the top speed. The Leaf's motor pulls with full torque from rest and loses up to 6% of its power as the battery
+// drains.
+function driveForce(c,v,thr){if(thr<=0)return 0;if(c.lim&&v>=vCap(c))return 0;const s=c.gb;
+  if(c.ev){if(rpmAt(c,v,0)>=s.red)return 0;const P=c.P*(.94+.06*c.soc);return thr*Math.min(c.tq*s.g[0]*.92/c.rw*c.fk,P/Math.max(v,.1))}
+  if(c.shT>0)return 0;
+  return thr*gearF(c,v,c.gear)*c.eng*(1+(c.fk-1)*clamp(1-v/c.vt,0,1))}
+
+/* ---------- Gearboxes: each car's real transmission (ratios, final drive, tyre size, redline; sources in PHYSICS_NOTES.md) ----------
+   Engine speed comes from road speed through the gear in use, and the drive force is the engine's torque at that speed
+   times the overall ratio, over the tyre's rolling radius, less the 15% drivetrain loss. The engine's torque rises to its
+   peak by the peak-torque rpm, never makes more than the rated power, fades a little past the power peak and is cut just
+   short of the redline (the rev limiter), so a car whose top gear runs out of revs before drag stops it is gearing-limited,
+   as real ones are. The automatic (yours and the CPU drivers') upshifts at the redline, or a little before once the next
+   gear already pulls harder; it only downshifts when the lower gear lands well under the redline, so it can never
+   over-rev the engine (no "money shift"). The electric Leaf has one fixed reduction and its motor's top speed. */
+// g: forward ratios, fd: final drive, rw: tyre rolling radius in m (97% of the unloaded radius), red: redline (the Leaf:
+// the motor's top speed), np/nt: peak-power and peak-torque rpm, st: seconds without drive while a manual upshifts (0: automatic)
+const GEARBOX={
+  'Fiero':{g:[3.50,2.05,1.38,.94,.72],fd:3.61,rw:.310,red:6000,np:5200,nt:3600,st:.2},            // Getrag/Muncie 282 (MG2), 215/60R15
+  'Fiero V8':{g:[3.77,2.04,1.32,.95,.76,.62],fd:3.545,rw:.310,red:7000,np:6300,nt:4800,st:.2},     // GM/Getrag F40 (MT2), 215/60R15
+  'Corvette':{g:[2.68,1.80,1.31,1.00,.75,.50],fd:3.45,rw:.316,red:7000,np:5800,nt:4800,st:.2},     // ZF S6-40, 315/35ZR17
+  'Mustang':{g:[3.35,1.99,1.33,1.00,.68],fd:3.08,rw:.316,red:6250,np:4600,nt:4000,st:.2},          // Borg-Warner T-5, 245/45ZR17
+  'SLK':{g:[4.38,2.86,1.92,1.37,1.00,.82,.73],fd:3.06,rw:.305,red:6500,np:5750,nt:3500,st:0},     // 7G-Tronic, 245/35ZR18
+  '300ZX':{g:[3.350,2.056,1.376,1.000,.752],fd:3.54,rw:.310,red:6000,np:5200,nt:3600,st:.2},       // T-5 (FS5R90A), 215/60R15
+  'Miata':{g:[3.136,1.888,1.330,1.000,.814],fd:4.30,rw:.280,red:7200,np:6500,nt:5500,st:.2},       // 185/60R14
+  'RX-8':{g:[3.760,2.269,1.645,1.187,1.000,.843],fd:4.444,rw:.320,red:9000,np:8500,nt:5500,st:.2},
+  'S2000':{g:[3.133,2.045,1.481,1.161,.970,.810],fd:4.10*1.16,rw:.306,red:9000,np:8300,nt:7500,st:.2},   // 1.16 primary reduction
+  '3000GT':{g:[3.071,1.739,1.103,.824,.660],fd:3.97,rw:.316,red:7000,np:6000,nt:2500,st:.2},
+  'X1/9':{g:[3.583,2.235,1.454,1.042,.863],fd:4.077,rw:.272,red:6500,np:6000,nt:3200,st:.2},
+  'Esprit':{g:[3.36,2.06,1.38,1.04,.76],fd:3.89,rw:.319,red:7150,np:6500,nt:4250,st:.2},           // Renault UN1-027
+  'Countach':{g:[2.232,1.625,1.088,.858,.707],fd:4.091,rw:.302,red:7500,np:7000,nt:5200,st:.2},
+  // the hybrid's 6-speed dual-clutch has two final drives (4.438 for 1st-4th, 3.227 for 5th-6th): 5th and 6th are folded
+  // onto the first; the electric motor's torque from rest makes its torque peak low
+  'Niro':{g:[3.600,2.217,1.371,.953,.978*3.227/4.438,.767*3.227/4.438],fd:4.438,rw:.316,red:6500,np:5700,nt:1500,st:0},
+  'Leaf':{g:[8.1938],fd:1,rw:.306,red:10390,np:0,nt:0,st:0,ev:1},                                  // one reduction; motor top speed 10,390 rpm
+  'HHR':{g:[3.38,1.76,1.18,.89,.70],fd:4.05,rw:.320,red:6300,np:5300,nt:2000,st:.2},               // F35, 225/45R18
+  'Pantera':{g:[2.23,1.47,1.04,.85,.70],fd:4.22,rw:.333,red:6000,np:5600,nt:4000,st:.2},           // ZF 5DS-25
+  'MR2':{g:[3.166,1.904,1.392,1.031,.815],fd:4.312,rw:.284,red:6800,np:6400,nt:4400,st:.2}};
+// engine (or motor) rpm at road speed v in gear k
+const rpmAt=(c,v,k)=>Math.abs(v)/c.rw*c.gb.g[k]*c.gb.fd*30/Math.PI;
+// crank torque, N·m, at n rpm: about two thirds of the peak at idle, full by the peak-torque rpm, never more than the
+// rated power, the power fading past its peak (about 2% by 15% over it), the rev limiter over the last half percent
+function engTorque(c,n){const s=c.gb,x=1-Math.min(1,n/s.nt),w=Math.max(n,1)*Math.PI/30;let P=c.P/DRV_ETA;
+  if(n>s.np){const y=(n-s.np)/s.np;P*=1-y*y}
+  return Math.min(c.tq*(1-.35*x*x),P/w)*clamp((s.red-n)/(s.red*.005),0,1)}
+// pull at the driven wheels in gear k at full throttle; in first gear from rest the clutch slips with the engine held at
+// its peak torque (at most two thirds of the redline), the way a driver launches
+function gearF(c,v,k){let n=rpmAt(c,v,k);if(k===0)n=Math.max(n,Math.min(c.gb.nt,.65*c.gb.red));return engTorque(c,n)*c.gb.g[k]*c.gb.fd/c.rw*DRV_ETA}
+// road speed at the redline in top gear: the most a car geared short of its drag-limited top speed can do
+const vRed=c=>{const s=c.gb;return s.red*Math.PI/30/(s.g[s.g.length-1]*s.fd)*c.rw};
+// the gearbox, every physics tick: pick the gear, then the engine speed for the rev counter and the sound; an engine
+// driven past its redline by the road (in top gear down a hill or in a tow) is hurt and loses power for the race
+function gearbox(c,thr,dt){const s=c.gb,v=Math.abs(c.v);if(c.shT>0)c.shT-=dt;
+  if(!s.ev){const top=s.g.length-1;
+    while(c.gear<top&&(rpmAt(c,v,c.gear)>=s.red||gearF(c,v,c.gear+1)>gearF(c,v,c.gear)*1.001)){c.gear++;if(thr>0)c.shT=s.st}   // the clutch is in for a moment: no drive
+    while(c.gear>0&&rpmAt(c,v,c.gear-1)<=.9*s.red&&gearF(c,v,c.gear-1)>gearF(c,v,c.gear)*1.03)c.gear--}
+  let n=rpmAt(c,v,c.gear);const over=n/s.red-1.03;
+  if(over>0&&!s.ev){c.eng=Math.max(.6,c.eng-dt*over*.8);                       // 8% over the redline: 4% of the power gone every second
+    const lost=Math.floor((1-c.eng)*20);if(c.player&&lost>c.engN&&lost<8){c.engN=lost;note('Over-revving: engine down '+lost*5+'% power')}
+    if(c.eng<=.6&&c.engN<99){c.engN=99;breakDown(c,'engine blown')}}          // 40% gone: the engine lets go (breakDown retires the car)
+  const idle=engSpec(c)[1];
+  if(!s.ev&&c.gear===0&&c.v>-.1)n=Math.max(n,idle+(Math.min(s.nt,.65*s.red)-idle)*thr);   // the clutch slips off the line: the engine revs up with the throttle
+  c.rpm=Math.max(n,idle)}
+
 // fuel (or charge) used for the power actually put down; a car never runs dry (no pit stops), it stops at a 4% reserve
 function burn(c,F,v,dt){const W=Math.max(0,F*v)/DRV_ETA*dt;
   if(c.ev)c.soc=Math.max(0,c.soc-W/.9/(24*3.6e6));else c.fuel=Math.max(c.fuelMax*.04,c.fuel-W*BSFC)}
 
-/* ---------- Breakdowns: each CPU car has a 2% chance per race of a mechanical failure ---------- */
+/* ---------- Breakdowns: each CPU car has a 2% chance per race of a random mechanical failure. Your car never gets those,
+   but it can still break down from something that happens to it (breakDown(car,why), e.g. a blown engine): the engine
+   dies, you coast and steer to a stop, and the race ends for you as a retirement ---------- */
 let BD_P=.02;const SMOKE=[];
 // where each car's engine sits (metres forward of the car's centre): front-engined vs mid-engined
 const ENGU=new Map([[FIERO,-1.05],[VETTE,1.35],[STANG,1.35],[SLKM,1.2],[ZXM,1.25],[MIATA,1.15],[RX8,1.25],[S2K,1.2],[GT3K,1.3],[X19,-1.0],[ESPRIT,-1.15],[CNTCH,-1.0],[NIRO,1.45],[LEAF,1.45],[HHR,1.5],[PANTERA,-1.05],[MR2,-.9]]);
-function breakDown(c){
-  c.broken=true;const i=c.idx,my=latOf(c,i),ds=TLEN/N;
+function breakDown(c,why){
+  if(c.broken)return;c.broken=true;c.bdWhy=why||'mechanical failure';c.outT=0;const i=c.idx,my=latOf(c,i),ds=TLEN/N;
   const offs=TRK.street?HALF+4.5:HALF+9;
   const clear=side=>{for(let q=6;q<70;q+=4){const j=(i+Math.round(q/ds))%N;for(const l of[HALF+2,offs*.6+HALF*.4,offs]){
       if(solidAt(TX[j]+Math.cos(TA[j])*l*side,TY[j]+Math.sin(TA[j])*l*side))return false}}return true};
   let side=my>=0?1:-1;
   if(!TRK.street&&!clear(side)){if(clear(-side))side=-side;else c.ghost=true}
   c.pullLat=side*offs;c.latT=my;
-  if(!finished)note(c.id+' has broken down')}
+  if(c===car){c.ghost=false;if(!finished){flash('Retired');note('Out of the race: '+c.bdWhy)}}
+  else if(!finished)note(c.id+' has broken down')}
 function brokenInput(c,dt){
   const ds=TLEN/N,i=c.idx,my=latOf(c,i),offT=Math.abs(my)>HALF+1.2;
   c.latT+=clamp(c.pullLat-c.latT,-dt*3,dt*3);
@@ -1632,7 +1825,7 @@ function brokenInput(c,dt){
 // Rain: streaks drawn at the game's own resolution (so they come out as chunky pixel streaks like everything else),
 // falling and fanning out from the middle of the view as the car speeds up
 const DROPS=[];
-function drawRain(hor){const sp=Math.min(1,Math.abs(car?car.v:0)/60),n=(W*H/650)|0,dt=1/60;
+function drawRain(hor){const sp=Math.min(1,Math.abs(car?car.v:0)/60),n=(W*H/650*clamp(WX.rain/.7,0,1.4))|0,dt=1/60;   // more streaks the harder it rains
   while(DROPS.length<n)DROPS.push({x:Math.random()*W,y:Math.random()*H,v:.8+Math.random()*.6});DROPS.length=n;
   ctx.save();ctx.fillStyle='rgba(214,220,228,.3)';
   const cx=W/2,cy=hor,L=H*.016,pw=Math.max(1,Math.round(H/270));
@@ -1645,9 +1838,9 @@ function drawRain(hor){const sp=Math.min(1,Math.abs(car?car.v:0)/60),n=(W*H/650)
   ctx.restore()}
 // Spray: a little whitish mist thrown up behind each car's rear wheels, more the faster it goes (none below ~25 mph)
 const SPRAY=[];
-function sprayStep(dt){if(!RAIN){SPRAY.length=0;return}
+function sprayStep(dt){if(WX.wet<.04){SPRAY.length=0;return}const sw=clamp(WX.wet/.7,0,1.3);   // spray follows the water on the road
   for(const c of cars){if(c.parked||c.v<11)continue;const dx=c.x-cam.x,dy=c.y-cam.y;if(dx*dx+dy*dy>250*250)continue;
-    c.sprT=(c.sprT||0)+dt*(c.v-11)*.55;
+    c.sprT=(c.sprT||0)+dt*(c.v-11)*.55*sw;
     while(c.sprT>1){c.sprT--;if(SPRAY.length>420)break;
       const fx=Math.sin(c.h),fy=-Math.cos(c.h),rx=Math.cos(c.h),ry=Math.sin(c.h),sd=(Math.random()<.5?-1:1)*c.m.half*.65,back=-c.m.L*.42;
       SPRAY.push({x:c.x+fx*back+rx*sd,y:c.y+fy*back+ry*sd,z:c.z+.25,vx:fx*c.v*.35+rx*sd*.8+(Math.random()-.5),vy:fy*c.v*.35+ry*sd*.8+(Math.random()-.5),
@@ -1669,21 +1862,30 @@ function aiInput(c,dt){
   if(!racing)return HOLD;
   const ds=TLEN/N,i=c.idx,v=c.v,off=c.surf>=2;
   const my=latOf(c,i),lim=TRK.street?HALF-c.m.half-1.9:4.4;   // street circuits: keep clear of the walls
-  let passLat=null,side=null,limit=1e9,chase=0;
+  let passLat=null,side=null,limit=1e9,chase=0,loL=-1e9,hiL=1e9;
   for(const o of cars){if(o===c)continue;
     let di=o.idx-i;if(di>N/2)di-=N;if(di<-N/2)di+=N;const ahead=di*ds;
     const ol=latOf(o,i),dl=ol-my;
-    if(Math.abs(ahead)<5&&Math.abs(dl)<2.4){side=clamp(my-Math.sign(dl||1)*2.6,-lim-.2,lim+.2)}       // alongside: make room
-    else if(ahead>=5&&ahead<30&&Math.abs(dl)<2.7){
-      chase=1;if(o.v<v+6){const room=Math.abs(ol+3.4)<=Math.abs(ol-3.4)?1:-1;passLat=clamp(ol+room*3.4,-lim-.2,lim+.2)} // dive for the gap
-      if(ahead<9+v*.15&&Math.abs(dl)<1.9)limit=Math.min(limit,Math.max(0,o.v-.5))}}       // don't punt them off
+    // a car alongside: hold this side of it with a little air between, instead of both heading for the same line
+    const reach=(c.m.L+o.m.L)/2+2+Math.max(0,v-o.v)*.4;
+    if(ahead>-reach&&ahead<reach&&Math.abs(dl)<5){const room=c.m.half+o.m.half+.6-1.1*c.aggr;
+      if(dl>0)hiL=Math.min(hiL,ol-room);else loL=Math.max(loL,ol+room);
+      if(Math.abs(ahead)<5&&Math.abs(dl)<room-.3)side=clamp(my-Math.sign(dl||1)*2.6,-lim-.2,lim+.2)}       // overlapping: make room
+    if(ahead>=5&&ahead<30&&Math.abs(dl)<2.7){
+      chase=1;if(o.v<v+6){const room=Math.abs(ol+3.4)<=Math.abs(ol-3.4)?1:-1;passLat=clamp(ol+room*3.4,-lim-.2,lim+.2)}} // dive for the gap
+    // a car ahead in this car's path: keep a gap it could still stop in if that car braked hard right now (a pushy
+    // driver cuts it finer)
+    if(ahead>0&&ahead<45+v&&Math.abs(dl)<c.m.half+o.m.half+.4){
+      const gap=ahead-(c.m.L+o.m.L)/2,dec=6*(dynPhys()?1:1.4)*wetGrip(),ov=Math.max(o.v,0);
+      limit=Math.min(limit,Math.sqrt(ov*ov+2*dec*(1+.6*c.aggr)*Math.max(0,gap-1.5-.3*(1-c.aggr)*v)))}}
   const la=Math.max(4,Math.round((off?6:TRK.street?5+Math.abs(v)*.32:9+Math.abs(v)*.5)/ds)),j=(i+la)%N;
-  const want=off||c.wallT>0?0:side!=null?side:passLat!=null?passLat:clamp(LINE[j]+c.bias,-lim,lim);
+  let want=off||c.wallT>0?0:side!=null?side:passLat!=null?passLat:clamp(LINE[j]+c.bias,-lim,lim);
+  if(loL<hiL&&!off&&c.wallT<=0)want=clamp(clamp(want,loL,hiL),-lim-.2,lim+.2);
   c.latT+=clamp(want-c.latT,-dt*4,dt*4);
   const tx=TX[j]+Math.cos(TA[j])*c.latT,ty=TY[j]+Math.sin(TA[j])*c.latT;
   let err=Math.atan2(tx-c.x,-(ty-c.y))-c.h;err=Math.atan2(Math.sin(err),Math.cos(err));
   let vt=1e9;const look=dynPhys()?10+Math.round(Math.abs(v)*.6/ds):10;for(let q=0;q<look;q++)vt=Math.min(vt,VL[(i+q)%N]);
-  vt=Math.min(vt*(c.skill+chase*.03)*c.f,limit,vCap(c));
+  vt=Math.min(vt*(c.skill+chase*.03)*c.f,limit,vCap(c),vRed(c)*.99);   // a driver never over-revs
   if(off)vt=Math.min(vt,22);
   if(Math.abs(err)>.6)vt=Math.min(vt,14);
   // recover if beached, spun or wandering in the grass
@@ -1700,7 +1902,7 @@ function aiInput(c,dt){
     const dmax=.6/(1+v/10);steer=clamp((Math.atan(k*c.wb)+beta-.3*((c.r||0)-v*k))/dmax,-1,1);
     // how much of the cornering grip is in use: near the limit, ease off the brake (no trail braking into a spin) and the
     // throttle, running a little wide rather than losing the rear
-    const bk=Math.abs(Math.tan(TB[i]||0)),gmu=c.latg*physM().mu*(RAIN?RAIN_GRIP:1);
+    const bk=Math.abs(Math.tan(TB[i]||0)),gmu=c.latg*physM().mu*wetGrip();
     const use=Math.abs(v*(c.r||0))/(9.81*(gmu+bk)/Math.max(.5,1-gmu*bk));            // banking adds to the grip available
     // braking shares the tyres with cornering (the friction circle): brake no harder than the grip left over allows
     down=Math.min(down,.68*Math.sqrt(Math.max(.04,1-use*use)));if(use>.95)up=Math.min(up,.6);
@@ -1712,7 +1914,7 @@ function aiInput(c,dt){
 function aiPedals(c,v,vt){const e=vt-v,dyn=dynPhys();
   if(e<-.3)return[0,clamp((-e-.3)/1.2,0,dyn?.9:1)];
   const fx=Math.sin(c.h),fy=-Math.cos(c.h),slope=(hAt(c.x+fx*2,c.y+fy*2)-hAt(c.x-fx*2,c.y-fy*2))/4,m=carMass(c);
-  let need=CRR*9.81+.5*RHO*c.CdA*v*v/m+airDrag(c)+9.8*slope;if(c.surf===2)need+=5+.03*v*v;else if(c.surf>=3)need+=2.2+.012*v*v;
+  let need=CRR*9.81+.5*RHO*c.CdA*v*v/m+airDrag(c)+9.8*slope;if(c.surf===2)need+=sandDrag(v);else if(c.surf>=3)need+=2.2+.012*v*v;
   const full=driveForce(c,Math.max(v,0),1)/m+(dyn?0:airPull(c));
   return[clamp((full>.05?need/full:1)+e*.8,0,1),0]}
 
@@ -1725,6 +1927,15 @@ function collide(){
       const ax=a.x+Math.sin(a.h)*oa,ay=a.y-Math.cos(a.h)*oa,bx=b.x+Math.sin(b.h)*ob,by=b.y-Math.cos(b.h)*ob;
       const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy),rr=a.m.r+b.m.r;
       if(d<rr&&d>1e-3){const ov=(rr-d)/2,nx=dx/d,ny=dy/d;
+        const pk=p*64+q,lastT=CONTACT.get(pk);CONTACT.set(pk,simT);
+        if(lastT===undefined||simT-lastT>.5){                                     // first touch: dent both cars where they met
+          const vax=Math.sin(a.h)*a.v+Math.cos(a.h)*(a.w||0),vay=-Math.cos(a.h)*a.v+Math.sin(a.h)*(a.w||0),vbx=Math.sin(b.h)*b.v+Math.cos(b.h)*(b.w||0),vby=-Math.cos(b.h)*b.v+Math.sin(b.h)*(b.w||0);
+          const dk=Math.max(0,(vax-vbx)*nx+(vay-vby)*ny)*3.6,   // closing speed at the contact (sliding past each other doesn't crumple)
+            px=ax+nx*a.m.r,py=ay+ny*a.m.r,lv=Math.max(addDent(a,px,py,dk),addDent(b,px,py,dk));
+          // the sound matches the damage: under 8 km/h a bump, then a minor or a major crash, louder the harder the hit (a major
+          // crash is the densest sound, so it tops out lower)
+          if(dk>2){sfx(['carTap','carMinor','carMajor'][lv],px,py,lv===2?Math.min(.8,.6+(dk-DMG_MIX)/40):lv?Math.min(.9,.55+(dk-DMG_CUT)/30):Math.min(.7,.25+dk/16));
+            a.sfxC=b.sfxC=lv===2?.5:.3}}
         const fa=!a.parked&&!hitsWall(a,a.x-nx*ov,a.y-ny*ov,a.h),fb=!b.parked&&!hitsWall(b,b.x+nx*ov,b.y+ny*ov,b.h);
         if(fa){const k=fb?1:2;if(k===1||!hitsWall(a,a.x-nx*ov*2,a.y-ny*ov*2,a.h)){a.x-=nx*ov*k;a.y-=ny*ov*k}}
         if(fb){const k=fa?1:2;if(k===1||!hitsWall(b,b.x+nx*ov*2,b.y+ny*ov*2,b.h)){b.x+=nx*ov*k;b.y+=ny*ov*k}}
@@ -1732,18 +1943,23 @@ function collide(){
         if(Math.abs(lon)>a.m.L*.55){                                     // nose-to-tail hit: share speed
           const rear=lon>0?a:b,front=lon>0?b:a;
           if(rear.v>front.v){const dv=rear.v-front.v,m=(rear.v+front.v)/2;rear.v=m-.3;front.v=Math.min(vCap(front),m+.3);
-            if(dv>1.5&&!(a.sfxC>0)){sfx('carHit',(ax+bx)/2,(ay+by)/2,Math.min(1,.3+dv/14));a.sfxC=b.sfxC=.3}}}
+            if(dv>1.5&&!(a.sfxC>0)){sfx('carTap',(ax+bx)/2,(ay+by)/2,Math.min(1,.3+dv/14));a.sfxC=b.sfxC=.3}}}
         if(!(a.sfxC>0)&&!(b.sfxC>0)&&Math.max(Math.abs(a.v),Math.abs(b.v))>4){                 // rubbing side by side
-          sfx(ov>.12?'carHit':'carScrape',(ax+bx)/2,(ay+by)/2,Math.min(.8,.35+Math.abs(a.v-b.v)/10+ov));a.sfxC=b.sfxC=.22+Math.random()*.1}
+          sfx(ov>.12?'carTap':'carScrape',(ax+bx)/2,(ay+by)/2,Math.min(.8,.35+Math.abs(a.v-b.v)/10+ov));a.sfxC=b.sfxC=.22+Math.random()*.1}
         hit=true}}
     if(hit){a.v*=.998;b.v*=.998;a.w*=.8;b.w*=.8;a.r*=.8;b.r*=.8}}}
 
 // before the lights go out every car sits on its brakes: firm enough to hold it on any slope on the grid
 const HOLD={up:0,down:1,steer:0,hold:true};
-function update(dt){
+let simT=0;const CONTACT=new Map();
+function update(dt){simT+=dt;
   if(countdown>0){const before=Math.ceil(countdown);countdown-=dt;const now=Math.ceil(countdown);
     if(countdown<=0){racing=true;flash('GO!')}else if(now!==before)flash(String(now))}
-  const pin=!racing?HOLD:autopilot||finished?aiInput(car,dt):playerInput();
+  let pin=!racing?HOLD:car.broken&&finished?brokenInput(car,dt):autopilot||finished?aiInput(car,dt):playerInput();
+  if(car.broken&&!finished){pin={...pin,up:0};                       // a dead engine: you coast, steer and brake to a stop
+    car.outT+=dt;if(Math.abs(car.v)<.5&&car.outT>1.5||car.outT>12)finishRace()}
+  if(racing){let lead=0;for(const c of cars)lead=Math.max(lead,c.prog);weatherStep(dt,clamp(lead/(N*RACE_LAPS),0,1));
+    const wg=wetGrip();for(const c of cars){c.gm=c.gDry*wg;c.f=Math.sqrt(c.gm)}}
   airEffects(dt);
   for(const c of cars)if(!c.broken&&racing&&c.prog>=c.bdProg)breakDown(c);
   for(const c of cars){if(c.parked)continue;stepCar(c,c===car?pin:c.broken?brokenInput(c,dt):aiInput(c,dt),dt)}
@@ -1778,23 +1994,94 @@ function resize(){sceneVer++;H=RES[resI];W=clamp(Math.round(H*innerWidth/Math.ma
    sky as the sun begins to set. Its colours, overhead to horizon, average four public-domain / CC0 golden-hour photos
    on Wikimedia Commons (a Maranjab Desert sunset, "Basilan sunsetss", a 500px golden-hour shot and a US Air Force B-52
    at golden hour): soft blue, lavender-blue, dusty pink, salmon-peach, gold. Distant scenery fades to a matching haze. */
-let TOD=0,RAIN=false,FOG0=200,FOG1=860;   // TOD 0 day, 1 late afternoon, 2 rain
+let RAIN=false,FOG0=200,FOG1=860;   // RAIN: any rain falling or water on the track
 /* Rain, from freely licensed photos of wet races on Wikimedia Commons (Silverstone Classic, Castle Combe, Watkins Glen,
    Scottish Legends at Knockhill, Indy in Miami, Monaco, São Paulo): an overcast sky of near-neutral grey with a faint
    blue, about 200 at the horizon and 125-155 higher up; haze closing in far sooner; colours at about half their usual
    saturation; wet tarmac a darker warm grey that picks up the bright sky as a pale sheen towards the distance; spray
    rising in a whitish mist behind each car at speed. Grip on a wet road (about 75% of dry, between a damp track and a
    fully wet one) comes from published tyre friction figures and wet lap times. */
-const RAIN_SKY=[[0,[124,129,136]],[.55,[158,163,170]],[1,[198,201,205]]],RAIN_GRIP=.75;
+const RAIN_SKY=[[0,[124,129,136]],[.55,[158,163,170]],[1,[198,201,205]]];
 const LATE_SKY=[[0,[138,166,200]],[.4,[168,178,204]],[.65,[210,188,196]],[.85,[232,185,160]],[1,[240,192,140]]];
-function buildSky(){const hor=(H*.34)|0;SKY=new Uint32Array(H);FOGC=TOD===2?rgb(184,188,193):TOD?rgb(222,190,160):rgb(196,220,232);
-  RAIN=TOD===2;FOG0=RAIN?55:200;FOG1=RAIN?520:860;
-  for(let y=0;y<H;y++){const t=clamp(y/(hor+1),0,1);
-    if(y>hor){SKY[y]=FOGC;continue}
-    if(!TOD){SKY[y]=rgb(110+t*86|0,160+t*60|0,214+t*18|0);continue}
-    const G=TOD===2?RAIN_SKY:LATE_SKY;let k=1;while(k<G.length-1&&G[k][0]<t)k++;const[t0,a]=G[k-1],[t1,b]=G[k],u=(t-t0)/(t1-t0);
-    SKY[y]=rgb(a[0]+(b[0]-a[0])*u|0,a[1]+(b[1]-a[1])*u|0,a[2]+(b[2]-a[2])*u|0)}}
-function rollTimeOfDay(){const r=Math.random();TOD=r<.55?0:r<.9?1:2;buildSky();sceneVer++}
+/* Dawn, from photos of civil twilight just before sunrise: the twilight arch runs red-orange and yellow at the horizon,
+   through a short pinkish purple band, to a still-deep blue overhead; the haze near the ground is a dusty pink, and the
+   land itself lies dimmer and cooler than in daylight (the sun is barely up). */
+const DAWN_SKY=[[0,[78,104,156]],[.4,[134,136,180]],[.62,[196,150,168]],[.82,[238,168,128]],[1,[250,206,150]]];
+const DAY_SKY=[[0,[110,160,214]],[1,[196,220,232]]];
+const TOD_SKY=[DAWN_SKY,DAY_SKY,LATE_SKY],TOD_FOG=[[204,182,186],[196,220,232],[222,190,160]],TOD_TINT=[[.8,.78,.88],[1,1,1],[1,1,1]];
+/* The weather is a set of slowly moving values rather than a fixed look: time of day WX.tod (0 dawn, 1 day, 2 late
+   afternoon, anything between), cloud cover (0 clear, 1 overcast), rain falling (0 none, ~.7 a steady rain, 1 heavy)
+   and water on the track (follows the rain: wets in about half a minute, dries over a few minutes). The sky, haze,
+   colours, wet road, rain streaks, spray, rain sound and grip are all worked out from these, so every change is gradual. */
+const WX={tod:1,cloud:0,rain:0,wet:0,rainT:0,rainNext:0,lullT:0,plan:null};
+const wetGrip=()=>1-.33*WX.wet;   // about 75% of dry grip in a steady rain, two thirds in a downpour
+const mix3=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
+function gradAt(G,t){let k=1;while(k<G.length-1&&G[k][0]<t)k++;const[t0,a]=G[k-1],[t1,b]=G[k];return mix3(a,b,clamp((t-t0)/(t1-t0),0,1))}
+const todAt=(L,t)=>{const k=clamp(WX.tod,0,2),i=Math.min(1,Math.floor(k));return mix3(L[i](t),L[i+1](t),k-i)};
+let WXK='',TINT=[1,1,1],GREY=0;
+function buildSky(){const hor=(H*.34)|0,cl=clamp(WX.cloud,0,1),hz=clamp(WX.rain/.7,0,1.3);
+  const key=[H,WX.tod.toFixed(3),cl.toFixed(3),hz.toFixed(3)].join();RAIN=WX.rain>.01||WX.wet>.02;
+  FOG0=Math.max(35,200-145*Math.max(hz,cl*.25));FOG1=Math.max(420,860-340*Math.max(hz,cl*.25));
+  TINT=mix3(todAt(TOD_TINT.map(v=>()=>v),0),[1,1,1],cl*.6);GREY=cl;   // overcast flattens the colours, as the rain look always did
+  if(key===WXK)return;WXK=key;SKY=new Uint32Array(H);
+  const f=mix3(todAt(TOD_FOG.map(v=>()=>v),0),[184,188,193],cl);FOGC=rgb(f[0]|0,f[1]|0,f[2]|0);
+  for(let y=0;y<H;y++){const t=clamp(y/(hor+1),0,1);if(y>hor){SKY[y]=FOGC;continue}
+    const c=mix3(todAt(TOD_SKY.map(G=>t=>gradAt(G,t)),t),gradAt(RAIN_SKY,t),cl);SKY[y]=rgb(c[0]|0,c[1]|0,c[2]|0)}}
+/* Weather is rolled once as each race begins: rain with the chance it rains on any day of the year where the track is,
+   otherwise 65% daytime and 35% late afternoon. Rainy days are Weather Spark's yearly averages (the "Days of Rain" row of
+   each place's climate page, summed over the months: days with at least 0.04 in / 1 mm of rain, from the MERRA-2 1980-2016
+   reanalysis), one source and one threshold for every track; chance = days / 365. Where Weather Spark has no page for the
+   town itself, the nearest one is used.
+     track                  climate page used               rainy days  chance
+     Road America           Sheboygan Falls, WI                  80     21.9%
+     Laguna Seca            Monterey, CA                         45     12.3%
+     Des Moines GP          Des Moines, IA                       84     23.0%
+     I-29 Speedway          Glenwood, IA (Pacific Junction)      79     21.6%
+     Iowa Speedway          Newton, IA                           85     23.3%
+     Surfers Paradise       Gold Coast, Australia                99     27.1%
+     Spa-Francorchamps      Stavelot, Belgium                   108     29.6%
+     Brands Hatch           Sevenoaks, Kent                      92     25.2%
+     Watkins Glen           Watkins Glen, NY                     88     24.1%
+     Monza                  Monza, Italy                         89     24.4%
+     Silverstone            Silverstone, England                 91     24.9%
+     Interlagos             São Paulo, Brazil                   147     40.3%
+     Motorsport Park Hast.  Hastings, NE                         68     18.6%
+     Lime Rock Park         Kent, CT (nearest to Lakeville)      85     23.3%
+     Road Atlanta           Braselton, GA                       111     30.4%
+     Brainerd               Brainerd, MN                         67     18.4%   (Same table in the Windows version.) */
+const RAIN_DAYS={ra:80,laguna:45,dsm:84,i29:79,iowa:85,sp:99,spa:108,brands:92,watkins:88,monza:89,silverstone:91,interlagos:147,mph:68,lime:85,ratl:111,brainerd:67};
+/* As each race begins: rain with the track's chance; otherwise 65% daytime (of which a quarter start at dawn) and 35%
+   late afternoon; a rain race keeps its own time of day under the cloud. Then a plan for the race:
+   - some races of 5 laps or more see the light change, slowly, over many laps: dawn into day (half of dawn races) or
+     day into late afternoon (a third of day races);
+   - in races of more than 5 laps, a rain race may dry up for good (15%), its clouds staying or clearing, and a dry race
+     may cloud over and rain (half the track's rain chance, at most 20%);
+   - while it rains the rain itself wanders between light and heavy, and now and then stops for a while and comes back. */
+function rollTimeOfDay(){const p=(RAIN_DAYS[TRK.id]||36.5)/365,rain=Math.random()<p,r=Math.random();
+  const tod=r<.65?(Math.random()<.25?0:1):2;
+  Object.assign(WX,{tod,cloud:rain?1:0,rain:rain?.45+Math.random()*.4:0,wet:0,lullT:0,rainNext:0,plan:{}});WX.wet=WX.rain;WX.rainT=WX.rain;
+  const P=WX.plan,L=RACE_LAPS;
+  if(L>=5&&(tod===0&&Math.random()<.5||tod===1&&Math.random()<1/3)){P.t0=.1+Math.random()*.3;P.t1=Math.min(.98,P.t0+.4+Math.random()*.3);P.todA=tod;P.todB=tod+1}
+  if(L>5){if(rain&&Math.random()<.15){P.stop=.25+Math.random()*.5;P.clear=Math.random()<.5}
+    else if(!rain&&Math.random()<Math.min(.2,p*.5))P.start=.2+Math.random()*.55}
+  WXK='';buildSky();sceneVer++}
+// the weather moves on, every frame of a race; fr is how far through the race the leader is (0 to 1)
+function weatherStep(dt,fr){const P=WX.plan||{},ease=t=>t*t*(3-2*t);
+  if(P.t0!=null)WX.tod=P.todA+(P.todB-P.todA)*ease(clamp((fr-P.t0)/(P.t1-P.t0),0,1));
+  let raining=WX.cloud>.5&&!P.done;
+  if(P.start!=null&&fr>=P.start&&!P.started){P.started=1;note('Clouds are building')}
+  if(P.started&&!P.done){WX.cloud=Math.min(1,WX.cloud+dt/90);if(WX.cloud>=1&&!P.wetNoted){P.wetNoted=1;note('Rain is starting');WX.rainT=.4+Math.random()*.4}}
+  if(P.stop!=null&&fr>=P.stop&&!P.done){P.done=1;WX.rainT=0;note(P.clear?'The rain has stopped and the sky is clearing':'The rain has stopped')}
+  if(P.done&&P.clear&&WX.rain<.02)WX.cloud=Math.max(0,WX.cloud-dt/150);
+  raining=WX.cloud>=.99&&!P.done&&(P.started?P.wetNoted:true);
+  if(raining){WX.rainNext-=dt;
+    if(WX.lullT>0){WX.lullT-=dt;if(WX.lullT<=0){WX.rainT=.35+Math.random()*.5;note('The rain is back')}}
+    else if(WX.rainNext<=0){WX.rainNext=20+Math.random()*40;
+      if(Math.random()<.12){WX.lullT=25+Math.random()*50;WX.rainT=0;note('The rain has eased off for now')}
+      else WX.rainT=clamp(.6+(WX.rainT-.6)*.5+(Math.random()-.5)*.7,.2,1)}}   // wanders, drawn back toward a steady rain
+  WX.rain+=clamp(WX.rainT-WX.rain,-dt/60,dt/60);                       // rain thickens or thins over a minute or so
+  WX.wet+=WX.rain>WX.wet?(WX.rain-WX.wet)*Math.min(1,dt/30):-Math.min(WX.wet-WX.rain,dt/240);   // wets fast, dries slowly
+  buildSky()}
 resize();addEventListener('resize',()=>{resize();if(!building&&N&&car)render()});
 function veil(c,ya,yb,ft,rw,rail,a){for(let y=ya,p=ya*W+c;y<yb;y++,p+=W){const v=Math.max(1,y-ft<rw?rail:a);if(v>VEIL[p])VEIL[p]=v}}
 const FENCEC=0xff8a8680;   // galvanised mesh (ABGR)
@@ -1868,6 +2155,9 @@ function curbCol(i,along,px,py){
 // which band of the track a ground point lies in (asphalt, line, kerb, beyond, start line): spans of rows with the same
 // plain band at both ends need no per-row look-up
 // wet tarmac: darker and warmer, with the overcast sky's sheen growing towards the distance and in the shallow puddles
+// a road part way from dry to wet, as the water on it comes and goes
+function wetMix(v,px,py){const w=clamp(WX.wet/.6,0,1);if(w>.98)return wetTar(v,px,py);const t=wetTar(v,px,py);if(w<.02)return(0xff000000|((v+5|0)<<16)|((v+2|0)<<8)|(v|0))>>>0;
+  const r=v+((t&255)-v)*w,g=v+2+(((t>>8)&255)-v-2)*w,b=v+5+(((t>>16)&255)-v-5)*w;return(0xff000000|(b<<16)|(g<<8)|r)>>>0}
 function wetTar(v,px,py){const pd=texB(ATEX,10,1023,px*.6,py*.6),pud=pd>18?Math.min(1,(pd-18)/14):0;
   const k=Math.min(.5,FP*2.6)+pud*.3,r0=v*.86+3,g0=v*.86,b0=v*.86-2;
   return(0xff000000|((b0+(203-b0)*k|0)<<16)|((g0+(200-g0)*k|0)<<8)|(r0+(196-r0)*k|0))>>>0}
@@ -1881,7 +2171,7 @@ function trackLook(o,px,py){PREF=0;
   const tz=TH[i]+(TH[i2]-TH[i])*f+(side>HALF?HALF:side<-HALF?-HALF:side)*TBT[i];
   const gx=(px*4)|0,gy=(py*4)|0,n=(((gx*73856093)^(gy*19349663))>>>0)%997/997;
   let h=tz,r,g,b;
-  if(d<HALF-.65-FP&&i>=2&&i<=N-2){const v=asphalt(px,py,side,i);PH=tz;PC=RAIN?wetTar(v,px,py):(0xff000000|((v+5|0)<<16)|((v+2|0)<<8)|(v|0))>>>0;return true}   // plain asphalt: fast path
+  if(d<HALF-.65-FP&&i>=2&&i<=N-2){const v=asphalt(px,py,side,i);PH=tz;PC=RAIN?wetMix(v,px,py):(0xff000000|((v+5|0)<<16)|((v+2|0)<<8)|(v|0))>>>0;return true}   // plain asphalt: fast path
   // colour of whatever lies just outside the racing surface at this point
   const dd=d<HALF?HALF+.01:d;let or,og,ob,wall=0;
   if(TRK.street){or=206;og=204;ob=198;wall=1.1}
@@ -1897,20 +2187,21 @@ function trackLook(o,px,py){PREF=0;
       if(TRK.street&&d>=HALF+1.6)return false;h=tz+wall;const e=d<HALF+.1||(!TRK.street&&!TRK.oval&&d<9.3+q)?.86:1;r=or*e;g=og*e;b=ob*e}
     else{r=or;g=og;b=ob;const t=1-sstep(d-HALF);if(t>0){r+=(234-r)*t;g+=(234-g)*t;b+=(234-b)*t}}}   // soft outer edge of the white line
   else if(i<2||i>N-2){const w=(((along*1.5+100)|0)+((side*1.5+100)|0))&1;r=g=b=w?240:25}
-  else{const v=asphalt(px,py,side,i);if(RAIN){const w=wetTar(v,px,py);r=w&255;g=(w>>8)&255;b=(w>>16)&255}else{r=v;g=v+2;b=v+5}
+  else{const v=asphalt(px,py,side,i);if(RAIN){const w=wetMix(v,px,py);r=w&255;g=(w>>8)&255;b=(w>>16)&255}else{r=v;g=v+2;b=v+5}
     let t=sstep(d-(HALF-.65));if(t>0){r+=(234-r)*t;g+=(234-g)*t;b+=(234-b)*t}}                              // soft inner edge of the line
   PREF=h===tz&&(d>HALF-2.2&&d<HALF+2.6||i<3||i>N-3)?1:0;                                  // lines, kerbs, the start line
   PH=h;PC=(0xff000000|((b<0?0:b>255?255:b|0)<<16)|((g<0?0:g>255?255:g|0)<<8)|(r<0?0:r>255?255:r|0))>>>0;return true}
 
 function render(){
-  const F=(W/2)/Math.tan(37*Math.PI/180)*(1-.16*Math.abs(car.v)/VMAX),hor=(H*.34)|0;
-  for(let y=0;y<H;y++)buf.fill(SKY[y],y*W,y*W+W);
+  const F=(W/2)/Math.tan(37*Math.PI/180)*(1-.16*Math.abs(car.v)/VMAX),po=VIEW===1?Math.round(F*clamp(car.pitch,-.25,.25)):0,hor=((H*.34)|0)+po;
+  // in the cockpit you look along the car, so the view tilts with it on hills: the horizon (and the sky) move by the pitch
+  for(let y=0;y<H;y++)buf.fill(SKY[clamp(y-po,0,H-1)],y*W,y*W+W);
   ZB.fill(1e9);if(vy1>=vy0)VEIL.fill(0,vy0*W,(vy1+1)*W);vy0=H;vy1=-1;VLO.fill(H);VHI.fill(-1);   // clear only the rows the fence touched
   ybuf.fill(H);
   const fx=Math.sin(cam.h),fy=-Math.cos(cam.h),rx=Math.cos(cam.h),ry=Math.sin(cam.h),hw=(W/2)/F,cz=cam.z;
   const kq=540/H;   // lower resolution → proportionally longer ray steps (same on-screen detail, far less work)
   let z=1,dz=.12*kq;const ZF=860,F0=200,NEARH=60,NEARC=26,BANDZ=500;   // the track itself is drawn in full detail out to 500 m (the fog takes over beyond)
-  const ZE=RAIN?FOG1+8:ZF;   // nothing shows through the rain haze beyond this
+  const ZE=FOG1<859?FOG1+8:ZF;   // nothing shows through the rain haze beyond this
   while(z<ZE){
     const stp=z>240?2:1;
     let px=cam.x+(fx-rx*hw)*z,py=cam.y+(fy-ry*hw)*z;const sx=rx*2*hw*z/W*stp,sy=ry*2*hw*z/W*stp,inv=F/z;
@@ -1970,11 +2261,13 @@ function render(){
   if(vy1>=vy0){const fr=FENCEC&255,fg=(FENCEC>>8)&255,fb=(FENCEC>>16)&255;             // the fence mesh, top rail stronger: only rows it touched
     for(let p=vy0*W,e=(vy1+1)*W;p<e;p++){const v=VEIL[p];if(v){const c=buf[p],k=256-v;
       buf[p]=(0xff000000|((((c>>16)&255)*k+fb*v)>>8)<<16|((((c>>8)&255)*k+fg*v)>>8)<<8|(((c&255)*k+fr*v)>>8))>>>0}}}
-  if(RAIN){for(let p=0,e=W*H;p<e;p++){const c=buf[p],r=c&255,g=(c>>8)&255,b=(c>>16)&255,l=(r*77+g*150+b*29)>>8;   // half the saturation, a touch darker
-      buf[p]=(0xff000000|(((b+l)*15)>>5)<<16|(((g+l)*15)>>5)<<8|(((r+l)*15)>>5))>>>0}}
+  // cloud: up to half the saturation and a touch darker (the rain look); dawn: the land dimmer and cooler
+  if(GREY>.01||TINT[0]<.995||TINT[2]<.995){const k=Math.round(GREY*128),j=256-k,d=1-.06*GREY,tr=TINT[0]*d*256|0,tg=TINT[1]*d*256|0,tb=TINT[2]*d*256|0;
+    for(let p=0,e=W*H;p<e;p++){const c=buf[p],r=c&255,g=(c>>8)&255,b=(c>>16)&255,lk=((r*77+g*150+b*29)>>8)*k;
+      buf[p]=(0xff000000|((((b*j+lk)>>8)*tb)>>8)<<16|((((g*j+lk)>>8)*tg)>>8)<<8|(((r*j+lk)>>8)*tr)>>8)>>>0}}
   ctx.putImageData(img,0,0);
   drawCars(F,hor,fx,fy,rx,ry);
-  if(RAIN)drawRain(hor);
+  if(WX.rain>.01)drawRain(hor);
   if(VIEW===1)drawDash();
 }
 // Distant opponents are drawn as pre-rendered pictures (impostors): one image per car instead of hundreds of polygons.
@@ -1983,7 +2276,7 @@ function render(){
 // (and from your chase-camera distance for your own car). Drawing a picture costs almost nothing, however detailed
 // the model is, so detail no longer costs frame rate. Pictures are made the first time an angle is needed and kept.
 const SPR=new Map(),SPOOL=new Map();let sprCredit=0,sprBudget=0,sprBytes=0,SPR_ME=128;const SPR_MAX=110e6;
-function sprKey(c,yb,eb,Ds,ppm,ph,br){return c.id+'|'+yb+'|'+eb+'|'+Ds+'|'+ppm+'|'+ph+'|'+(br?1:0)}
+function sprKey(c,yb,eb,Ds,ppm,ph,br){return c.id+'|'+(c.dmgK||'')+'|'+yb+'|'+eb+'|'+Ds+'|'+ppm+'|'+ph+'|'+(br?1:0)}
 function makeSprite(c,a,el,Ds,ppm,lod,ph,br){
   const m=c.m,mag=Ds/Math.max(1,Ds-m.L*.55),se=.6;   // size fixed per car and distance (not angle), so canvases can be reused
   const w=Math.ceil(m.L*1.08*ppm*mag)+16,h=Math.ceil((m.H*1.05+m.L*.55*se+.5)*ppm*mag)+16,cy=Math.round(h-(m.L*.55*se+.25)*ppm*mag-8);
@@ -2005,7 +2298,8 @@ function clipBehind(x0,x1,d){ // clip drawing to where nothing nearer than d is 
   for(let i=x0+1;i<=x1+1;i++){const r=i<=x1?occRow(i,d):-1;if(r!==pr){if(pr>0){ctx.rect(px,0,i-px,pr);any=true}px=i;pr=r}}
   ctx.clip();return any}
 function spriteFor(c,dx,dy,dep,F,me){
-  const dist=Math.hypot(dx,dy),rel=Math.atan2(dx,-dy)-c.h,el=Math.atan2(cam.z-c.z,dist);
+  // a car tilted nose-up on a climb shows more roof from behind and less from in front: view it from that much higher
+  const dist=Math.hypot(dx,dy),rel=Math.atan2(dx,-dy)-c.h,el=Math.atan2(cam.z-c.z,dist)+Math.atan(c.pitch)*Math.cos(rel);
   const YB=me?144:48,yb=((Math.round(rel/(2*Math.PI)*YB)%YB)+YB)%YB;
   const eb=Math.round(el/(me?.04:.06));
   const near=me||dep<16,Ds=me?Math.round(dist*2)/2:near?10:30;
@@ -2024,6 +2318,10 @@ function spriteFor(c,dx,dy,dep,F,me){
   for(let k=1;k<=6;k++)for(const s of[1,-1]){const o=SPR.get(sprKey(c,(yb+s*k+YB)%YB,eb,Ds,ppm,ph,br))||SPR.get(sprKey(c,(yb+s*k+YB)%YB,eb,Ds,ppm,-1,false));if(o)return o}
   for(let e=1;e<=2;e++)for(const s of[1,-1])for(let k=0;k<=3;k++)for(const t of[1,-1]){
     const o=SPR.get(sprKey(c,(yb+t*k+YB)%YB,eb+s*e,Ds,ppm,ph,br))||SPR.get(sprKey(c,(yb+t*k+YB)%YB,eb+s*e,Ds,ppm,-1,false));if(o)return o}
+  // just dented and its new pictures aren't made yet: show its previous ones for a moment rather than nothing
+  if(c.dmgPrev!==undefined&&c.dmgPrev!==c.dmgK){const k=c.dmgK;c.dmgK=c.dmgPrev;
+    let o=SPR.get(sprKey(c,yb,eb,Ds,ppm,ph,br))||SPR.get(sprKey(c,yb,eb,Ds,ppm,-1,false));
+    for(let q=1;q<=6&&!o;q++)for(const sg of[1,-1])o=o||SPR.get(sprKey(c,(yb+sg*q+YB)%YB,eb,Ds,ppm,-1,false));c.dmgK=k;if(o)return o}
   return null}
 // your car's finest model is built as the race starts, with the pictures for the usual chase-camera angles
 function warmPlayer(){car.B[0];if(VIEW===1)return;const Ds=7,eb=Math.round(Math.atan2(2.5,7.2)/.04);
@@ -2044,7 +2342,7 @@ function drawCars(F,hor,fx,fy,rx,ry){
     if(c.life){const k=F/dep,r=((c.s0||.35)+c.t*(c.gr||.85))*k;if(r<.6||r>H*.6)continue;const sx=W/2+((c.x-cam.x)*rx+(c.y-cam.y)*ry)*k,sy=hor+(cam.z-c.z)*k,g=Math.min(250,c.g+c.t*28|0);
       if(c.blk){if(dep<5||r>H*.05)continue;const q=Math.max(1,Math.round(r*1.6)),bx=Math.round(sx-q/2),by=Math.round(sy-q/2);   // spray: small square puffs, pixel-aligned like the voxels
         ctx.save();if(clipBehind(bx,bx+q,dep-1)){ctx.fillStyle=`rgba(${g},${g},${g+4},${(c.a*(1-c.t/c.life)*Math.min(1,(dep-5)/4)).toFixed(3)})`;ctx.fillRect(bx,by,q,q)}ctx.restore();continue}
-      ctx.save();if(clipBehind(sx-r,sx+r,dep-1)){ctx.fillStyle=`rgba(${g},${g},${g+4},${((c.a||.55)*(1-c.t/c.life)).toFixed(3)})`;ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fill()}ctx.restore();continue}
+      ctx.save();if(clipBehind(sx-r,sx+r,dep-1)){ctx.fillStyle=`rgba(${g},${g},${g+4},${((c.a||.55)*(1-c.t/c.life)*clamp((dep-.8)/6,.15,1)).toFixed(3)})`;ctx.beginPath();ctx.arc(sx,sy,r,0,7);ctx.fill()}ctx.restore();continue}
     if(c.lab){const k=F/dep,bw=1.9*k,bh=1.15*k,by=hor+(cam.z-c.z-1.15)/dep*F;ctx.save();
       if(clipBehind(bsx-bw/2,bsx+bw/2,dep-1.5)){if(bw>=3)ctx.drawImage(boardSprite(c.lab),bsx-bw/2,by,bw,bh);else{ctx.fillStyle='#eee';ctx.fillRect(bsx-bw/2,by,bw,bh)}}ctx.restore();continue}
     const me=c===car,dx=c.x-cam.x,dy=c.y-cam.y;
@@ -2206,7 +2504,7 @@ function drawDash(){
     ctx.fillStyle=rgbs(D.top);ctx.fillRect(cx-w/2+2*U,by-10.5*U,w-4*U,2*U);
     if(D.bin==='wrap'){ctx.fillStyle=rgbs(D.dash,.7);ctx.fillRect(cx+w/2-1*U,by-6*U,14*U,18*U);ctx.fillStyle='#111';for(let k=0;k<3;k++)ctx.fillRect(cx+w/2+1*U,by-4*U+k*5*U,10*U,3*U)}}
   else{ctx.beginPath();ctx.ellipse(cx,by+2*U,26*U,13*U,0,Math.PI,0);ctx.lineTo(cx+26*U,by+12*U);ctx.lineTo(cx-26*U,by+12*U);ctx.fill()}
-  const mph=Math.round(DMPH),lab='MPH';
+  const mph=Math.round(spdU(DMPH)),lab=spdLab();   // the dials have no numbers: the needle is the same fraction of full scale either way
   switch(D.g){
    case'twin':gauge(cx-11*U,by+2*U,9*U,sp,D,lab);gauge(cx+11*U,by+2*U,9*U,rp,D,'RPM',1);break;
    case'quad':gauge(cx-10*U,by+2*U,8.5*U,sp,D,lab);gauge(cx+10*U,by+2*U,8.5*U,rp,D,'RPM',1);gauge(cx-21*U,by+4*U,4*U,.5,D);gauge(cx+21*U,by+4*U,4*U,.62,D);break;
@@ -2219,7 +2517,7 @@ function drawDash(){
      for(let k=0;k<n;k++){const on=k/n<rp,a=Math.PI*(1.12+k/(n-1)*.76),R=D.g==='s2k'?15*U:13*U,px=cx+Math.cos(a)*R,py=yy+h+2*U+Math.sin(a)*R*.9;
        ctx.fillStyle=on?(D.mono?'#4be37a':k>n*.82?'#ff3030':D.g==='s2k'?'#ff9a1c':k>n*.6?'#f4d23a':'#4be37a'):'#1b1d1d';ctx.fillRect(px-1.1*U,py-1.1*U,2.2*U,2.2*U)}
      ctx.fillStyle=D.g==='s2k'?'#ffb040':'#5cf08a';ctx.font=`700 ${(6.5*U)|0}px monospace`;ctx.textAlign='center';ctx.fillText(mph,cx,yy+h-2.5*U);
-     ctx.font=`700 ${(2.2*U)|0}px monospace`;ctx.fillText('MPH',cx+11*U,yy+h-2.5*U);break}
+     ctx.font=`700 ${(2.2*U)|0}px monospace`;ctx.fillText(lab,cx+11*U,yy+h-2.5*U);break}
    case'cluster':gauge(cx-12*U,by+1*U,8.5*U,sp,D,lab);gauge(cx+12*U,by+1*U,8.5*U,rp,D,'RPM',1);
      for(const k of[-1,1])for(const j of[0,1]){gauge(cx+k*(23.5*U),by-4*U+j*8.5*U,3.6*U,.3+j*.25,D)}break}
   // steering wheel: turns with the front wheels
@@ -2251,7 +2549,6 @@ function drawMinimap(){mctx.clearRect(0,0,170,170);mctx.drawImage(mmBg,0,0);cons
   mctx.save();mctx.translate(x,y);mctx.rotate(car.h);mctx.fillStyle='#d0122f';mctx.strokeStyle='#fff';mctx.lineWidth=1.5;
   mctx.beginPath();mctx.moveTo(0,-7);mctx.lineTo(5,5);mctx.lineTo(-5,5);mctx.closePath();mctx.fill();mctx.stroke();mctx.restore()}
 const rpmEl=$('rpm');rpmEl.innerHTML=Array.from({length:12},()=>'<i></i>').join('');const bars=[...rpmEl.children];
-const GEARS=[0,48,85,125,170,221];
 let standT=0,standShow=0;
 function standings(){
   const order=[...cars].sort((a,b)=>(a.broken-b.broken)||b.prog-a.prog);
@@ -2264,12 +2561,13 @@ function standings(){
 const _tc={},setT=(id,v)=>{v=String(v);if(_tc[id]!==v){_tc[id]=v;$(id).textContent=v}};let hudAcc=0,mmAcc=0;
 function hud(dt){
   const mph=Math.abs(car.v)/0.44704;
-  let g=1;while(g<5&&mph>=GEARS[g])g++;
-  const rpm=car.v<-.1?.35:mph<1?.08:(mph-GEARS[g-1])/(GEARS[g]-GEARS[g-1])*.8+.2;
+  // the gear in use and the rev counter's reading: the real rpm, with the redline at 5/6 of the scale (the red zone of the
+  // rev bar and of the dials starts there, so a needle in the red means over the redline)
+  const g=car.gear+1,rpm=car.rpm/(car.gb.red*1.2);
   DRPM=rpm;DMPH=mph;DGEAR=g;engine();
   hudAcc+=dt;mmAcc+=dt;if(mmAcc>=1/30){mmAcc=0;drawMinimap()}
   if(hudAcc<.05&&dt>0)return;dt=hudAcc;hudAcc=0;
-  setT('spd',Math.round(mph));setT('gear',car.v<-.1?'R':g);
+  setT('spd',Math.round(spdU(mph)));setT('gear',car.v<-.1?'R':g);
   bars.forEach((b,k)=>{const on=k/12<rpm,cl=on?(k>=10?'hot':'on'):'';if(b.className!==cl)b.className=cl});
   setT('lapt',fmt(armed&&!finished?lapT:0));setT('lapn',(armed?Math.min(lapN,RACE_LAPS):0)+' / '+RACE_LAPS);setT('last',fmt(lastLap));setT('best',fmt(best));
   const i=car.idx;let nm='';for(const sg of SEGS)if(i>=sg.a&&i<=sg.b){nm=sg.name;break}
@@ -2287,31 +2585,69 @@ function hud(dt){
 let ac=null,eg=null,o1=null,o2=null,muted=false;
 function startAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();
   engInit();setTimeout(buildSfx,50)}catch(e){ac=null}}
-// Collision sounds, synthesized once from fixed seeds: concrete-wall impacts and scrapes, car-to-car impacts and scrapes,
-// several variations of each. Each play picks a different variation from the last, with a slight pitch change, panned to
+// Collision sounds, synthesized once from fixed seeds: concrete-wall impacts and scrapes; car-to-car light bumps, minor
+// and major crashes (matching the damage they do) and scrapes; several variations of each. Each play picks a different variation from the last, with a slight pitch change, panned to
 // the side it happened on and quieter with distance.
-const SFXN={wallHit:5,wallScrape:6,carHit:5,carScrape:6};let SFX=null,sfxOut=null;const sfxLast={};
+const SFXN={wallHit:5,wallScrape:6,carTap:4,carMinor:4,carMajor:4,carScrape:5};let SFX=null,sfxOut=null;const sfxLast={};
 function rngSeed(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function bp(sr,f,bw){const r=Math.exp(-Math.PI*bw/sr),a1=2*r*Math.cos(2*Math.PI*f/sr),a2=-r*r,g=1-r;let y1=0,y2=0;return x=>{const y=x*g+a1*y1+a2*y2;y2=y1;y1=y;return y}}
+// Car-to-car collisions, after real crash recordings and foley breakdowns: a crash is a stack of short layers, not a
+// ringing tone. The body's mass is a low thud (40-150 Hz, falling in pitch as the panel gives); plastic bumpers and trim
+// crack in a few sharp clicks; crumpling sheet metal is a dense burst of grit through the panels' resonances (300 Hz to
+// 3 kHz); a smashed light or window is a sparse scatter of short high pings (2-5 kHz) as the pieces fall. A light bump
+// is just the thud and a dull knock; a minor hit adds the crack and a short crunch; a major hit has a heavier thud with
+// one or two secondary contacts, a longer crumple and the glass. Rubbing door to door is a stick-slip grind.
+// Everything is band-limited and short up top, so nothing hisses or rings like a cymbal.
+const CARK={carTap:0,carMinor:1,carMajor:2,carScrape:3};
+function synthCar(kind,seed,sr){
+  const K=CARK[kind],r=rngSeed(seed*7919+K*977+51);
+  const d=(K>2?.45:[.22,.42,.9][K])+r()*(K>2?.25:[.08,.12,.25][K]),n=Math.floor(d*sr),out=new Float32Array(n);
+  const lp=f=>{const a=1-Math.exp(-2*Math.PI*f/sr);let y=0;return x=>y+=a*(x-y)},soft=lp(5200);   // and a gentle top cut
+  let thp=0;
+  if(K>2){   // rubbing: stick-slip grinding in two low bands, a little grit through a panel, a faint rumble
+    const l1=11+r()*12,l2=2+r()*3,ph1=r()*6.3,ph2=r()*6.3,s1=bp(sr,260+r()*200,220),s2=bp(sr,750+r()*450,420),s3=bp(sr,1600+r()*600,650),
+      pm=bp(sr,420+r()*220,70),dens=110+r()*150,rf=65+r()*30;
+    for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,t/.01)*(t>d*.6?Math.max(0,1-(t-d*.6)/(d*.4)):1);
+      const lfo=.45+.55*Math.abs(Math.sin(2*Math.PI*l1*t+ph1))*(.6+.4*Math.sin(2*Math.PI*l2*t+ph2));
+      const w=r()*2-1,g=r()<dens/sr?(r()*.7+.3)*(r()<.5?-1:1):0;thp+=2*Math.PI*rf/sr;
+      out[i]=soft(s1(w*lfo)+s2(w*lfo)*1.3+s3(g)*2.5+pm(g)*1.2+.1*lfo*Math.sin(thp))*env}}
+  else{
+    const f0=[85,62,44][K]+r()*[30,22,16][K],fd=[60,85,75][K]+r()*40,tk=[.035,.07,.14][K]*(.85+r()*.3);   // thud pitch, drop, decay
+    const ev=K===2?[[0,1],[.07+r()*.08,.6],[.19+r()*.13,.38]]:[[0,1]];                                   // contacts: [time, strength]
+    const pf=150+r()*90,pms=[1,1.55+r()*.3,2.4+r()*.4,3.5+r()*.5].slice(0,K+2).map(m=>bp(sr,pf*m,28+r()*30));   // panel modes, well damped: a bonk, not a ringing pot
+    const kb=bp(sr,220+r()*180,260),tkn=[.012,.02,.035][K];                                                // dull knock
+    const ck=bp(sr,1300+r()*900,900),tcr=[.012,.035,.06][K],pcr=[90,240,300][K];                           // plastic cracking
+    const dg=[0,380,950][K]+r()*300,tc=[.03,.09,.26][K]*(.8+r()*.4);                                       // crumple grit density, decay
+    const c1=bp(sr,450+r()*450,320),c2=bp(sr,1000+r()*600,480),c3=bp(sr,1800+r()*700,650),cn=bp(sr,700+r()*500,500);
+    const tg=.02+r()*.04,gr=[2300+r()*600,3000+r()*700,3700+r()*700,4400+r()*600].map(f=>bp(sr,f,40+r()*30));   // glass shards
+    const ka=[.9,1.2,1.7][K],kc=[12,9.6,7.2][K],kg=[3.2,7.2,6.4][K],kn=[.1,1.2,1.2][K];
+    for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,t/.002)*(t>d*.7?Math.max(0,1-(t-d*.7)/(d*.3)):1);
+      let eT=0,eK=0,eC=0,eP=0;for(const[te,a]of ev)if(t>=te){const u=t-te;eT+=a*Math.exp(-u/tk);eK+=a*Math.exp(-u/tkn);eC+=a*Math.exp(-u/tc)*Math.min(1,u/.004);eP+=a*Math.exp(-u/.02)}
+      const w=r()*2-1,g=r()<dg*eC/sr?(r()*.8+.4)*(r()<.5?-1:1):0,cl=t<tcr&&r()<pcr/sr?(r()*.6+.6)*(r()<.5?-1:1):0;
+      thp+=2*Math.PI*(f0+fd*eP)/sr;
+      const kno=kb(w)*eK;let pm=0;for(const p of pms)pm+=p(kno*.6+g*.5+(i<3?1.5:0));
+      let y=Math.sin(thp)*eT*ka+kno*.7+pm*.15+ck(cl)*kc+(c1(g)*1.3+c2(g)*.9+(K>1?c3(g)*.55:0))*kg+cn(w)*eC*kn;
+      if(K===2){let j=-1,a=0;if(t>tg&&r()<170*Math.exp(-(t-tg)/.17)/sr){j=Math.floor(r()*4);a=r()*.7+.3}
+        for(let q=0;q<4;q++)y+=gr[q](q===j?a:0)*200}
+      out[i]=soft(Math.tanh(y*.5))*env}}                                                                  // a little saturation glues the layers
+  let pk=0;for(const v of out)pk=Math.max(pk,Math.abs(v));const k=.9/(pk||1);for(let i=0;i<n;i++)out[i]*=k;
+  return out}
 function synthSfx(kind,seed,sr){
-  const r=rngSeed(seed*7919+kind.length*131),hit=kind.endsWith('Hit'),wall=kind.startsWith('wall');
+  if(kind.startsWith('car'))return synthCar(kind,seed,sr);
+  const r=rngSeed(seed*7919+kind.length*131),hit=kind==='wallHit';
   const d=hit?.38+r()*.18:.45+r()*.25,n=Math.floor(d*sr),out=new Float32Array(n);
-  const ph1=r()*6.3,ph2=r()*6.3,l1=8+r()*9,l2=2.5+r()*4,dens=(wall?220:140)+r()*200;
-  // concrete: grinding bands and grit; metal: ringing panel partials, a thin squeal
-  const b1=bp(sr,wall?600+r()*500:900+r()*600,wall?450:300),b2=bp(sr,wall?1800+r()*1600:3200+r()*1500,wall?1300:900),gh=bp(sr,5200+r()*1500,3000);
-  const base=420+r()*380,parts=[1,2.41+r()*.2,3.83+r()*.3,5.2+r()*.4,6.97+r()*.5].map(m=>bp(sr,base*m,hit?3+r()*4:14+r()*16));
-  const sq=2100+r()*1400,vib=6+r()*3,thf=wall?55+r()*30:90+r()*40;let thp=0,sqp=0;
+  const ph1=r()*6.3,ph2=r()*6.3,l1=8+r()*9,l2=2.5+r()*4,dens=220+r()*200;
+  // concrete: grinding bands and grit, and a thud on impact
+  const b1=bp(sr,600+r()*500,450),b2=bp(sr,1800+r()*1600,1300),gh=bp(sr,5200+r()*1500,3000);
+  for(let j=0;j<12;j++)r();                                      // draws the old car sounds used, kept so these don't change
+  const thf=55+r()*30;let thp=0;
   for(let i=0;i<n;i++){const t=i/sr;
     const env=Math.min(1,t/.004)*(t>d*.65?Math.max(0,1-(t-d*.65)/(d*.35)):1);
     const lfo=.5+.5*Math.sin(2*Math.PI*l1*t+ph1)*Math.sin(2*Math.PI*l2*t+ph2);
     const w=r()*2-1,g=r()<dens/sr?(r()*.8+.4)*(r()<.5?-1:1):0;
-    let y;
-    if(wall)y=(b1(w*lfo)*1.4+b2(w*lfo)*.9)+gh(g)*.9;
-    else{let m=0;for(const p of parts)m+=p(g*3+w*.04);y=m*1.6+b2(w*lfo)*.6+.12*lfo*Math.sin(sqp)}
-    sqp+=2*Math.PI*(sq+40*Math.sin(2*Math.PI*vib*t))/sr;
-    if(hit){const kick=Math.exp(-t/(wall?.09:.07));thp+=2*Math.PI*(thf+(wall?110:160)*Math.exp(-t/.016))/sr;
-      y=y*(.45+.55*Math.min(1,t/.06))+Math.sin(thp)*kick*(wall?1.3:.55)+(r()*2-1)*Math.exp(-t/.012)*(wall?1.2:1.9);   // car hits: more crunch, less thud
-      if(!wall&&i<6)for(const p of parts)p(8)}
+    let y=(b1(w*lfo)*1.4+b2(w*lfo)*.9)+gh(g)*.9;
+    if(hit){const kick=Math.exp(-t/.09);thp+=2*Math.PI*(thf+110*Math.exp(-t/.016))/sr;
+      y=y*(.45+.55*Math.min(1,t/.06))+Math.sin(thp)*kick*1.3+(r()*2-1)*Math.exp(-t/.012)*1.2}
     out[i]=y*env}
   let pk=0;for(const v of out)pk=Math.max(pk,Math.abs(v));const k=.9/(pk||1);for(let i=0;i<n;i++)out[i]*=k;
   return out}
@@ -2336,9 +2672,10 @@ function sfx(kind,x,y,vol){
    cross-plane V8's uneven bank-to-bank firing gives extra half-order burble, a flat-plane V8 fires evenly like two fours,
    and the RX-8 leans toward the four-rotor Mazda 787B's high-rev shriek. Each car uses the engine of its most powerful
    version (the Fiero's V6, the SLK's AMG V8, the Esprit's V8, the Countach's V12; the Niro uses its 1.6-litre four, the
-   Leaf its electric motor). Heard from the camera: loudness falls 6 dB per doubling of distance (the inverse-square law),
-   treble fades a little with distance (air absorbs high frequencies more), each car pans to its side, its pitch shifts as
-   it approaches and passes (Doppler), and opponents beyond 250 m aren't heard. */
+   Leaf its electric motor); the Fiero V8 has its swapped-in LS7. Heard from the camera: loudness falls 6 dB per
+   doubling of distance (the inverse-square law), treble fades a little with distance (air absorbs high frequencies
+   more), each car pans to its side, its pitch shifts as it approaches and passes (Doppler), and opponents beyond 250 m
+   aren't heard. */
 const ENG_RAT=[.25,.5,.75,1,1.25,1.5,1.75,2,2.5,3,4,5,6,8];
 const ENGT={
   i3:{perRev:1.5,prof:[.10,.21,.45,1,.35,.29,.18,.22,.15,.17,.10,.07,.06,.05],bright:12,noise:.30,lope:.15},
@@ -2346,16 +2683,20 @@ const ENGT={
   i5:{perRev:2.5,prof:[.26,.35,.49,1,.37,.23,.20,.33,.19,.23,.15,.11,.07,.05],bright:7,noise:.12,lope:.18},
   v6:{perRev:3,prof:[.08,.30,.30,1,.25,.21,.15,.23,.12,.14,.09,.06,.06,.05],bright:11,noise:.28,lope:.06},
   v8x:{perRev:4,prof:[.22,.42,.34,1,.24,.30,.17,.29,.16,.17,.12,.09,.09,.05],bright:7.7,noise:.22,lope:.30},
+  // the Fiero V8's swapped-in LS7: the Corvette's cross-plane burble, a touch less of it (a hotter cam and a freer exhaust
+  // in a light car: a harder, brighter, breathier bark)
+  v8ls:{perRev:4,prof:[.20,.38,.30,1,.26,.32,.18,.31,.18,.19,.13,.10,.09,.06],bright:8.6,noise:.27,lope:.24},
   v8f:{perRev:4,prof:[.07,.24,.17,1,.21,.24,.17,.28,.15,.17,.11,.07,.07,.05],bright:9,noise:.26,lope:.04},
   v10:{perRev:5,prof:[.06,.18,.23,1,.23,.23,.16,.22,.14,.15,.12,.08,.08,.05],bright:9,noise:.26,lope:.06},
   v12:{perRev:6,prof:[.08,.21,.33,1,.29,.22,.19,.26,.15,.15,.11,.08,.07,.05],bright:13,noise:.28,lope:.03},
   w16:{perRev:8,prof:[.28,.33,.42,1,.35,.29,.23,.24,.14,.14,.10,.08,.06,.07],bright:14,noise:.24,lope:.05},
   rotary:{perRev:2,prof:[.18,.30,.27,1,.22,.24,.17,.30,.20,.24,.24,.18,.17,.14],bright:15.6,noise:.36,lope:.08},
   ev:{perRev:8,prof:[0,0,0,1,0,0,0,.05,0,.45,0,0,.12,0],bright:30,noise:.04,lope:0,ev:true}};
-const ENGCAR={Fiero:['v6',750,6000],Corvette:['v8x',650,6500],SLK:['v8x',700,7000],Mustang:['v8x',700,6500],'300ZX':['v6',700,7000],
-  Miata:['i4',850,7200],'RX-8':['rotary',800,9000],S2000:['i4',800,9000],'3000GT':['v6',750,7000],'X1/9':['i4',850,6500],Esprit:['v8f',800,7000],
-  Countach:['v12',900,7500],Niro:['i4',700,6500],Leaf:['ev',0,10390],HHR:['i4',750,6300],Pantera:['v8x',700,6000],MR2:['i4',750,6800]};
-const engSpec=c=>ENGCAR[c.model]||['i4',800,6500];
+// engine type and idle rpm (the redline is the gearbox's)
+const ENGCAR={Fiero:['v6',750],'Fiero V8':['v8ls',700],Corvette:['v8x',650],SLK:['v8x',700],Mustang:['v8x',700],'300ZX':['v6',700],
+  Miata:['i4',850],'RX-8':['rotary',800],S2000:['i4',800],'3000GT':['v6',750],'X1/9':['i4',850],Esprit:['v8f',800],
+  Countach:['v12',900],Niro:['i4',700],Leaf:['ev',0],HHR:['i4',750],Pantera:['v8x',700],MR2:['i4',750]};
+const engSpec=c=>ENGCAR[c.model]||['i4',800];
 // the waveform: every measured component is a harmonic of F/4, all in phase (sharp exhaust pulses); components between
 // the measured ones are interpolated a little weaker, and above 8 x F they fade away
 function engWave(e){if(e.wave)return e.wave;const H=48,re=new Float32Array(H+1),im=new Float32Array(H+1);let ss=0;
@@ -2364,13 +2705,8 @@ function engWave(e){if(e.wave)return e.wave;const H=48,re=new Float32Array(H+1),
   for(let h=1;h<=H;h++){re[h]=amp(h/4);ss+=re[h]*re[h]}
   const k=.5/Math.sqrt(ss/2);for(let h=1;h<=H;h++)re[h]*=k;                                    // same loudness as the Windows version
   return e.wave=ac.createPeriodicWave(re,im,{disableNormalization:true})}
-const ENG_GEARS=[0,48,85,125,170,221];
-function engineRPM(c){const[ty,idle,red]=engSpec(c),mph=Math.abs(c.v)/.44704,vmax=c.vmax||220;
-  if(ENGT[ty].ev){const f=clamp(mph/vmax,0,1);return[f*red,f]}
-  // revs rise with speed in each gear and drop by the gear ratio at each upshift (about a third), as in a real car
-  const k=vmax/221;let g=1;while(g<5&&mph>=ENG_GEARS[g]*k)g++;
-  const rpm=c.v<-.1?idle+(red-idle)*.3:Math.max(idle,red*mph/(ENG_GEARS[g]*k));
-  return[rpm,clamp((rpm-idle)/(red-idle),0,1)]}
+// engine speed: the real rpm through the gear in use (see the gearboxes); frac is how far it is from idle to the redline
+function engineRPM(c){const idle=engSpec(c)[1];return[c.rpm,clamp((c.rpm-idle)/(c.gb.red-idle),0,1)]}
 const ENG_HEAR=250,ENG_V=6;
 function engineTarget(c,me,thr){const sp=engSpec(c),e=ENGT[sp[0]],[rpm,frac]=engineRPM(c);let f=rpm/60*e.perRev;
   const t={on:true,e,thr,frac,lopeHz:rpm/120,lopeD:e.lope*clamp(1.15-frac*1.3,.15,1),gain:.055+.03*thr,pan:0};
@@ -2417,7 +2753,7 @@ function engSet(v,t,now){
 let engLast=0;
 function engine(){if(!ac||!engBus)return;const t=ac.currentTime;if(t-engLast<1/30&&t>=engLast)return;engLast=t;
   const menu=muted||paused||!running||$('start').style.display!=='none';
-  engBus.gain.setTargetAtTime(menu?0:1,t,.08);if(rainG)rainG.gain.setTargetAtTime(menu||!RAIN?0:.05,t,.3);
+  engBus.gain.setTargetAtTime(menu?0:1,t,.08);if(rainG)rainG.gain.setTargetAtTime(menu?0:.05*clamp(WX.rain/.7,0,1.4),t,.3);
   if(sfxOut)sfxOut.gain.setTargetAtTime(menu?0:.5,t,.03);                                 // collision sounds too
   if(menu||!car)return;
   const T=[engineTarget(car,true,car.thr||0)];T[0].car=car;
@@ -2620,7 +2956,8 @@ function padPoll(){const p=padFind();if(!p){PAD.lt=PAD.rt=PAD.lx=0;PAD.prev=[];r
     if(sp){if(anyHit&&window.splashDismiss){window.splashDismiss();wakeAudio()}return}
     if(hit(14))skipSong(-1);if(hit(15))skipSong(1);                    // D-pad left / right: previous / next song
     const menuUp=$('start').style.display!=='none';
-    if(menuUp)padMenu(p,hit(0),hit(1));else if(PADNAV.sel||PADNAV.active){PADNAV.active=false;PADNAV.sel=null;navMark()}
+    if(menuUp){padMenu(p,hit(0),hit(1));if(hit(4)||hit(5))stepTrack(hit(5)?1:-1)}   // LB / RB: previous / next track
+    else if(PADNAV.sel||PADNAV.active){PADNAV.active=false;PADNAV.sel=null;navMark()}
     if(SET.input!=='pad'){PAD.lt=PAD.rt=PAD.lx=0;return}
     PAD.lt=trig(b(6));PAD.rt=trig(b(7));PAD.lx=stick(p.axes[0]||0);
     if(!menuUp){if(hit(8))toggleView();if(hit(1)&&running&&!paused)restartRace()}
@@ -2629,32 +2966,36 @@ function padPoll(){const p=padFind();if(!p){PAD.lt=PAD.rt=PAD.lx=0;PAD.prev=[];r
       else if(menuUp&&!$('go').disabled)begin()}
   }finally{PAD.prev=now}}
 /* The menu with the controller: the left stick moves around it (holding it repeats), to whatever lies that way on the
-   page. A on a track loads it and A on Start starts the race; A on a setting makes it active (outlined in red) so left
-   and right change it, and A again or B lets it go. Settings can't be changed by the stick until A has made them active. */
+   page. On the track picker left and right (or LB / RB anywhere) browse the circuits, which only redraws the preview;
+   A there or on Start builds the track if it isn't loaded yet and starts the race. A on a setting makes it active
+   (outlined in red) so left and right change it, and A again or B lets it go. Settings can't be changed by the stick
+   until A has made them active. */
 const PADNAV={sel:null,active:false,dir:0,rep:0};
 const navBox=e=>e.tagName==='BUTTON'?e:e.closest('label')||e;
-function navItems(){return[...document.querySelectorAll('#tracks .trk'),$('pcar'),$('nopp'),$('diff'),$('nlaps'),$('inmode'),$('physm'),$('go')].filter(e=>e&&navBox(e).offsetParent)}
+function navItems(){return[$('trk'),$('pcar'),$('nopp'),$('diff'),$('nlaps'),$('inmode'),$('physm'),$('units'),$('go')].filter(e=>e&&navBox(e).offsetParent)}
 function navMark(){document.querySelectorAll('.padsel,.padact').forEach(e=>e.classList.remove('padsel','padact'));const e=PADNAV.sel;if(!e)return;
   const box=navBox(e);box.classList.add(PADNAV.active?'padact':'padsel');box.scrollIntoView({block:'nearest',inline:'nearest'})}
 function navMove(dir){                                                 // 1 up, 2 down, 3 left, 4 right
   let e=PADNAV.sel;
+  if(e===$('trk')&&dir>2){stepTrack(dir===4?1:-1);return}              // browsing tracks needs no A first: it changes nothing yet
+  if(e===$('trk')&&dir===2){PADNAV.sel=$('pcar');navMark();return}     // down from the picker: the first setting, Your car
   if(PADNAV.active&&e){if(dir<3)return;const d=dir===4?1:-1;
     if(e.tagName==='SELECT'){e.selectedIndex=clamp(e.selectedIndex+d,0,e.options.length-1);e.dispatchEvent(new Event('change'))}
     else{const v=clamp(+e.value+d*(+e.step||1),+e.min,+e.max);if(v!==+e.value){e.value=v;e.dispatchEvent(new Event('input'))}}
     return}
-  if(!e){PADNAV.sel=document.querySelector('#tracks .trk[aria-pressed="true"]')||$('go');navMark();return}
+  if(!e){PADNAV.sel=$('trk');navMark();return}
   const r=navBox(e).getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
   for(const o of navItems()){if(o===e)continue;const q=navBox(o).getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
     const along=dir===1?-dy:dir===2?dy:dir===3?-dx:dx,across=dir<3?Math.abs(dx):Math.abs(dy);
     if(along<=4)continue;const sc=along+across*2;if(sc<bs){bs=sc;best=o}}
   if(best){PADNAV.sel=best;navMark()}}
 function padMenu(p,hitA,hitB){
-  if(PADNAV.sel&&!PADNAV.sel.isConnected)PADNAV.sel=PADNAV.sel.id?$(PADNAV.sel.id):null;   // the track list is rebuilt when a track loads
   const x=p.axes[0]||0,y=p.axes[1]||0,dir=Math.abs(y)>.5&&Math.abs(y)>=Math.abs(x)?(y<0?1:2):Math.abs(x)>.5?(x<0?3:4):0,t=performance.now();
   if(dir!==PADNAV.dir){PADNAV.dir=dir;if(dir){navMove(dir);PADNAV.rep=t+400}}
   else if(dir&&t>PADNAV.rep){navMove(dir);PADNAV.rep=t+130}
   if(hitA){const e=PADNAV.sel;
-    if(!e){PADNAV.sel=document.querySelector('#tracks .trk[aria-pressed="true"]')||$('go')}
+    if(!e){PADNAV.sel=$('trk')}
+    else if(e===$('trk')){if(!$('go').disabled)begin()}
     else if(e.tagName==='BUTTON'){if(!e.disabled)e.click()}
     else PADNAV.active=!PADNAV.active;
     navMark()}
@@ -2666,12 +3007,16 @@ function playerInput(){if(SET.input==='pad')return{up:PAD.rt,down:PAD.lt,steer:P
 const playerThrottle=()=>SET.input==='pad'?PAD.rt:keys.up;
 const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
 addEventListener('keydown',e=>{const k=KM[e.key];
+  if(document.activeElement===$('trk')&&$('start').style.display!=='none'){   // the track picker: left / right browse, Enter starts
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stepTrack(e.key==='ArrowLeft'?-1:1);return}
+    if(e.key==='Enter'){e.preventDefault();begin();return}}
   if(k){e.preventDefault();if(SET.input==='kb')keys[k]=1;if((!running||paused||finished)&&k==='up'&&!$('go').disabled&&!e.repeat)begin();return}
   if(e.key==='r'||e.key==='R'){if(running&&!paused)restartRace()}
   else if(e.key==='v'||e.key==='V')toggleView();
   else if(e.key==='m'||e.key==='M'){muted=!muted;flash(muted?'Sound muted':'Sound on')}
   else if(e.key==='Escape'&&running&&!building)toMainMenu();
-  else if((e.key==='p'||e.key==='P')&&running&&!building&&!finished){if(paused)begin();else pauseToMenu()}});
+  // P resumes the race it paused (even if another track is being previewed)
+  else if((e.key==='p'||e.key==='P')&&running&&!building&&!finished){if(paused){wantId=loadedId;renderPreview();begin()}else pauseToMenu()}});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k){e.preventDefault();keys[k]=0}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 document.querySelectorAll('.tc button').forEach(b=>{const k=b.dataset.k;
@@ -2679,33 +3024,70 @@ document.querySelectorAll('.tc button').forEach(b=>{const k=b.dataset.k;
   const up=()=>keys[k]=0;b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)});
 const bestKey=T=>T.bestKey||'fiero-best-'+T.id;
 const loadBest=T=>{try{const b=parseFloat(localStorage.getItem(bestKey(T)));return b>0?b:null}catch(e){return null}};
-let building=false,loadedId=null,wantId=null;
-function renderTrackList(){
-  $('tracks').replaceChildren(...[...TRACKS].sort((a,b)=>a.name.localeCompare(b.name)).map(T=>{const b=document.createElement('button');b.type='button';b.className='trk';b.id='trk-'+T.id;
-    b.setAttribute('aria-pressed',String(T.id===wantId));
-    const nm=document.createElement('b'),pl=document.createElement('span'),be=document.createElement('em'),bl=loadBest(T);
-    nm.textContent=T.name;pl.textContent=T.place+' · '+T.info;be.textContent=bl?'Best lap '+fmt(bl):'No lap set yet';
-    b.append(nm,pl,be);b.addEventListener('click',()=>pickTrack(T.id));return b}))}
+let building=false,loadedId=null,wantId=null,buildId=null,goLbl='Start race';
+// The track picker lists the circuits by region, then name. Browsing only changes the preview card: its map comes from
+// the track's source points (worked out once per track, a few milliseconds), and the 3D world is built only on Start.
+const REGIONS=['United States','Europe','Rest of the world'];
+const TMETA={ra:[0,'USA'],laguna:[0,'USA'],dsm:[0,'USA'],i29:[0,'USA'],iowa:[0,'USA'],sp:[2,'Australia'],spa:[1,'Belgium'],brands:[1,'England'],
+ watkins:[0,'USA'],monza:[1,'Italy'],silverstone:[1,'England'],interlagos:[2,'Brazil'],mph:[0,'USA'],lime:[0,'USA'],ratl:[0,'USA'],brainerd:[0,'USA']};
+const TORDER=[...TRACKS].sort((a,b)=>TMETA[a.id][0]-TMETA[b.id][0]||a.name.localeCompare(b.name));
+const tKind=T=>T.oval?'Oval':T.street?'Street circuit':'Road course';
+const OUTL=new Map();
+function trackOutline(T){   // the centreline as buildTrack lays it out (x east, y down; index 0 on the line), thinned to about 300 points
+  if(OUTL.has(T.id))return OUTL.get(T.id);let p=[];
+  if(T.seq){let x=0,y=0,h=0,s=0;const ss=[0];p.push([0,0]);
+    for(const g of T.seq){const st=g[0]==='S',a=st?0:g[1]*Math.PI/180,len=st?g[1]:Math.abs(a)*g[2],n=Math.max(2,Math.round(len));
+      for(let i=0;i<n;i++){h+=a/n;x+=Math.sin(h)*len/n;y-=Math.cos(h)*len/n;s+=len/n;p.push([x,y]);ss.push(s)}}
+    p.pop();p=p.map(([a,b],i)=>[a-x*ss[i]/s,b-y*ss[i]/s])}                 // close the loop the same way: spread the gap along it
+  else if(T.pts){const n=T.pts.x.length;for(let k=0;k<n;k++){const i=(k+T.start)%n;p.push([T.pts.x[i],-T.pts.y[i]])}}
+  else p=filletPoly(T.poly,T.scale||1).map(q=>[q[0],-q[1]]);
+  const st=Math.max(1,Math.floor(p.length/300));p=p.filter((_,i)=>i%st===0);OUTL.set(T.id,p);return p}
+// the map in the minimap's style, north up: a chequered bar on the start / finish line and an arrow just after it for the direction
+function drawTrackMap(T){const cv=$('tmap'),c=cv.getContext('2d'),S=cv.width,p=trackOutline(T),n=p.length;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of p){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const s=S*.8/Math.max(x1-x0,y1-y0),X=x=>S/2+(x-(x0+x1)/2)*s,Y=y=>S/2+(y-(y0+y1)/2)*s;
+  c.clearRect(0,0,S,S);c.lineJoin='round';c.beginPath();for(const[x,y]of p)c.lineTo(X(x),Y(y));c.closePath();
+  c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=S*.05;c.stroke();c.strokeStyle='#e8e8e8';c.lineWidth=S*.022;c.stroke();
+  const at=(i,f)=>{const a=p[(i+n-1)%n],b=p[(i+1)%n];c.save();c.translate(X(p[i][0]),Y(p[i][1]));c.rotate(Math.atan2(Y(b[1])-Y(a[1]),X(b[0])-X(a[0])));f();c.restore()};
+  const q=S*.014;at(0,()=>{for(let i=-3;i<3;i++)for(let j=-1;j<1;j++){c.fillStyle=(i+j)&1?'#111':'#fff';c.fillRect(j*q,i*q,q,q)}});
+  at(Math.round(n*.06),()=>{const a=S*.045;c.fillStyle='#d0122f';c.strokeStyle='#fff';c.lineWidth=S*.007;
+    c.beginPath();c.moveTo(a,0);c.lineTo(-a*.7,a*.72);c.lineTo(-a*.7,-a*.72);c.closePath();c.fill();c.stroke()})}
+function renderPreview(){const T=TRACKS.find(t=>t.id===wantId)||TRACKS[0],[r,co]=TMETA[T.id],sel=$('trk');
+  if(sel.value!==T.id)sel.value=T.id;
+  $('tcount').textContent=(TORDER.indexOf(T)+1)+' / '+TORDER.length;
+  $('treg').textContent=REGIONS[r];$('tname').textContent=T.name;$('tplace').textContent=T.place.endsWith(co)?T.place:T.place+', '+co;
+  const k=document.createElement('b');k.textContent=tKind(T);$('tfacts').replaceChildren(k,lenU(T.info));
+  const bl=loadBest(T);$('tbest').textContent=bl?'Best lap '+fmt(bl):'No lap set yet';$('tabout').textContent=T.note;
+  $('tmap').setAttribute('aria-label','Map of '+T.name);drawTrackMap(T);
+  $('tnote').textContent=T.id===loadedId||building&&T.id===buildId?'':'The circuit is built when you start the race (a few seconds).';
+  showGo()}
+const showGo=()=>{if(!building)$('go').textContent=wantId!==loadedId?'Start race':goLbl};   // a race elsewhere always starts afresh
+const setGo=t=>{goLbl=t;showGo()};
+const previewTrack=id=>{wantId=id;renderPreview()};
+function stepTrack(d){const i=TORDER.findIndex(t=>t.id===wantId);previewTrack(TORDER[(i+d+TORDER.length)%TORDER.length].id)}
+const showTL=()=>{$('tlname').textContent=TRK.name;$('tlinfo').textContent=TRK.place+' · '+lenU(TRK.info)};
+{const sel=$('trk');REGIONS.forEach((rg,r)=>{const g=document.createElement('optgroup');g.label=rg;
+  for(const T of TORDER)if(TMETA[T.id][0]===r){const o=document.createElement('option');o.value=T.id;o.textContent=T.name;g.append(o)}sel.append(g)});
+  sel.addEventListener('change',()=>previewTrack(sel.value));$('tprev').addEventListener('click',()=>stepTrack(-1));$('tnext').addEventListener('click',()=>stepTrack(1))}
 async function loadTrack(id){
-  const go=$('go'),T=TRACKS.find(t=>t.id===id);building=true;go.disabled=true;
-  running=false;paused=false;racing=false;countdown=0;TRK=T;
+  const go=$('go'),T=TRACKS.find(t=>t.id===id);building=true;buildId=id;go.disabled=true;
+  running=false;paused=false;racing=false;countdown=0;TRK=T;renderPreview();
   musicTick(6);buildTrack(T);await step();await buildWorld(T,s=>{go.textContent=s;const st=$('spst');if(st)st.textContent=T.name+' · '+s});musicTick(6);await step();buildMinimap();await step();buildAI();await step();buildBoards(T);await step();
   if(!cars.length)buildCars(s=>go.textContent=s);else gridUp();
   best=loadBest(T);loadedId=id;standT=0;
-  $('tlname').textContent=T.name;$('tlinfo').textContent=T.place+' · '+T.info;$('tnote').textContent=T.note;$('ctitle').textContent='Voxel Grand Prix';
+  showTL();$('ctitle').textContent='Voxel Grand Prix';
   try{localStorage.setItem('fiero-track',id)}catch(e){}
-  building=false;go.disabled=false;go.textContent='Start race';{const st=$('spst');if(st)st.textContent=T.name+' · ready'}}
-async function pickTrack(id){if(building)return;wantId=id;renderTrackList();if(id!==loadedId)await loadTrack(id);$('trk-'+id)?.focus()}
+  building=false;go.disabled=false;goLbl='Start race';renderPreview();{const st=$('spst');if(st)st.textContent=T.name+' · ready'}}
 // race over after RACE_LAPS (set in the menu): first place wins, anything else loses; the Fiero cruises on under autopilot
 function finishRace(){finished=true;
-  const pos=1+cars.filter(c=>c!==car&&!c.broken&&c.prog>car.prog).length,won=pos===1;
-  $('ctitle').textContent=won?'You won!':'You lost';
-  $('result').textContent=(won?'Chequered flag — first of '+cars.length:'Finished P'+pos+' of '+cars.length)+' at '+TRK.name+' · race time '+fmt(raceT)+(best!=null?' · best lap '+fmt(best):'');
+  const pos=1+cars.filter(c=>c!==car&&!c.broken&&c.prog>car.prog).length,won=pos===1&&!car.broken;
+  $('ctitle').textContent=car.broken?'Retired':won?'You won!':'You lost';
+  $('result').textContent=(car.broken?'Out on lap '+Math.max(1,lapN)+' of '+RACE_LAPS+' ('+car.bdWhy+')':won?'Chequered flag — first of '+cars.length:'Finished P'+pos+' of '+cars.length)+' at '+TRK.name+' · race time '+fmt(raceT)+(best!=null?' · best lap '+fmt(best):'');
   $('result').className=won?'res win':'res';
-  wantId=loadedId;renderTrackList();$('go').textContent='Race again';$('msg').style.display='none';msgT=0;$('start').style.display='grid';$('go').focus({preventScroll:true});$('card').scrollTop=0}
-function toMainMenu(){$('result').textContent='';running=false;paused=false;racing=false;countdown=0;gridUp();wantId=loadedId;renderTrackList();
-  $('ctitle').textContent='Voxel Grand Prix';$('go').textContent='Start race';$('msg').style.display='none';msgT=0;$('start').style.display='grid';$('go').focus({preventScroll:true});$('card').scrollTop=0}
-function pauseToMenu(){$('result').textContent='';paused=true;wantId=loadedId;renderTrackList();$('ctitle').textContent='Paused';$('go').textContent='Resume';$('start').style.display='grid';$('go').focus({preventScroll:true});$('card').scrollTop=0}
+  wantId=loadedId;setGo('Race again');renderPreview();$('msg').style.display='none';msgT=0;$('start').style.display='grid';$('go').focus({preventScroll:true});$('card').scrollTop=0}
+function toMainMenu(){$('result').textContent='';running=false;paused=false;racing=false;countdown=0;gridUp();wantId=loadedId;setGo('Start race');renderPreview();
+  $('ctitle').textContent='Voxel Grand Prix';$('msg').style.display='none';msgT=0;$('start').style.display='grid';$('go').focus({preventScroll:true});$('card').scrollTop=0}
+function pauseToMenu(){$('result').textContent='';paused=true;wantId=loadedId;setGo('Resume');renderPreview();$('ctitle').textContent='Paused';$('start').style.display='grid';$('go').focus({preventScroll:true});$('card').scrollTop=0}
 const saveSet=()=>{try{localStorage.setItem('vgp-setup',JSON.stringify(SET))}catch(e){}};
 function initSetup(){
   const sel=$('pcar');
@@ -2714,7 +3096,7 @@ function initSetup(){
   const show=()=>{$('noppv').textContent=SET.opp;$('nlapsv').textContent=SET.laps;$('diffv').textContent=DIFF[SET.diff]};show();
   const changed=()=>{saveSet();show();if(building)return;
     if(paused||finished){running=false;paused=false;finished=false;$('ctitle').textContent='Voxel Grand Prix';$('result').textContent=''}
-    if(!running){setupField();$('go').textContent='Start race'}};
+    if(!running){setupField();setGo('Start race')}};
   sel.addEventListener('change',()=>{SET.car=sel.value;changed()});
   $('nopp').addEventListener('input',e=>{SET.opp=+e.target.value;changed()});
   $('diff').addEventListener('input',e=>{SET.diff=+e.target.value;changed()});
@@ -2724,13 +3106,17 @@ function initSetup(){
     pm.title=kb?'Simcade and Simulation need an Xbox controller':''};
   pm.addEventListener('change',()=>{if(SET.input!=='pad'){showPhys();return}const was=physMode();SET.phys=pm.value;saveSet();
     if(physMode()!==was&&!building&&N&&!running)setupField()});
+  // speed units: display only, so nothing about the race changes
+  const un=$('units');un.value=SET.units;un.addEventListener('change',()=>{SET.units=un.value;saveSet();showUnit();showTL();renderPreview();sceneVer++});
   const im=$('inmode'),showKeys=()=>{$('padkeys').hidden=SET.input!=='pad';$('kbkeys').hidden=SET.input==='pad';showPhys()};
   im.value=SET.input;showKeys();
   im.addEventListener('change',()=>{const was=physMode();SET.input=im.value;saveSet();showKeys();if(physMode()!==was&&!building&&N&&!running)setupField();for(const k in keys)keys[k]=0;
     if(SET.input==='pad'&&!padFind())flash(padBlocked?'Controllers are blocked here: download the game and open the file directly':'Connect an Xbox controller and press any button')});
 }
 initSetup();
-function begin(){if(building)return;$('start').style.display='none';$('result').textContent='';wakeAudio();
+async function begin(){if(building)return;wakeAudio();
+  if(wantId!==loadedId){const id=wantId;await loadTrack(id);if(wantId!==id||building)return}   // built only now: browsing is free
+  $('start').style.display='none';$('result').textContent='';
   if(paused){paused=false;return}
   rollTimeOfDay();setupField();running=true;countdown=3.999;flash('3');warmPlayer()}
 $('go').addEventListener('click',begin);
@@ -2757,7 +3143,7 @@ function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   hud(dt);requestAnimationFrame(frame)}
 
 (async()=>{let id='ra';try{const v=localStorage.getItem('fiero-track');if(TRACKS.some(t=>t.id===v))id=v}catch(e){}
-  wantId=id;renderTrackList();await loadTrack(id);renderTrackList();$('go').focus();
+  wantId=id;await loadTrack(id);$('go').focus();
   requestAnimationFrame(frame)})();
 }
 </script>
