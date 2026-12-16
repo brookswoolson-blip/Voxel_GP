@@ -89,9 +89,17 @@ kbd{font:700 15px "Chakra Petch",sans-serif;background:#2a2f35;border-bottom:3px
 #go:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #card small{display:block;margin-top:14px;font-size:13px;opacity:.6}
 .res{margin:6px 0 4px;font-size:18px;font-weight:700;color:#ffb3bf}.res:empty{display:none}.res.win{color:#ffd54a}
+/* car picker: the native select stays underneath (keyboard and controller drive it); a styled line shows the choice with
+   its class letter, bold and coloured: S purple, A red, B orange */
+.pcarw{position:relative;display:block}
+#pcar{width:100%;box-sizing:border-box;color:transparent!important;-webkit-text-fill-color:transparent}#pcar option{color:#e8eaed;-webkit-text-fill-color:#e8eaed}
+#pcarv{position:absolute;inset:0;padding:0 34px 0 10px;font-size:16px!important;color:#fff;display:flex;align-items:center;cursor:pointer;white-space:nowrap;overflow:hidden;font-family:inherit}#pcarv>span{overflow:hidden;text-overflow:ellipsis}
+#pcarl{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:min(60vh,420px);overflow:auto;background:#16191d;border:1px solid #3a3f46;box-shadow:0 8px 24px #000a;padding:4px 0}
+#pcarl>div{padding:7px 12px;cursor:pointer;white-space:nowrap}#pcarl>div:hover,#pcarl>div.cur{background:#262b31}
+.ccS,.ccA,.ccB{font-weight:800}.ccS{color:#b57bff}.ccA{color:#ff4d4d}.ccB{color:#ffa024}
 #setup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin:0 0 16px}
-#setup>label:first-child{grid-column:span 2}
-#setup label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#c9ced4}
+#setup>label:first-child,#setup>.lbl:first-child{grid-column:span 2}
+#setup label,#setup>.lbl{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#c9ced4}
 #setup output{color:#fff;font-weight:700}
 #setup select{font:inherit;font-size:16px;color:#fff;background:#1c2127;border:2px solid #2c333b;padding:8px;min-height:44px}
 #setup input[type=range]{accent-color:var(--red);width:100%;height:28px}
@@ -100,7 +108,7 @@ kbd{font:700 15px "Chakra Petch",sans-serif;background:#2a2f35;border-bottom:3px
 .padsel{outline:3px solid #fff!important;outline-offset:2px}
 .padact{outline:3px solid var(--red)!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(210,16,60,.35)}
 @media(max-width:760px){#setup{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){#setup{grid-template-columns:minmax(0,1fr)}#setup>label:first-child{grid-column:auto}}
+@media(max-width:560px){#setup{grid-template-columns:minmax(0,1fr)}#setup>label:first-child,#setup>.lbl:first-child{grid-column:auto}}
 /* track picker: one selector (arrows or the list) and a preview card with the circuit's map; nothing is built until Start */
 #tpick{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;margin:0 0 16px;align-items:start}
 @media(max-width:560px){#tpick{grid-template-columns:minmax(0,1fr)}#tmap{width:160px;height:160px}}
@@ -123,7 +131,7 @@ kbd{font:700 15px "Chakra Petch",sans-serif;background:#2a2f35;border-bottom:3px
 <div id="start"><div id="card">
 <h2 id="ctitle">Voxel Grand Prix</h2>
 <p id="result" class="res"></p>
-<p class="sub">Sixteen circuits, seventeen cars, up to fourteen CPU opponents, 1–25 laps. Finish first to win; lights out after a 3-second countdown.</p>
+<p class="sub">Sixteen circuits, thirty-three cars in three classes, up to fourteen CPU opponents, 1–25 laps. Finish first to win; lights out after a 3-second countdown.</p>
 <div id="tpick">
 <canvas id="tmap" width="440" height="440" role="img" aria-label="Track map"></canvas>
 <div>
@@ -132,13 +140,14 @@ kbd{font:700 15px "Chakra Petch",sans-serif;background:#2a2f35;border-bottom:3px
 <p id="treg"></p><h3 id="tname"></h3><p id="tplace"></p><p id="tfacts"></p><p id="tbest"></p><p id="tabout"></p>
 </div></div>
 <div id="setup">
-<label for="pcar">Your car<select id="pcar"></select></label>
+<div class="lbl"><span id="pcarn">Your car</span><span class="pcarw"><select id="pcar" aria-labelledby="pcarn"></select><span id="pcarv" aria-hidden="true"></span><span id="pcarl" role="listbox" hidden></span></span></div>
 <label for="nopp">Opponents <output id="noppv"></output><input type="range" id="nopp" min="0" max="14" step="1"></label>
 <label for="diff">Difficulty <output id="diffv"></output><input type="range" id="diff" min="0" max="4" step="1"></label>
 <label for="nlaps">Laps <output id="nlapsv"></output><input type="range" id="nlaps" min="1" max="25" step="1"></label>
 <label for="inmode">Controls<select id="inmode"><option value="kb">Keyboard</option><option value="pad">Xbox controller</option></select></label>
 <label for="physm">Handling<select id="physm"><option value="arcade">Arcade</option><option value="simcade">Simcade</option><option value="sim">Simulation</option></select></label>
 <label for="units">Speed in<select id="units"><option value="mph">MPH</option><option value="kph">KPH</option></select></label>
+<label for="field">Field<select id="field"><option value="class">My car's class</option><option value="open">Open Class</option></select></label>
 </div>
 <div class="keys" id="padkeys" hidden>
 <kbd>RT</kbd><span>Accelerate (analog)</span>
@@ -237,7 +246,7 @@ const START_WATKINS=0;
 const MPH_POLY=[[0,0,0,'','Front straight'],[0,330,26,'Turn 1',''],[250,330,60,'Turn 2',''],[285,60,220,'Turn 3',''],[255,-200,220,'Turn 3A','Back straight'],
  [275,-590,22,'Turn 5',''],[-70,-600,35,'Turn 6',''],[-85,-430,30,'Turn 7',''],[110,-425,26,'Turn 8',''],[125,-520,26,'Turn 9',''],[205,-525,30,'Turn 10',''],
  [215,-335,32,'Turn 11',''],[90,-300,30,'Turn 12',''],[125,-115,22,'Turn 13',''],[0,-270,20,'Turn 14','Front straight']];
-const LRP_POLY=[[0,0,0,'','Sam Posey Straight'],[330,0,62,'Turns 1–2 · Big Bend',''],[345,-170,62,'Turns 1–2 · Big Bend',''],[190,-160,45,'Turn 3 · The Lefthander',''],[100,-210,40,'Turn 4 · The Righthander','No Name Straight'],[-250,-200,34,'Turn 5 · The Uphill',''],[-310,-70,60,'Turn 6 · The Downhill',''],[-170,10,110,'Turn 7 · West Bend','Sam Posey Straight']];
+const LRP_POLY=[[0,0,0,'','Sam Posey Straight'],[330,0,62,'Turns 1–2 · Big Bend',''],[345,-170,62,'Turns 1–2 · Big Bend',''],[190,-160,45,'Turn 3 · The Lefthander',''],[100,-210,40,'Turn 4 · The Righthander','No Name Straight'],[-250,-200,34,'Turn 5 · The Uphill',''],[-310,-70,60,'Turn 6 · The Downhill',''],[-170,0,110,'Turn 7 · West Bend','Sam Posey Straight']];   // in line with the start and Big Bend: the straight runs dead straight through the line
 const BIR_POLY=[[193,230,0,'','Front straight'],[546,651,200,'Turn 1',''],[842,599,150,'Turn 2',''],[928,364,40,'Turn 3',''],[646,261,50,'Turn 4',''],[585,-84,45,'Turn 5',''],[388,-49,60,'Turn 6',''],[59,-441,50,'Turn 7',''],[-190,-463,40,'Turn 8',''],[-462,-787,40,'Turn 9 · Carousel',''],[-574,-746,40,'Turn 9 · Carousel',''],[-514,-613,30,'Turn 10','Front straight']];
 // Road Atlanta (Grand Prix circuit, 1998–): clockwise. [x, y, corner radius, corner name, name of the straight after it]
 const RATL_POLY=[[0,0,0,'','Front straight'],[400,0,120,'Turn 1','Turn 1'],[660,-90,70,'Turn 2','Turn 2'],[830,-100,55,'Turns 3–5 · The Esses','Turns 3–5 · The Esses'],
@@ -290,7 +299,7 @@ const TRACKS=[
  {id:'mph',boards:'yd',name:'Motorsport Park Hastings',place:'Hastings, Nebraska',info:'2.15 mi · 13 turns · clockwise · flat',poly:MPH_POLY,scale:1.124,half:6.1,theme:'farm',ground:(x,y)=>Math.sin(x*.004)*1.2+Math.cos(y*.003)*1.3,
   pit:{side:-1,a:-230,b:200},stands:[{side:1,a:-60,b:220}],
   note:'Approximate layout built from published facts (2.15 mi, 40 ft wide, clockwise, 90° Turn 1, fast back straight with the Turn 3/3A kinks, Turn 14 hairpin); not survey-exact.'},
- {id:'lime',boards:'yd',name:'Lime Rock Park',place:'Lakeville, Connecticut',info:'1.53 mi · 7 turns · clockwise · classic layout',poly:LRP_POLY,scale:1.645,half:5,theme:'kent',
+ {id:'lime',boards:'yd',name:'Lime Rock Park',place:'Lakeville, Connecticut',info:'1.53 mi · 7 turns · clockwise · classic layout',poly:LRP_POLY,scale:1.652,half:5,theme:'kent',
   ground:(x,y)=>{const ss=t=>t<0?0:t>1?1:t*t*(3-2*t);return 18*ss((-x-20)/320)*ss((60-y)/240)},
   pit:{side:1,a:-200,b:150},stands:[],
   note:'Approximate classic layout (no chicanes) built from published facts: Big Bend, the Lefthander and Righthander, No Name Straight, the Uphill, the Downhill and West Bend, about 21 m of climb; not survey-exact.'},
@@ -380,12 +389,15 @@ function buildTrack(T){
   {const cap=.18,d=new Float32Array(N);for(let i=0;i<N;i++){const n=(i+1)%N;d[i]=Math.max(.1,Math.hypot(xs[n]-xs[i],ys[n]-ys[i]))}
     let lo0=Infinity,hi0=-Infinity;for(let i=0;i<N;i++){lo0=Math.min(lo0,TH[i]);hi0=Math.max(hi0,TH[i])}
     const steep=()=>{for(let i=0;i<N;i++)if(Math.abs(TH[(i+1)%N]-TH[i])>.22*d[i])return true;return false};   // only a track with impossible walls
-    if(steep())for(let pass=0;pass<4;pass++){
+    const wall=steep();if(wall)for(let pass=0;pass<4;pass++){
       for(let it=0;it<4000;it++){let moved=false;
         for(let i=0;i<N;i++){const n=(i+1)%N,dz=TH[n]-TH[i],m=cap*d[i];if(Math.abs(dz)>m){const e=(Math.abs(dz)-m)/2*Math.sign(dz);TH[i]+=e;TH[n]-=e;moved=true}}
         if(!moved)break}
       let lo=Infinity,hi=-Infinity;for(let i=0;i<N;i++){lo=Math.min(lo,TH[i]);hi=Math.max(hi,TH[i])}
-      const k=(hi0-lo0)/Math.max(hi-lo,.01);if(k<1.005)break;for(let i=0;i<N;i++)TH[i]=lo0+(TH[i]-lo)*k}}
+      const k=(hi0-lo0)/Math.max(hi-lo,.01);if(k<1.005)break;for(let i=0;i<N;i++)TH[i]=lo0+(TH[i]-lo)*k}
+    // the limiter leaves flat 18% ramps that start and stop within a metre: sharp creases and sags in the road, the pit
+    // buildings and stands set along it. Round them over ~30 m (averaging never steepens a grade, so the cap still holds)
+    if(wall){const R=15,tmp=new Float32Array(N);for(let r=0;r<2;r++){for(let i=0;i<N;i++){let t=0;for(let j=-R;j<=R;j++)t+=TH[(i+j+N)%N];tmp[i]=t/(2*R+1)}TH.set(tmp)}}}
   for(let i=0;i<N;i++){const p=(i-1+N)%N,n=(i+1)%N;TA[i]=Math.atan2(TX[n]-TX[p],-(TY[n]-TY[p]))}
   for(let i=0;i<N;i++){let d=TA[(i+6)%N]-TA[(i-6+N)%N];d=Math.atan2(Math.sin(d),Math.cos(d));TC[i]=d/(12*sp)}
   for(const sg of SEGS)sg.b=Math.min(sg.b,N-1);
@@ -395,7 +407,7 @@ const L2M=(x,y)=>[x*(TRK.scale||1)+OX,-y*(TRK.scale||1)+OY];
 const M2L=(mx,my)=>[(mx-OX)/(TRK.scale||1),-(my-OY)/(TRK.scale||1)];
 
 /* ---------- Voxel world: height map + colour map ---------- */
-let HM,CM,CM2,CM4,SURF,NIDX,SOLID,BAND,PITS,CURB,GRAV,CA,SA,TBT,BANDR=8,GRASS=[70,128,44],PH=0,PC=0;
+let HM,CM,CM2,CM4,SURF,NIDX,SOLID,BAND,PITS,CURB,GRAV,CA,SA,TBT,BANDR=8,GRASS=[70,128,44],PH=0,PC=0,PSI=0,PSS=0,PWT=0;
 const hills=(x,y)=>Math.sin(x*.0041+1.3)*Math.cos(y*.0036+.4)*16+Math.sin((x+y)*.0093)*6+Math.sin(x*.021-y*.017)*2.2;
 const forest=(x,y)=>Math.sin(x*.013)+Math.sin(y*.011+2)+Math.sin((x-y)*.0071+1);
 const hash=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296};
@@ -479,6 +491,11 @@ async function buildWorld(T,say){
   // hard obstacles: walls, grandstands, buildings, trees, water — cars can't climb or pass through these
   SOLID=new Uint8Array(M2);
   await slice();for(let o=0;o<M2;o++){const k=kind[o];SOLID[o]=(k===4||k===5||k===6||k===8||k===13||k===14||FENCE[o]||(k===12&&SURF[o]===4)||(k===11&&SURF[o]===4))?1:0}
+  // trackside walls (street walls, the oval's outer wall, the pit wall) are solid by their exact distance from the centreline
+  // (2: ask wallSolid), so they are smooth planes to a car instead of a staircase of whole cells that corners can catch on
+  DS=TLEN/N;for(let y0=0;y0<MAP;y0+=64){await slice();for(let o=y0*MAP,e=(y0+64)*MAP;o<e;o++){const i=NIDX[o];if(i===65535||SOLID[o]&&kind[o]!==6)continue;
+    const x=o%MAP+.5,y=(o/MAP|0)+.5,sd=(x-TX[i])*CA[i]+(y-TY[i])*SA[i],wf=wallFace(i,sd);
+    if(wf&&Math.abs(Math.abs(sd)-wf-WFT/2)<WFT/2+1.5){SOLID[o]=2;BAND[o]|=2}}}   // BAND bit 2: drawn by distance too
   await slice();say('Painting…');await step();
   {let sum=0,n=0;for(let k=0;k<MAP;k+=8){sum+=HM[k]+HM[(MAP-1)*MAP+k]+HM[k*MAP]+HM[k*MAP+MAP-1];n+=4}OUTH=sum/n;OUTC=rgb(...(th.out||th.grass))}
   CM=new Uint32Array(M2);const gr=th.grass;
@@ -549,7 +566,7 @@ async function buildObjMips(){
     if(!EH[L]){EH[L]=new Uint16Array(M2);EO[L]=new Uint16Array(M2)}
     await maxPass(E,A,dxs,r,true,false);await maxPass(A,B,dys,r,false,false);
     const eh=EH[L],eo=EO[L];
-    await slice();for(let o=0;o<M2;o++){const v=B[o];if(v<-1e3){eh[o]=0;continue}
+    await slice();for(let o=0;o<M2;o++){const v=B[o];if(v<-1e3||BAND[o]){eh[o]=0;continue}   // never over the road or its walls: no melting onto the track
       const dy=dys[o],src=o+dy*MAP,dx=dxs[src];eh[o]=Math.max(1,Math.min(65535,Math.round((v+200)*10)));eo[o]=(dx+16)|((dy+16)<<5)}}}
 
 // separable box blur of an RGBA colour map (radius r cells)
@@ -690,6 +707,10 @@ async function i29Scenery({kind,OVC,dist}){
 TRACKS[3].scenery=i29Scenery;
 TRACKS[5].scenery=spScenery;
 const hAt=(x,y)=>{if(x<0||y<0||x>=MAP-1||y>=MAP-1)return -20;const ix=x|0,iy=y|0,tx=x-ix,ty=y-iy,o=iy*MAP+ix;
+  if(SOLID[o]===2||SOLID[o+1]===2||SOLID[o+MAP]===2||SOLID[o+MAP+1]===2){   // beside a wall (a plane): the road itself, not the wall's cells
+    const i=NIDX[o];if(i!==65535){const sd=trackSide(i,x,y),wf=wallFace(i,sd);if(wf&&(sd<0?-sd:sd)<wf){
+      const al=(x-TX[i])*SA[i]-(y-TY[i])*CA[i],j=al>=0?(i+1)%N:(i-1+N)%N,f=Math.min(1,(al<0?-al:al)/DS);
+      return TH[i]+(TH[j]-TH[i])*f+clamp(sd,-HALF,HALF)*TBT[i]}}}
   return HM[o]*(1-tx)*(1-ty)+HM[o+1]*tx*(1-ty)+HM[o+MAP]*(1-tx)*ty+HM[o+MAP+1]*tx*ty};
 const cell=(x,y)=>(x<0||y<0||x>=MAP||y>=MAP)?-1:((y|0)*MAP+(x|0));
 
@@ -1208,6 +1229,645 @@ const MR2={L:3.885,half:.85,H:1.235,axles:[-1.18,1.27],wr:.3,tw:[.6,.84],r:.86,f
       return'top'}}
   return 0}};
 
+// ---- 205+ mph cars (December 2026) ----
+// Koenigsegg Agera RS: low wedge nose, teardrop canopy, rear-quarter scoops, fender louvres, twin round tail lamps, big wing on pylons
+const AGERA={L:4.293,half:1.03,H:1.12,axles:[-1.447,1.215],wr:.345,tw:[.68,.97],r:1.0,fn(u,s,a,z,i,k){
+  if(u>-2.14&&u<-1.86&&z>1.04&&z<1.1&&a<.93)return u<-2.09?'body':'blk';                      // rear wing (carbon, body-colour trailing lip)
+  if(u>-2.14&&u<-1.9&&z>.99&&z<1.12&&a>.9&&a<.95)return'blk';                              // wing endplates
+  if(u>-2.04&&u<-1.94&&z>.86&&z<=1.04&&a>.34&&a<.41)return'blk';                             // swan-neck pylons
+  if(u>.42&&u<.56&&z>.8&&z<.88&&a>.88&&a<1.03)return'blk';                                  // mirrors
+  if(u>1.86&&u<2.04&&z>.26&&z<.3&&a>.78&&a<.99)return'blk';                                 // canards
+  if(a>.99||z<.1)return 0;
+  let hw=.99,bot=.1;
+  if(u>1.6)hw=.99-(u-1.6)**2*.75;if(u<-1.9)hw=.99-(-1.9-u)*.3;
+  if(u>1.95)bot=.1+(u-1.95)*.5;if(u<-1.95)bot=.1+(-1.95-u)*.6;
+  if(z<bot||a>hw)return 0;
+  const fb=Math.min(1,Math.max(0,(a-.42)/.16));
+  let top;
+  if(u>=.7){top=.4+(2.146-u)/1.446*.34;if(u>2.05)top-=(u-2.05)*1.2;
+    const f=.8-((u-1.215)/.95)**2*.2;if(f>top)top+=(f-top)*fb}
+  else if(u>=-.8)top=.74;
+  else{top=.92+(u+.8)*.02;const f=.97-((u+1.447)/.9)**2*.12;if(f>top)top+=(f-top)*fb;if(u<-2.08)top-=(-2.08-u)*1.5}
+  const lay=z>top-T1,sh=z>top-.15?(z-top+.15)**2*4.5:0;
+  if(z<=top&&a<=hw-sh){
+    if(u>2.0){if(z<.16)return'blk';if(z>.17&&z<.36&&a<.86&&Math.abs(a-.3)>.04)return k%2?'blk':'vent'}   // splitter, mouth
+    if(u>1.6&&u<2.04&&a>.5&&a<.87&&z>top-.12)return a>.81?'amber':'lamp';                   // headlamps on the wing tops
+    if(lay&&u>.95&&u<1.42&&a>.6&&a<.88&&i%2===0)return'vent';                               // fender louvres
+    if(lay&&u>.85&&u<1.85&&a<.44&&(u<.89||u>1.81||a>.4))return'seam';                         // front lid
+    if(u<-2.06){
+      for(const c of[.5,.76])if(Math.hypot(a-c,z-.74)<.075)return'tail';
+      if(z>.62&&z<.86&&a>.4)return'blk';
+      if(a<.22&&z>.44&&z<.58)return'chrome';                                                  // central exhaust
+      if(z>.34&&z<.62&&a<.9)return(i+k)%2?'blk':'vent';                                        // mesh
+      if(z<.34)return a%.18<.03?'vent':'blk'}                                                  // diffuser
+    if(a>.93&&u>-1.08&&u<-.66&&z>.5&&z<.86)return'blk';                                      // rear-quarter scoops
+    if(a>.9&&z<.24)return'blk';                                                                // carbon sills
+    if(a>.93&&(Math.abs(u-.7)<.035||Math.abs(u+.62)<.035)&&z>.28)return'seam';
+    if(lay&&u<-1.0&&u>-1.75&&a<.38&&i%2===0)return'vent';                                       // engine cover vents
+    return'body'}
+  if(u>=-1.6&&u<=.72){
+    let roof=u>0?.74+.38*(1-(u/.72)**2):u>-.45?1.12-(-u)*.04:1.102-(-.45-u)*.17;
+    let ghw=.82-(z-.74)*.9;if(u<-.45)ghw*=Math.max(0,1-(-.45-u)*.45);
+    if(z<=roof&&a<=ghw){
+      if(z>.8&&z<roof-.08&&u>-.45&&u<.5&&a>ghw-.1)return'gl';                                // wrap-round side glass
+      if(u>.02)return z>roof-T1&&a<ghw-.06?'gl':'blk';
+      if(u<-.45&&u>-.85&&z>roof-T1&&a<.3)return'gl';                                        // small rear window
+      return u>-.45&&z>1.0?'top':'body'}}
+  return 0}};
+
+// Bugatti Chiron: horseshoe grille, quad LED lamps, chrome C-line round the side scoop (two-tone behind it), dorsal fin, full-width light bar
+const CHIRON={L:4.544,half:1.09,H:1.212,axles:[-1.469,1.242],wr:.35,tw:[.7,.99],r:1.02,fn(u,s,a,z,i,k){
+  if(u>.52&&u<.68&&z>.86&&z<.95&&a>.92&&a<1.08)return'trim';                                // mirrors
+  if(a>1.0||z<.11)return 0;
+  let hw=1.0,bot=.11;
+  if(u>1.85)hw=1.0-(u-1.85)**2*.9;if(u<-2.0)hw=1.0-(-2.0-u)*.25;
+  if(u>2.1)bot=.11+(u-2.1)*.4;if(u<-2.0)bot=.11+(-2.0-u)*.5;
+  if(z<bot||a>hw)return 0;
+  const fb=Math.min(1,Math.max(0,(a-.45)/.16));
+  let top;
+  if(u>=.8){top=.58+(2.272-u)/1.472*.26;if(u>2.15)top-=(u-2.15)*1.2;const f=.92-((u-1.242)/1.0)**2*.22;if(f>top)top+=(f-top)*fb}
+  else if(u>=-.9)top=.84;
+  else{top=.99+(u+.9)*.02;const f=1.0-((u+1.469)/.9)**2*.12;if(f>top)top+=(f-top)*fb;if(u<-2.18)top-=(-2.18-u)*1.5}
+  const lay=z>top-T1,sh=z>top-.15?(z-top+.15)**2*4.5:0;
+  // the C-line: along the door bottom, round behind the door, forward along the top of the side glass
+  const cr=Math.hypot(u+.36,(z-.68)*1.0),cl=(u<-.36&&cr>.34&&cr<.39)||(u>=-.36&&u<.76&&z>.29&&z<.34);
+  const rear=u<-.36&&!(cr<.36)||u<-1.0;                                                      // behind the C: second tone
+  if(z<=top&&a<=hw-sh){
+    if(a>hw-sh-.05&&cl&&z>.28)return'chrome';
+    if(u>2.15){                                                                                 // front face
+      const hs=z>.42?(a/.24)**2+((z-.42)/.2)**2:(a/(.24-(.42-z)*.15))**2;
+      if(hs<1&&z>.15)return hs>.6?'chrome':(i+k)%2?'blk':'vent';                               // horseshoe grille
+      if(a>.3&&a<.86&&z>.16&&z<.46)return(i+k)%2?'blk':'vent';                                   // corner grilles
+      if(z<.16)return'blk'}
+    if(u>1.9&&z>.45&&z<.66&&a>.42&&a<.9){                                                       // quad LED headlamps
+      for(let j=0;j<4;j++)if(Math.abs(a-(.5+j*.105))<.036&&Math.abs(z-(.5+j*.03))<.04)return'lamp';
+      return a>.86&&z<.52?'amber':'blk'}
+    if(lay&&a<.03&&u>.85)return'seam';                                                          // centre crease
+    if(u<-2.2){
+      if(z>.8&&z<.86&&a<.96)return'tail';                                                       // full-width light bar
+      if(z>.34&&z<.8&&a<.96){
+        if(a<.24&&z>.36&&z<.54)return Math.abs(a-.12)<.05||Math.abs(z-.45)<.02?'blk':'chrome';  // four tailpipes
+        if(a<.2&&z>.58&&z<.7)return'plate';
+        return(i+k)%2?'blk':'vent'}
+      if(z<.34)return a%.2<.03?'trim':'blk'}
+    if(a>.94&&u>-1.12&&u<-.78&&z>.4&&z<.96&&cr>.39)return'blk';                                 // side scoop
+    if(a>.92&&z<.24)return'blk';
+    if(lay&&u<-1.75&&u>-2.2&&a<.86&&(u>-1.79||u<-2.16||a>.82))return'seam';                    // flush wing
+    if(a>.95&&Math.abs(u-.76)<.03&&z>.34)return'seam';
+    return rear?'trim':'body'}
+  if(u<-.9&&u>-2.15&&a<.045&&z<=top+.09-(-.9-u)*.04)return'blk';                                          // dorsal fin over the engine
+  if(u>=-1.55&&u<=.8){
+    const roof=u>-.05?.84+(.8-u)/.85*.372:u>-.45?1.212:1.212-(-.45-u)*.21;
+    const ghw=.8-(z-.84)*.75;
+    if(z<=roof&&a<=ghw){
+      if(a<.035&&u<-.05)return'trim';
+      if(a>ghw-.05&&z>roof-.045&&u>-.42&&z>.9)return'chrome';                                      // C-line over the glass, down the A-pillar
+      if(z>.88&&z<roof-.05&&u>-.36&&u<.55&&a>ghw-.1)return'gl';
+      if(u>-.05)return z>roof-T1&&a<ghw-.06?'gl':'blk';
+      if(z>.88&&z<1.07&&u>-.36&&a>ghw-.1)return'gl';
+      if(u<-.45&&z>roof-T1&&a<.36&&u>-1.2)return'gl';                                            // engine-bay glass
+      return'trim'}}
+  return 0}};
+
+// Rimac Nevera: smooth low EV body, slim lamps, bonnet air outlet, deep side intakes, raised active wing, full-width light bar, no exhaust
+const NEVERA={L:4.75,half:1.05,H:1.208,axles:[-1.42,1.325],wr:.36,tw:[.68,.97],r:1.0,fn(u,s,a,z,i,k){
+  if(u>.6&&u<.74&&z>.8&&z<.88&&a>.9&&a<1.05)return'body';                                   // mirrors
+  if(u>-2.34&&u<-2.02&&z>.97&&z<1.01&&a<.88)return'body';                                     // active rear wing (raised)
+  if(u>-2.2&&u<-2.1&&z>.9&&z<=.97&&a>.3&&a<.35)return'blk';
+  if(a>.985||z<.11)return 0;
+  let hw=.985,bot=.11;
+  if(u>1.85)hw=.985-(u-1.85)**2*.75;if(u<-2.0)hw=.985-(-2.0-u)*.3;
+  if(u>2.15)bot=.11+(u-2.15)*.45;if(u<-2.0)bot=.11+(-2.0-u)*.4;
+  if(z<bot||a>hw)return 0;
+  const fb=Math.min(1,Math.max(0,(a-.45)/.16));
+  let top;
+  if(u>=.85){top=.42+(2.375-u)/1.525*.36;if(u>2.28)top-=(u-2.28)*1.2;const f=.86-((u-1.325)/1.0)**2*.22;if(f>top)top+=(f-top)*fb}
+  else if(u>=-.85)top=.78;
+  else{top=.92+(u+.85)*.005;const f=.97-((u+1.42)/.9)**2*.1;if(f>top)top+=(f-top)*fb;if(u<-2.33)top-=(-2.33-u)*1.5}
+  const lay=z>top-T1,sh=z>top-.15?(z-top+.15)**2*4.5:0;
+  if(z<=top&&a<=hw-sh){
+    if(u>2.2){if(z<.16)return'blk';if(z>.17&&z<.38&&(a>.34||z<.3))return(i+k)%2?'blk':'vent'} // splitter, intakes
+    if(u>2.14&&a>.48&&a<.92&&z>top-.045)return a>.88?'amber':'lamp';                            // slim lamps
+    if(lay&&u>1.42&&u<1.85&&a<.42)return i%2?'blk':'vent';                                      // bonnet air outlet
+    if(u<-2.3){
+      if(z>.72&&z<.78&&a<.95)return'tail';                                                       // full-width light bar
+      if(a<.2&&z>.5&&z<.62)return'plate';
+      if(z<.42)return a%.16<.03?'body':'blk';                                                    // diffuser
+      if(z<.6)return(i+k)%2?'blk':'vent'}
+    if(a>.92&&u>-1.06&&u<-.62&&z>.38&&z<.74&&z<.38+(u+1.06)*.9)return'blk';                    // side intakes
+    if(a>.92&&z<.22)return'blk';
+    if(a>.93&&(Math.abs(u-.85)<.03||Math.abs(u+.6)<.03)&&z>.3)return'seam';
+    return'body'}
+  if(u>=-1.9&&u<=.85){
+    const roof=u>-.05?.78+.428*Math.sqrt((.85-u)/.9):u>-.45?1.208:1.208-(-.45-u)*.2;
+    const ghw=.82-(z-.78)*.8;
+    if(z<=roof&&a<=ghw){
+      if(z>.84&&z<roof-.06&&u>-.55&&u<.6&&a>ghw-.1)return'gl';
+      if(u>-.05)return z>roof-T1&&a<ghw-.06?'gl':'blk';
+      if(u<-.45&&u>-1.4&&z>roof-T1&&a<.4)return'gl';                                            // rear glass
+      return'body'}}
+  return 0}};
+
+// Bugatti Veyron 16.4: rounded body two-toned at the side scoops, horseshoe grille, twin roof scoops over the exposed W16, flush wing
+const VEYRON={L:4.462,half:1.06,H:1.204,axles:[-1.479,1.231],wr:.35,tw:[.69,.98],r:1.0,fn(u,s,a,z,i,k){
+  if(u>.48&&u<.62&&z>.84&&z<.93&&a>.92&&a<1.06)return'body';                                // mirrors
+  {const dr=Math.hypot(a-.3,z-1.0);                                                           // roof air scoops
+   if(u<-.72&&u>-1.18&&dr<.13&&z>.9)return u>-.78&&dr<.09?'blk':'trim'}
+  if(a>.99||z<.11)return 0;
+  let hw=.99,bot=.11;
+  if(u>1.7)hw=.99-(u-1.7)**2*.85;if(u<-1.9)hw=.99-(-1.9-u)*.3;
+  if(u>2.05)bot=.11+(u-2.05)*.45;if(u<-1.95)bot=.11+(-1.95-u)*.5;
+  if(z<bot||a>hw)return 0;
+  const fb=Math.min(1,Math.max(0,(a-.45)/.16));
+  let top;
+  if(u>=.78){top=.55+(2.231-u)/1.451*.27;if(u>2.05)top-=(u-2.05)**2*4;const f=.9-((u-1.231)/1.0)**2*.2;if(f>top)top+=(f-top)*fb}
+  else if(u>=-.85)top=.84;
+  else{top=.94;const f=1.0-((u+1.479)/.9)**2*.12;if(f>top)top+=(f-top)*fb;if(u<-2.1)top-=(-2.1-u)*1.2}
+  const lay=z>top-T1,front=u>-.64,sh=z>top-.15?(z-top+.15)**2*4.5:0;
+  if(z<=top&&a<=hw-sh){
+    if(u>2.08){                                                                                   // front face
+      const hs=z>.4?(a/.2)**2+((z-.4)/.18)**2:(a/.2)**2;
+      if(hs<1&&z>.15)return hs>.6?'chrome':(i+k)%2?'blk':'vent';                                // horseshoe grille
+      if(a>.3&&a<.84&&z>.15&&z<.42)return'blk';                                                  // side intakes
+      if(z<.15)return'blk'}
+    {const e=Math.hypot((a-.64)/.25,(z-.6)/.1);if(u>1.7&&e<1)return e>.88?'blk':'lamp'}
+    if(u>2.0&&a>.84&&z>.36&&z<.42)return'amber';
+    if(lay&&a<.035&&u>.8)return'seam';                                                             // bonnet spine
+    if(u<-2.15){
+      if(z>.74&&z<.82&&a>.46&&a<.94)return a>.86?'amber':k%2?'tail':'tailr';                    // tail lamps
+      if(a<.21&&z>.32&&z<.48)return a<.16&&z>.35&&z<.45?'blk':'chrome';                          // centre exhaust
+      if(a<.2&&z>.52&&z<.64)return'plate';
+      if(z>.34&&z<.84&&a<.96)return(i+k)%2?'blk':'vent';                                          // rear mesh
+      if(z<.34)return'blk'}
+    if(a>.94&&u>-.98&&u<-.64&&z>.42&&z<.8)return Math.abs(z-.8)<.03?'chrome':'blk';              // side scoops
+    if(a>.92&&z<.22)return'blk';
+    if(lay&&u<-.9&&u>-1.6&&a<.5)return i%4?(i%2?'vent':'blk'):'chrome';                                     // exposed engine
+    if(lay&&u<-1.8&&u>-2.16&&a<.86&&(u>-1.84||u<-2.12||a>.82))return'seam';                       // flush wing
+    if(a>.95&&Math.abs(u-.78)<.03&&z>.3)return'seam';
+    return front?'body':'trim'}
+  if(u>=-.85&&u<=.78){
+    const roof=.84+.364*Math.max(0,1-((u+.3)/1.08)**2);
+    const ghw=.8-(z-.84)*.7;
+    if(z<=roof&&a<=ghw){
+      if(z>.88&&z<roof-.06&&u>-.62&&u<.5&&a>ghw-.1)return'gl';
+      if(u>-.05&&z>roof-T1)return a<ghw-.06?'gl':'trim';
+      if(u>-.05)return'blk';
+      if(z>.88&&z<1.06&&u>-.62&&a>ghw-.1)return'gl';
+      if(u<-.62&&z>roof-T1&&a<.4)return'gl';
+      return'trim'}}
+  return 0}};
+
+// 1993 McLaren F1: compact, narrow, short overhangs, bubble canopy over the central seat, roof snorkel, dihedral doors, small tail spoiler
+const MCF1={L:4.287,half:.96,H:1.14,axles:[-1.4545,1.2635],wr:.34,tw:[.62,.895],r:.92,fn(u,s,a,z,i,k){
+  if(u>.55&&u<.68&&z>.76&&z<.84&&a>.86&&a<.96)return'body';                                 // mirrors
+  if(u>-.85&&u<-.2&&a<.14&&z>1.0&&z<=1.14){                                                   // roof snorkel
+    const t=u>-.32?1.1+(-.2-u)*.33:1.14;if(z<=t)return u>-.3&&z>1.08&&a<.1?'blk':'body'}
+  if(a>.905||z<.11)return 0;
+  let hw=.905,bot=.11;
+  if(u>1.6)hw=.905-(u-1.6)**2*.9;if(u<-1.8)hw=.905-(-1.8-u)*.3;
+  if(u>1.95)bot=.11+(u-1.95)*.6;if(u<-1.9)bot=.11+(-1.9-u)*.5;
+  if(z<bot||a>hw)return 0;
+  const fb=Math.min(1,Math.max(0,(a-.4)/.15));
+  let top;
+  if(u>=.9){top=.44+(2.1435-u)/1.2435*.28;if(u>2.0)top-=(u-2.0)**2*5;const f=.78-((u-1.2635)/.9)**2*.2;if(f>top)top+=(f-top)*fb}
+  else if(u>=-.75)top=.72;
+  else{top=.9-(-.75-u)*.03;const f=.93-((u+1.4545)/.8)**2*.1;if(f>top)top+=(f-top)*fb;if(u<-2.0)top=Math.max(top,.92)}
+  const lay=z>top-T1,sh=z>top-.15?(z-top+.15)**2*4.5:0;
+  if(z<=top&&a<=hw-sh){
+    if(u>2.0&&a<.3&&z>.22&&z<.36)return'blk';                                                  // nose intake
+    if(u>1.7&&a>.46&&a<.79&&z>top-.07)return Math.abs(a-.62)<.025?'blk':'lamp';               // twin lamps under covers
+    if(u>1.75&&a>.8&&z>top-.08)return'amber';
+    if(u<-2.06){
+      for(const c of[.46,.66])if(Math.hypot(a-c,z-.63)<.075)return'tail';
+      if(a<.15&&z>.4&&z<.52)return'chrome';                                                     // centre exhaust
+      if(z>.36&&z<.74&&a<.82)return'blk';
+      if(z<.36)return'blk'}
+    if(lay&&u<-1.98&&z>.88&&a<.78)return'body';                                                  // tail spoiler lip
+    if(a>.84&&u>-.98&&u<-.62&&z>.4&&z<.68)return'blk';                                          // radiator intakes
+    if(a>.84&&u>-.45&&u<.2&&z>.16&&z<.26)return'blk';                                           // oil-cooler intake
+    if(lay&&u<-.95&&u>-1.8&&a>.3&&a<.7&&i%2===0)return'vent';                                   // clamshell louvres
+    if(a>.86&&(Math.abs(u-.86)<.03||Math.abs(u+.6)<.03)&&z>.28)return'seam';
+    return'body'}
+  if(u>=-1.6&&u<=.9){
+    const roof=u>.05?.72+.38*Math.sqrt(Math.min(1,(.9-u)/.85)):u>-.55?1.1:1.1-(-.55-u)*.21;
+    let ghw=.78-(z-.72)*.85;if(u<-.5)ghw*=Math.max(0,1-(-.5-u)*.35);
+    if(z<=roof&&a<=ghw){
+      if(z>.78&&z<roof-.06&&u>-.5&&u<.6&&a>ghw-.12&&a>.3)return'gl';                            // dihedral door glass up into the roof
+      if(u>.05)return z>roof-T1&&a<ghw-.06?'gl':'blk';                                        // dihedral door glass up into the roof
+      return'body'}}
+  return 0}};
+
+// 2025 Corvette ZR1 (C8): cab-forward mid-engine wedge, hood tunnel, big side scoops, glass hatch between buttresses, high wing, centre quad exhaust
+const ZR1C8={L:4.722,half:1.07,H:1.3,axles:[-1.43,1.29],wr:.345,tw:[.69,1.0],r:1.0,fn(u,s,a,z,i,k){
+  if(u>.38&&u<.5&&z>.86&&z<.96&&a>.94&&a<1.07)return'blk';                                     // mirrors
+  if(u>-2.34&&u<-2.0&&z>1.2&&z<1.28&&a<.98)return u<-2.3||a>.94?'blk':'body';                   // high wing
+  if(u>-2.22&&u<-2.12&&z>.9&&z<=1.2&&a>.4&&a<.47)return'blk';                                    // wing uprights
+  if(a>1.012||z<.11)return 0;
+  let hw=1.012,top,bot=.11;
+  if(u>1.9)hw=1.012-(u-1.9)*.5;if(u<-2.15)hw=1.0-(-2.15-u)*.3;
+  if(u>2.15)top=.56-(u-2.15)*1.0;else if(u>=.62)top=.56+(2.15-u)/1.53*.28;else if(u>=-.5)top=.84;else if(u>=-2.0)top=.84+(-.5-u)/1.5*.14;else top=.98;
+  if(u>.62&&u<2.25&&a>.55)top+=.06*Math.min(1,(a-.55)/.15);                                    // front fender crowns
+  if(u>2.1)bot=.11+(u-2.1)*.4;if(u<-2.0)bot=.11+(-2.0-u)*.55;
+  if(z<bot||a>hw)return 0;
+  const lay=z>top-T1;
+  if(z<=top){
+    if(u>2.2&&z<.4){if(a<.28||a>.4&&a<.85)return k%2?'vent':'blk'}                             // grille openings
+    if(lay&&u>1.92&&u<2.3&&a>.55&&a<.92)return a>.86?'amber':'lamp';                             // headlamps
+    if(lay&&u>1.35&&u<1.9&&a<.5)return u<1.42||u>1.83||a>.44?'blk':(i%2?'vent':'blk');          // hood tunnel
+    if(u<-2.3){
+      if(z>.76&&z<.94&&a>.52+(.94-z)*1.2&&a<.97)return z>.9||a>.92?'tailr':'tail';                 // angular tail lamps
+      if(a<.24&&z>.44&&z<.58)return'plate';
+      if(z>.38&&z<.72&&a>.32&&a<.9)return i%2||k%2?'vent':'blk';                                  // rear grilles
+      if(z<.36){for(const c of[.08,.22])if(Math.hypot(a-c,z-.24)<.065)return Math.hypot(a-c,z-.24)<.035?'blk':'chrome';return'blk'}}   // centre quad exhaust
+    if(a>.93&&u>-1.02&&u<-.28-(z-.36)*.45&&z>.36&&z<.76)return a>.98?0:'blk';                   // side scoop
+    if(a>.94&&z<.24)return'blk';
+    if(a>.97&&(Math.abs(u-.6)<.04||Math.abs(u+.3)<.04)&&z>.3)return'seam';
+    if(lay&&u<-.6&&u>-1.95&&a<.5)return i%2?'vent':'gl';                                         // engine hatch
+    return'body'}
+  if(u>=-1.15&&u<=.62){
+    const roof=u>-.1?.84+(.62-u)/.72*.39:u>-.5?1.23:1.23-(-.5-u)/.65*.3,ghw=.76-(z-.84)*.55;
+    if(z<=roof&&a<=ghw){
+      if(u>-.1)return z>roof-.1&&a<ghw-.07?'gl':'blk';
+      if(u<-.5){if(a>ghw-.18)return'body';return z>roof-.1?'gl':0}
+      if(z>.9&&z<1.16&&a>ghw-.1)return'gl';
+      return'body'}}
+  return 0}};
+
+// Bugatti EB110 SS: low wedge with the small horseshoe grille, wide fixed lamps, flank intakes, glass engine cover, fixed rear wing
+const EB110={L:4.4,half:1.02,H:1.13,axles:[-1.3,1.25],wr:.33,tw:[.66,.95],r:.95,fn(u,s,a,z,i,k){
+  if(u>.35&&u<.47&&z>.76&&z<.84&&a>.92&&a<1.02)return'blk';                                     // mirrors
+  if(u>-2.12&&u<-1.78&&z>.99&&z<1.065&&a<.9)return'body';                                        // fixed wing
+  if(u>-2.1&&u<-1.8&&z>.88&&z<=1.05&&a>.86&&a<.9)return'blk';                                    // end plates
+  if(a>.97||z<.12)return 0;
+  let hw=.97,top,bot=.12;
+  if(u>1.75)hw=.97-(u-1.75)*.55;if(u<-2.0)hw=.95;
+  if(u>2.05)top=.45-(u-2.05)*.7;else if(u>=.7)top=.45+(2.05-u)/1.35*.29;else if(u>=-.45)top=.74;else if(u>=-1.95)top=.74+(-.45-u)/1.5*.16;else top=.9;
+  if(u>.5&&u<2.2&&a>.5)top+=.16*Math.max(0,1-((u-1.2)/.95)**2)*Math.min(1,(a-.5)/.15);         // front fender line
+  if(u>2.0)bot=.12+(u-2.0)*.3;
+  if(z<bot||a>hw)return 0;
+  const lay=z>top-T1;
+  if(z<=top){
+    if(u>2.1){const d=Math.hypot(a/.1,(z-.31)/.07);if(d<1)return d>.65?'chrome':'blk';               // horseshoe grille
+      if(z>.14&&z<.24&&a<.8)return'blk'}
+    if(lay&&u>1.7&&u<2.1&&a>.38&&a<.82)return a>.76?'amber':'lamp';
+    if(u<-2.12){if(z>.62&&z<.78)return a>.4?(k%2?'tail':'tailr'):'blk';if(a<.24&&z>.4&&z<.54)return'plate';
+      if(z<.3){for(const c of[.32,.48])if(Math.hypot(a-c,z-.22)<.05)return'chrome';return'blk'}}
+    if(a>.88&&u>-1.0&&u<-.5-(z-.4)*.3&&z>.4&&z<.7)return a>.94?0:'blk';                            // flank intake
+    if(a>.9&&z<.24)return'blk';
+    if(a>.92&&(Math.abs(u-.65)<.04||Math.abs(u+.5)<.04)&&z>.3)return'seam';
+    if(lay&&u<-1.3&&u>-1.95&&a<.55)return i%3?'gl':'blk';                                          // glass engine cover
+    return'body'}
+  if(u>=-1.35&&u<=.7){
+    const roof=u>-.2?.74+(.7-u)/.9*.385:u>-.55?1.125:1.125-(-.55-u)/.8*.21,ghw=.74-(z-.74)*.5;
+    if(z<=roof&&a<=ghw){
+      if(u>-.2)return z>roof-.1&&a<ghw-.07?'gl':'blk';
+      if(u<-.55){if(a>ghw-.15)return'body';return z>roof-.1?'gl':0}
+      if(z>.78&&z<1.06&&a>ghw-.1)return'gl';
+      return'body'}}
+  return 0}};
+
+// McLaren P1: teardrop glasshouse, swoosh lamps, hood vents, deep side intakes, roof snorkel, raised wing over a mesh tail with the light blade
+const P1={L:4.588,half:1.04,H:1.19,axles:[-1.376,1.294],wr:.34,tw:[.68,.98],r:.98,fn(u,s,a,z,i,k){
+  if(u>.3&&u<.42&&z>.82&&z<.9&&a>.9&&a<1.04)return'blk';                                        // mirrors
+  if(u>-2.27&&u<-1.95&&z>1.02&&z<1.07&&a<.86)return'body';                                       // active wing (raised)
+  if(u>-2.15&&u<-2.0&&z>.9&&z<=1.02&&a>.22&&a<.28)return'blk';
+  if(a>.973||z<.11)return 0;
+  let hw=.973,top,bot=.11;
+  if(u>1.8)hw=.973-(u-1.8)*.55;if(u<-2.0)hw=.973-(-2.0-u)*.25;
+  if(u>2.05)top=.45-(u-2.05)*1.0;else if(u>=.7)top=.45+(2.05-u)/1.35*.33;else if(u>=-.4)top=.8;else if(u>=-2.0)top=.8+(-.4-u)/1.6*.12;else top=.92;
+  if(u>.4&&u<2.25&&a>.5)top+=.15*Math.max(0,1-((u-1.3)/.95)**2)*Math.min(1,(a-.5)/.15);        // front fender bulges
+  top-=.08*Math.max(0,(a-.8)/.17)**2;                                                            // rounded flanks
+  if(u>2.0)bot=.11+(u-2.0)*.45;if(u<-2.0)bot=.11+(-2.0-u)*.6;
+  if(z<bot||a>hw)return 0;
+  const lay=z>top-T1;
+  if(z<=top){
+    if(u>2.1&&z<.4&&(a>.42&&a<.9||a<.2))return k%2?'vent':'blk';                                  // front intakes
+    if(lay&&u>1.75&&u<2.2&&a>.48&&a<.9&&Math.abs(a-.66-(u-1.95)*.8)<.12)return u<1.82?'amber':'lamp';  // swoosh lamps
+    if(lay&&u>1.15&&u<1.6&&a>.1&&a<.44)return'blk';                                              // hood vents
+    if(u<-2.15){
+      if(z>.84&&z<.9||a>.82&&a<.88&&z>.5&&z<.9)return'tail';                                     // light blade
+      if(Math.hypot(a,z-.56)<.1)return Math.hypot(a,z-.56)<.06?'blk':'chrome';                  // big centre exhaust
+      if(z<.4)return i%2?'vent':'blk';
+      return'vent'}                                                                              // open mesh
+    if(a>.84&&u>-1.1&&u<-.3-(.8-z)*.35&&z>.36&&z<.8)return a>.9?0:'blk';                         // side intake
+    if(a>.92&&z<.24)return'blk';
+    if(a>.94&&(Math.abs(u-.7)<.04)&&z>.3)return'seam';
+    if(lay&&u<-1.0&&u>-1.95&&a<.45)return i%2?'vent':'body';
+    return'body'}
+  if(u>-1.1&&u<-.3&&a<.1&&z<=1.22-(-.3-u)*.3)return u>-.36&&z>1.15?'blk':'body';                 // roof snorkel
+  if(u>=-1.3&&u<=.7){
+    const roof=u>-.25?.8+(.7-u)/.95*.388:u>-.55?1.188:1.188-(-.55-u)/.75*.27,ghw=(.72-(z-.8)*.5)*(u<-.4?1-(-.4-u)*.35:1);
+    if(z<=roof&&a<=ghw){
+      if(u>-.25)return z>roof-.1&&a<ghw-.07?'gl':'blk';
+      if(u<-.55){if(a>ghw-.15)return'body';return z>roof-.1?'gl':0}
+      if(z>.84&&z<1.12&&a>ghw-.1)return'gl';
+      return'body'}}
+  return 0}};
+
+// Lamborghini Aventador SVJ: sharp one-line wedge, Y lamps, huge front and flank intakes, shoulder scoops, fixed wing on pylons, high centre exhausts
+const SVJ={L:4.943,half:1.11,H:1.15,axles:[-1.36,1.34],wr:.345,tw:[.72,1.03],r:1.05,fn(u,s,a,z,i,k){
+  if(u>.5&&u<.62&&z>.8&&z<.88&&a>.98&&a<1.11)return'blk';                                      // mirrors
+  if(u>-2.45&&u<-2.05&&z>1.06&&z<1.14&&a<1.0)return'body';                                       // wing
+  if(u>-2.42&&u<-2.08&&z>.96&&z<=1.14&&a>.96&&a<1.0)return'blk';                                 // end plates
+  if(u>-2.3&&u<-2.16&&z>.9&&z<=1.08&&a>.3&&a<.36)return'blk';                                    // pylons
+  if(a>1.049||z<.11)return 0;
+  let hw=1.049,top,bot=.11;
+  if(u>1.9)hw=1.049-(u-1.9)*.6;if(u<-2.2)hw=1.03;
+  if(u>2.2)top=.42-(u-2.2)*.5;else if(u>=.85)top=.42+(2.2-u)/1.35*.34;else if(u>=-.5)top=.78;else if(u>=-2.2)top=.78+(-.5-u)/1.7*.17;else top=.95;
+  if(u>.5&&u<2.3&&a>.55)top+=.15*Math.max(0,1-((u-1.35)/1.0)**2)*Math.min(1,(a-.55)/.12);       // front fender ridges
+  if(u>2.15)bot=.11+(u-2.15)*.15;if(u<-2.15)bot=.11+(-2.15-u)*.5;
+  if(z<bot||a>hw)return 0;
+  const lay=z>top-T1;
+  if(z<=top){
+    if(u>2.3&&z<.17)return'blk';                                                                   // splitter
+    if(u>2.25&&z<.36&&(a>.3||a<.12))return k%2?'vent':'blk';                                       // front intakes
+    if(lay&&u>1.85&&u<2.3&&a>.55&&a<.95)return Math.abs(a-.72-(u-2.05)*.4)<.05&&u<2.15?'blk':'lamp';  // Y lamps
+    if(u<-2.38){
+      if(z>.66&&z<.88&&a>.55&&a<1.0)return(z>.78&&z<.84)||Math.abs(a-.78-(z-.72))<.05?'tail':'tailr';  // Y tail lamps
+      if(z>.72&&z<.84&&a<.2)return Math.abs(a-.09)<.06?'chrome':'blk';                         // high exhausts
+      if(a<.24&&z>.44&&z<.56)return'plate';
+      if(z<.42)return i%2?'vent':'blk';
+      return'vent'}
+    if(a>.95&&u>-1.15&&u<-.42-(z-.34)*.5&&z>.34&&z<.74)return a>1.0?0:'blk';                     // flank intake
+    if(lay&&u>-1.2&&u<-.7&&a>.7&&a<.95)return'blk';                                                // shoulder scoops
+    if(a>.98&&z<.24)return'blk';
+    if(a>1.0&&(Math.abs(u-.85)<.04)&&z>.3)return'seam';
+    if(lay&&u<-1.0&&u>-2.2&&a<.5)return(i+k)%3?'gl':'blk';                                        // engine cover
+    return'body'}
+  if(u>=-1.3&&u<=.85){
+    const roof=u>-.3?.78+(.85-u)/1.15*.356:u>-.6?1.136:1.136-(-.6-u)/.7*.24,ghw=.74-(z-.78)*.6;
+    if(z<=roof&&a<=ghw){
+      if(u>-.3)return z>roof-.1&&a<ghw-.07?'gl':'blk';
+      if(u<-.6){if(a>ghw-.15)return'body';return z>roof-.1?'gl':0}
+      if(z>.82&&z<1.06&&a>ghw-.1)return'gl';
+      return'body'}}
+  return 0}};
+
+// Jaguar XJ220: long, low, smooth body, covered headlamps, curved flank scoop into the rear intake, glass engine cover, long tail with the bridged wing
+const XJ220={L:4.93,half:1.06,H:1.16,axles:[-1.205,1.435],wr:.34,tw:[.66,.98],r:1.0,fn(u,s,a,z,i,k){
+  if(u>.3&&u<.42&&z>.8&&z<.88&&a>.94&&a<1.06)return'blk';                                       // mirrors
+  if(a>1.0||z<.12)return 0;
+  let hw=1.0,top,bot=.12;
+  if(u>1.8)hw=1.0-((u-1.8)/.665)**2*.32;if(u<-1.9)hw=1.0-((-1.9-u)/.565)**2*.14;
+  if(u>2.15)top=.48-(u-2.15)*1.0;else if(u>=.6)top=.48+(2.15-u)/1.55*.3;else if(u>=-.4)top=.8;else if(u>=-2.1)top=.8+(-.4-u)/1.7*.1;else top=.9-(-2.1-u)*.3;
+  if(u>.3&&u<2.3&&a>.45)top+=.17*Math.max(0,1-((u-1.4)/1.05)**2)*Math.min(1,(a-.45)/.2);       // front wing humps
+  if(u<-.5&&u>-2.3&&a>.55)top+=.05*Math.max(0,1-((u+1.25)/1.0)**2)*Math.min(1,(a-.55)/.2);       // rear haunches
+  top-=.07*Math.max(0,(a-.78)/.22)**2;                                                           // rounded shoulders
+  if(u>2.1)bot=.12+(u-2.1)*.4;if(u<-2.1)bot=.12+(-2.1-u)*.4;
+  if(z<bot||a>hw)return 0;
+  const lay=z>top-T1;
+  if(z<=top){
+    if(u>2.3&&z>.22&&z<.36&&a<.38)return'blk';                                                    // oval mouth
+    if(u>2.2&&z<.22&&a>.45)return'blk';
+    if(lay&&u>1.85&&u<2.3&&a>.38&&a<.84)return(a-.38)/.115%1<.7&&u>1.9?'lamp':'gl';                // quad lamps under a clear cover
+    if(u<-2.25){
+      if(z>.8&&z<.88&&a<.78)return'blk';                                                          // slot under the wing
+      if(z>.58&&z<.72&&a>.62&&a<.9)return k%2?'tail':'amber';
+      if(z>.45&&z<.75)return a<.24&&z<.6?'plate':'blk';
+      if(z<.3){for(const c of[.1])if(Math.hypot(a-c,z-.22)<.05)return'chrome';return'blk'}}
+    if(a>.9&&u>-.98&&u<-.5-(z-.32)*.3&&z>.32&&z<.64)return a>.96?0:'blk';                          // rear intake
+    if(a>.95&&u>-.6&&u<.5&&Math.abs(z-(.6+(u+.6)*.06))<.025)return'seam';                         // flank swage
+    if(a>.95&&z<.22)return'blk';
+    if(a>.95&&(Math.abs(u-.6)<.04||Math.abs(u+.5)<.04)&&z>.3)return'seam';
+    if(lay&&u<-1.25&&u>-2.0&&a<.5)return i%3?'gl':'blk';                                           // glass engine cover
+    return'body'}
+  if(u>=-1.3&&u<=.6){
+    const roof=u>-.25?.8+(.6-u)/.85*.35:u>-.55?1.15:1.15-(-.55-u)/.75*.27,ghw=.76-(z-.8)*.55;
+    if(z<=roof&&a<=ghw){
+      if(u>-.25)return z>roof-.1&&a<ghw-.07?'gl':'blk';
+      if(u<-.55){if(a>ghw-.15)return'body';return z>roof-.1?'gl':0}
+      if(z>.84&&z<1.08&&a>ghw-.1)return'gl';
+      return'body'}}
+  return 0}};
+
+// 2017 Ford GT: low teardrop cabin, flying buttresses over open tunnels to the rear pods, hood exit ducts, ring tail lamps, central exhaust
+const FORDGT={L:4.78,half:1.1,H:1.11,axles:[-1.32,1.39],wr:.345,tw:[.7,.99],r:1.0,
+  fn(u,s,a,z,i,k){const v=this.shape(u,s,a,z,i,k),d=.07,o=(x,y)=>this.shape(u,s<0?-x:x,x,y,i,k);   // chamfered shoulders
+    return!v||o(a,z+d)||o(a+d,z)||o(a+d/2,z+d/2)?v:0},
+  shape(u,s,a,z,i,k){
+  if(u>.4&&u<.56&&z>.78&&z<.87&&a>.97&&a<1.09)return'blk';                                   // mirrors
+  if(a>1.0||z<.12)return 0;
+  let hw=1.0,bot=.12;
+  if(u>2.0)hw=1.0-(u-2.0)**2*1.5;if(u<-2.1)hw=1.0-(-2.1-u)*.15;
+  if(u<-1.95)bot=.12+(-1.95-u)*.35;                                                            // diffuser kick-up
+  if(z<bot||a>hw)return 0;
+  const wa=Math.min(1,Math.max(0,(a-.42)/.2));
+  // nose and front fender pods
+  if(u>=.5){
+    const ct=.48+(2.39-u)/1.59*.24,ft=.6+.26*Math.sqrt(Math.max(0,1-((u-1.39)/1.1)**2)),top=ct+(Math.max(ft,ct)-ct)*wa;
+    if(z>top)return cabin();
+    const lay=z>top-T1;
+    if(u>2.22){if(z<.19)return'blk';if(a<.56&&z>.2&&z<.42)return k%2?'blk':'vent';if(a>.62&&a<.86&&z>.24&&z<.4)return'blk'}   // splitter, mouth, teardrop grilles
+    if(lay&&u>1.92&&u<2.32&&a>.58&&a<.9)return'lamp';
+    if(a<.46&&u>.95&&u<1.75&&z>top-.13&&a>.1)return z>top-.05?0:'blk';                       // hood exit ducts
+    if(a>.95&&u>2.04&&u<2.16&&z>.5&&z<.56)return'amber';
+    if(a>.94&&z<.3)return'blk';
+    if(a>.94&&Math.abs(u-.56)<.04&&z>.3)return'seam';
+    return'body'}
+  // doors: the cabin sits on a narrower door, with the catamaran-style scoop line low down
+  if(u>=-.5){
+    if(z>.74)return cabin();
+    if(a>.94&&z>.42)return 0;
+    if(a>.9&&z<.3)return'blk';
+    if(a>.88&&Math.abs(u+.46)<.04&&z>.3)return'seam';
+    return'body'}
+  // rear: central fuselage (spine), flying buttresses arching from the roof to the tail over open tunnels, rear fender pods
+  const t=(-.5-u)/1.89,sw=.55-t*.2,st=1.06-t*.2;
+  const tb=Math.min(1,(-.45-u)/1.85),ab=.5+tb*.36,bz=1.08-tb*tb*.16,pin=.7;
+  const p0=.6+.22*Math.min(1,(-.5-u)/.9),pt=p0+(bz-p0)*Math.min(1,Math.max(0,(-1.6-u)/.35));                                             // pod top: sill behind the door, rear fender, then up to meet the buttress
+  if(u>-1.95&&Math.abs(a-ab)<.1&&z<=bz&&z>bz-.11)return z>bz-T1?'body':'trim';               // buttress
+  if(u<-2.3&&a>=pin-.02&&z>.5&&z<.9){const r=Math.hypot(a-.85,z-.7);if(r<.07)return'blk';if(r<.125)return'tail'}   // ring tail lamps
+  if(a<=sw){
+    if(z>st)return 0;
+    if(u<-2.3){if(a<.16&&z>.48&&z<.62)return Math.hypot(a-.08,z-.55)<.055?'chrome':'blk';if(z<.42)return i%3?'blk':'vent';return'blk'}
+    if(z>st-T1){if(u>-1.3&&a<sw-.07)return'gl';if(u<-1.4&&u>-2.2&&a<sw-.08)return i%2?'vent':'blk';if(Math.abs(u+2.15)<.03)return'seam'}
+    if(a>sw-.06&&z>.56&&u>-2.2)return'blk';                                                    // tunnel walls
+    return'body'}
+  if(a>=Math.min(pin,ab-.1)||u<-1.9){
+    if(z>pt)return u<-1.75&&a>pin-.1&&a<ab+.1&&z<=bz?'body':0;
+    if(u<-2.3&&z<.42)return i%3?'blk':'vent';
+    if(z>pt-T1&&u>-1.6&&a<pin+.06)return'blk';
+    if(a>.94&&z<.3)return'blk';
+    if(a>.95&&u<-2.1&&u>-2.26&&z>.42&&z<.47)return'tailr';
+    return'body'}
+  if(z<.56)return z>.5?'blk':'body';                                                           // tunnel floor
+  return 0;
+  function cabin(){
+    if(u>.85||u<-.5)return 0;
+    const roof=u>0?.72+.37*((.85-u)/.85)**.8:1.11-((u+.15)/.5)**2*.05;
+    let ghw=.92-(z-.72)*1.1;if(u<-.2)ghw-=(-.2-u)*.25;
+    if(z>roof||a>ghw)return 0;
+    const lay=z>roof-T1;
+    if(u>0&&lay)return a<ghw-.07?'gl':'blk';
+    if(lay)return'body';
+    if(z>.8&&z<roof-.07&&a>ghw-.1&&u>-.4&&u<.6)return Math.abs(u+.05)<.04?'blk':'gl';
+    return'body'}}};
+
+// McLaren 720S: low teardrop canopy of glass with a body-colour roof spine, "eye socket" lamps, scooped doors, slim tail blades
+const M720S={L:4.54,half:1.06,H:1.2,axles:[-1.38,1.29],wr:.335,tw:[.66,.965],r:.97,
+  fn(u,s,a,z,i,k){const v=this.shape(u,s,a,z,i,k),d=.07,o=(x,y)=>this.shape(u,s<0?-x:x,x,y,i,k);   // chamfered shoulders
+    return!v||o(a,z+d)||o(a+d,z)||o(a+d/2,z+d/2)?v:0},
+  shape(u,s,a,z,i,k){
+  if(u>.42&&u<.56&&z>.8&&z<.88&&a>.94&&a<1.05)return'body';                                   // mirrors
+  if(a>.965||z<.11)return 0;
+  let hw=.965,bot=.11;
+  if(u>1.9)hw=.965-(u-1.9)**2*1.2;if(u<-2.0)hw=.95;
+  if(u<-1.9)bot=.11+(-1.9-u)*.4;
+  if(z<bot||a>hw)return 0;
+  const wa=Math.min(1,Math.max(0,(a-.4)/.2));
+  let top;
+  if(u>=.8){const ct=.44+(2.27-u)/1.47*.26,ft=.56+.26*Math.sqrt(Math.max(0,1-((u-1.29)/1.0)**2));top=ct+(Math.max(ft,ct)-ct)*wa}
+  else if(u>=-.45)top=.7;
+  else{const rt=.72+.17*Math.sqrt(Math.max(0,1-((u+1.38)/1.15)**2)),dk=u>-1.65?.7:.86-(-1.65-u)*.08;top=dk+(Math.max(rt,dk)-dk)*wa}
+  if(z<=top){
+    const lay=z>top-T1;
+    if(u>1.8){const e=((a-.68)/.24)**2+((z-.4)/.16)**2;                                         // eye sockets: lamp along the brow, intake below
+      if(e<1&&u>2.0-(1-e)*.1)return(z-.4)/.16>.4&&a<.84?'lamp':(u>2.15&&e<.5?0:'blk')}
+    if(u>2.15){if(z<.17)return'blk';if(a<.36&&z>.17&&z<.3)return'blk'}
+    if(u<-2.12){if(z>.72&&z<.8&&a>.3&&a<.92)return a>.86||z>.76?'tail':'tailr';if(z>=.8)return'body';                                    // slim tail blades
+      if(a<.17&&z>.5&&z<.68)return Math.hypot(a-.085,z-.59)<.06?'chrome':'blk';
+      if(z>.34&&z<.72&&a<.9)return i%2?'blk':'vent';if(z<.34)return i%3?'blk':'vent'}
+    if(lay&&u<-1.95&&u>-2.0&&a<.9)return'seam';                                                // airbrake panel
+    if(a>.86&&u<-.1&&u>-.95&&z>.38&&z<.7-(-.1-u)*.2)return'blk';                              // door scoop
+    if(a>.92&&u>2.0&&u<2.1&&z>.5&&z<.55)return'amber';
+    if(a>.92&&z<.24)return'blk';
+    if(a>.9&&Math.abs(u-.74)<.04&&z>.3)return'seam';
+    return'body'}
+  if(u>.8||u<-1.75)return 0;
+  const roof=u>-.1?.7+(.8-u)/.9*.49:u>-.4?1.196:1.196-((-.4-u)/1.35)**1.3*.32;
+  let ghw=.88-(z-.7)*.95;if(u<-.4)ghw-=(-.4-u)*.3;
+  if(z>roof||a>ghw)return 0;
+  const lay=z>roof-T1;
+  if(u>-.05&&lay)return a<ghw-.06?'gl':'blk';
+  if(lay)return a<.12?'body':(a<ghw-.06?'gl':'blk');                                         // glass roof panels either side of the spine
+  if(z>.74)return a>ghw-.1&&Math.abs(u+.5)<.04?'blk':'gl';
+  return'body'}};
+
+// 2019 Corvette ZR1 (C7): long hood with the supercharger bulge and carbon vent, fastback glass hatch, high ZTK wing, quad tail lamps
+const ZR1C7={L:4.57,half:1.04,H:1.23,axles:[-1.5,1.21],wr:.33,tw:[.64,.97],r:.98,
+  fn(u,s,a,z,i,k){const v=this.shape(u,s,a,z,i,k),d=.07,o=(x,y)=>this.shape(u,s<0?-x:x,x,y,i,k);   // chamfered shoulders
+    return!v||o(a,z+d)||o(a+d,z)||o(a+d/2,z+d/2)?v:0},
+  shape(u,s,a,z,i,k){
+  if(u>-.08&&u<.06&&z>.86&&z<.95&&a>.92&&a<1.03)return'blk';                                  // mirrors
+  if(u>-2.28&&u<-1.98&&z>1.1&&z<1.17&&a<.93)return'blk';                                     // wing
+  if(u>-2.2&&u<-2.07&&z>.9&&z<=1.1&&Math.abs(a-.55)<.04)return'blk';                         // wing uprights
+  if(a>.983||z<.12)return 0;
+  let hw=.983,bot=.12;
+  if(u>1.9)hw=.983-(u-1.9)**2*1.3;if(u<-2.05)hw=.96;
+  if(z<bot||a>hw)return 0;
+  const wa=Math.min(1,Math.max(0,(a-.45)/.2));
+  let top;
+  if(u>=.15){const ct=.6+(2.285-u)/2.135*.2,ft=.66+.2*Math.sqrt(Math.max(0,1-((u-1.21)/1.1)**2));
+    top=ct+(Math.max(ft,ct)-ct)*wa;if(a<.4&&u>.4&&u<1.9)top+=.07*(1-(a/.4)**2)*Math.min(1,(1.9-u)/.25)}
+  else if(u>=-1.05)top=.82;
+  else top=u<-2.18?.95-(-2.18-u)*.5:a>.6?.97:.95;
+  if(z<=top){
+    const lay=z>top-T1;
+    if(lay&&u>.4&&u<1.95&&a<.4){if(u>1.42&&u<1.85&&a<.36)return i%2?'vent':'blk';return'blk'}   // carbon bulge and hood vent
+    if(u>2.1){if(z<.2)return'blk';if(a<.64&&z>.22&&z<.5)return k%2?'blk':'vent'}
+    if(z>top-.12&&u>1.7&&u<2.24&&a>.56&&a<.95)return u>1.8&&a>.62&&a<.9&&z>top-.08?(u>2.12&&a<.7?'amber':'lamp'):'blk';   // headlamps in dark housings
+    if(u<-2.2){if(z>.76&&z<.9&&a>.4&&a<.92){if((a>.46&&a<.63)||(a>.69&&a<.88))return z>.8?'tail':'tailr';return'blk'}
+      if(a<.32&&z>.28&&z<.44)return z>.31&&z<.41&&(a>.03&&a<.13||a>.18&&a<.28)?'chrome':'blk';   // quad centre exhausts
+      if(a<.25&&z>.5&&z<.64)return'plate';if(z<.27)return'blk'}
+    if(a>.94&&u>.42&&u<.78&&z>.45&&z<.68)return'blk';                                          // fender vent
+    if(a>.92&&u>-1.12&&u<-.85&&z>.58&&z<.8)return'blk';                                         // rear quarter intake
+    if(a>.94&&z<.24)return'blk';
+    if(a>.94&&(Math.abs(u-.12)<.04||Math.abs(u+.9)<.04)&&z>.3)return'seam';
+    return'body'}
+  if(u>.15||u<-2.15)return 0;
+  const roof=u>-.62?.8+(.15-u)/.77*.43:u>-1.05?1.23:1.23-(-1.05-u)/.95*.28;
+  let ghw=.82-(z-.82)*.7;if(u<-1.05)ghw-=(-1.05-u)*.12;
+  if(z>roof||a>ghw)return 0;
+  const lay=z>roof-T1;
+  if(u>-.62&&lay)return a<ghw-.07?'gl':'blk';
+  if(u>-1.05&&lay)return'blk';                                                                // carbon roof panel
+  if(lay)return a<ghw-.1?'gl':'body';
+  if(z>.88&&z<roof-.08&&a>ghw-.1&&u>-1.55&&u<.05)return Math.abs(u+.7)<.04?'blk':'gl';
+  return'body'}};
+
+// Ferrari 812 Superfast: long front-engine V12 nose, swept lamps, side air channel behind the front wheel, fastback, quad round tail lamps
+const F812={L:4.66,half:1.06,H:1.28,axles:[-1.41,1.31],wr:.36,tw:[.66,.98],r:.98,
+  fn(u,s,a,z,i,k){const v=this.shape(u,s,a,z,i,k),d=.07,o=(x,y)=>this.shape(u,s<0?-x:x,x,y,i,k);   // chamfered shoulders
+    return!v||o(a,z+d)||o(a+d,z)||o(a+d/2,z+d/2)?v:0},
+  shape(u,s,a,z,i,k){
+  if(u>-.22&&u<-.08&&z>.92&&z<1.0&&a>.92&&a<1.04)return'body';                               // mirrors
+  if(a>.985||z<.12)return 0;
+  let hw=.985,bot=.12;
+  if(u>1.85)hw=.985-(u-1.85)**2*1.1;if(u<-2.05)hw=.985-(-2.05-u)*.3;
+  if(u<-2.0)bot=.12+(-2.0-u)*.3;
+  if(z<bot||a>hw)return 0;
+  const wa=Math.min(1,Math.max(0,(a-.45)/.2));
+  let top;
+  if(u>=-.1){const ct=.58+(2.33-u)/2.43*.32,ft=.64+.26*Math.sqrt(Math.max(0,1-((u-1.31)/1.15)**2));top=ct+(Math.max(ft,ct)-ct)*wa}
+  else if(u>=-1.0)top=.88;
+  else{const rt=.9+.06*Math.sqrt(Math.max(0,1-((u+1.41)/1.0)**2));top=a>.6?rt:.96;if(u<-2.15)top=Math.min(top,.98-(-2.15-u)*.4)}
+  if(z<=top){
+    const lay=z>top-T1;
+    if(u>2.15){if(z<.18)return'blk';if(a<.7&&z>.2&&z<.46)return k%2?'blk':'vent'}             // wide grille
+    if(lay&&u>1.78&&u<2.2&&a>.58&&a<.93)return'lamp';
+    if(lay&&u>.85&&u<1.35&&a>.3&&a<.48)return i%2?'vent':'blk';                                // bonnet vents
+    if(u<-2.22){for(const c of[.52,.78]){const r=Math.hypot(a-c,z-.8);if(r<.12)return r<.085?'tail':'blk'}   // quad round lamps
+      if(z<.34){if(a>.5&&a<.86&&z>.22&&z<.32)return'chrome';return i%3?'blk':'vent'}if(z<.46&&a<.9)return'blk';
+      if(a<.24&&z>.62&&z<.74)return'plate'}
+    if(a>.9&&u>.12&&u<.62&&z>.5&&z<.8-(.62-u)*.3)return'blk';                                   // side air channel
+    if(a>.94&&u>-1.1&&u<.12&&Math.abs(z-.62+(.12-u)*.06)<.03)return'seam';                     // and the crease it feeds
+    if(a>.94&&z<.24)return'blk';
+    if(a>.93&&u>2.0&&u<2.1&&z>.55&&z<.6)return'amber';
+    if(a>.94&&Math.abs(u+1.0)<.04&&z>.3)return'seam';
+    return'body'}
+  if(u>-.1||u<-2.0)return 0;
+  const roof=u>-.75?.9+(-.1-u)/.65*.37:u>-1.05?1.276:1.276-((-1.05-u)/.95)**1.2*.31;
+  let ghw=.78-(z-.88)*.7;if(u<-1.05)ghw-=(-1.05-u)*.15;
+  if(z>roof||a>ghw)return 0;
+  const lay=z>roof-T1;
+  if(u>-.75&&lay)return a<ghw-.07?'gl':'blk';
+  if(u<-1.15&&lay)return a<ghw-.1?'gl':'body';
+  if(lay)return'body';
+  if(z>.94&&z<roof-.08&&a>ghw-.1&&u>-1.55&&u<-.18)return'gl';
+  return'body'}};
+
+// 2017 Dodge Viper SRT: very long vented hood over the V10, bulging fenders with gills, short double-bubble cabin, side exhausts, slim tail lamps
+const VIPER={L:4.46,half:1.04,H:1.25,axles:[-1.28,1.23],wr:.335,tw:[.6,.955],r:.97,
+  fn(u,s,a,z,i,k){const v=this.shape(u,s,a,z,i,k),d=.07,o=(x,y)=>this.shape(u,s<0?-x:x,x,y,i,k);   // chamfered shoulders
+    return!v||o(a,z+d)||o(a+d,z)||o(a+d/2,z+d/2)?v:0},
+  shape(u,s,a,z,i,k){
+  if(u>-.42&&u<-.3&&z>.88&&z<.96&&a>.88&&a<1.0)return'body';                                 // mirrors
+  if(a>.97||z<.12)return 0;
+  let hw=.97,bot=.12;
+  if(u>1.8)hw=.97-(u-1.8)**2*1.4;if(u<-2.0)hw=.95;
+  if(z<bot||a>hw)return 0;
+  const wa=Math.min(1,Math.max(0,(a-.38)/.22));
+  let top;
+  if(u>=-.3){const ct=.55+(2.23-u)/2.53*.27,ft=.64+.26*Math.sqrt(Math.max(0,1-((u-1.23)/1.25)**2));
+    top=ct+(Math.max(ft,ct)-ct)*wa;if(a<.36&&u>0&&u<1.9)top+=.045*(1-(a/.36)**2)}
+  else if(u>=-1.6)top=.84;
+  else top=u<-2.1?.94-(-2.1-u)*.6:.94;
+  if(z<=top){
+    const lay=z>top-T1;
+    if(lay&&u>.55&&u<1.4&&a>.07&&a<.36)return i%2?'vent':'blk';                               // hood vents
+    if(lay&&u>.05&&u<.55&&a>.54&&a<.8)return i%2?'vent':'blk';                                  // fender-top louvres
+    if(u>2.05){if(z<.18)return'blk';if(a<.5&&z>.2&&z<.44)return k%2?'blk':'vent'}              // wide mouth
+    if(lay&&u>1.72&&u<2.15&&a>.5&&a<.86)return a<.55?'amber':'lamp';
+    if(u<-2.18){if(z>.74&&z<.88&&a>.36&&a<.94)return z>.77&&z<.85&&a>.4&&a<.92?(a>.6?'tail':'tailr'):'blk';   // slim tail lamps
+      if(a<.22&&z>.5&&z<.64)return'plate';if(z<.32)return i%3?'blk':'vent'}
+    if(a>.9&&u>.3&&u<.78&&z>.45&&z<.72&&((u-z*.4)*22|0)%2)return'blk';                         // fender gills
+    if(a>.9&&u>-.98&&u<-.35&&z>.17&&z<.27)return'chrome';                                       // side exhausts
+    if(a>.92&&z<.3)return'blk';
+    if(a>.92&&u>2.0&&u<2.1&&z>.5&&z<.55)return'amber';
+    if(a>.92&&(Math.abs(u+.28)<.04||Math.abs(u+1.55)<.04)&&z>.3)return'seam';
+    return'body'}
+  if(u>-.3||u<-1.85)return 0;
+  let roof=u>-.85?.84+(-.3-u)/.55*.4:u>-1.2?1.246:1.246-((-1.2-u)/.65)**1.2*.3;
+  if(a<.1&&u<-.7)roof-=.035*(1-a/.1);                                                         // double-bubble roof
+  let ghw=.74-(z-.84)*.6;if(u<-1.2)ghw-=(-1.2-u)*.2;
+  if(z>roof||a>ghw)return 0;
+  const lay=z>roof-T1;
+  if(u>-.85&&lay)return a<ghw-.07?'gl':'blk';
+  if(u<-1.25&&lay)return a<ghw-.1?'gl':'body';
+  if(lay)return'body';
+  if(z>.9&&z<roof-.08&&a>ghw-.1&&u>-1.45&&u<-.38)return'gl';
+  return'body'}};
+
 // Material ids (voxels are stored as small integers for speed)
 const MATS=['','body','trim','seam','blk','vent','gl','tyre','rim','rimd','hub','tail','tailr','amber','plate','lamp','chrome','rimb','top'];
 const MID=Object.fromEntries(MATS.map((m,i)=>[m,i]));
@@ -1216,6 +1876,10 @@ function buildFaces(m,col,vs,mode){ // mode 'body' = no wheels; a number = wheel
   const CL=Math.ceil(m.L/vs),CW=Math.ceil(2*m.half/vs),CH=Math.ceil(m.H/vs),u0=-CL*vs/2,s0=-CW*vs/2,D=[CL,CW,CH];
   const pal=Object.assign({body:col,trim:col.map(x=>x*.72),seam:col.map(x=>x*.55)},PAL);
   const V=new Uint8Array(CL*CW*CH),wonly=mode!=null&&mode!=='body';
+  // the shapes draw ribs, louvres and mesh from the voxel indices i,k (one voxel per stripe). On the finest grid (only
+  // your own car's pictures) a stripe would be 1.25 cm, under a screen pixel from the chase camera: the ribs beat
+  // against the pixels in moire bands. So stripes there are 3 voxels (3.75 cm), close to the 4.25 cm of the next level.
+  const IS=Math.max(1,Math.round(.04/vs));
   const kMax=wonly?Math.min(CH,Math.ceil((2*m.wr+.1)/vs)+1):CH;             // wheels only: just the cells around the axles
   for(let i=0;i<CL;i++){if(wonly){const u=u0+(i+.5)*vs;if(!m.axles.some(ax=>Math.abs(u-ax)<m.wr+.1))continue}
    for(let j=0;j<CW;j++)for(let k=0;k<kMax;k++){
@@ -1225,7 +1889,7 @@ function buildFaces(m,col,vs,mode){ // mode 'body' = no wheels; a number = wheel
           else{const t=((Math.atan2(dz,du)/(2*Math.PI)*5+(typeof mode==='number'?mode:0))%1+1)%1;v=t<.32?'rim':'rimd'}}else v='tyre';break}
       if(r<m.wr+.07&&a>m.tw[0]-.06){v=0;break}}
     if(wonly&&!wh)continue;
-    const val=mode==='body'&&wh?0:v===null?m.fn(u,s,a,z,i,k):v;
+    const val=mode==='body'&&wh?0:v===null?m.fn(u,s,a,z,(i/IS)|0,(k/IS)|0):v;
     if(val)V[(i*CW+j)*CH+k]=MID[val]}}
   const at=(x,y,z)=>(x<0||y<0||z<0||x>=CL||y>=CW||z>=CH)?0:V[(x*CW+y)*CH+z];
   const css=(c,f)=>`rgb(${Math.min(255,c[0]*f)|0},${Math.min(255,c[1]*f)|0},${Math.min(255,c[2]*f)|0})`;
@@ -1235,7 +1899,9 @@ function buildFaces(m,col,vs,mode){ // mode 'body' = no wheels; a number = wheel
     for(let dx=-R;dx<=R;dx++)for(let dy=-R;dy<=R;dy++)for(let dz=-R;dz<=R;dz++)if(at(x+dx,y+dy,z+dz)){gx-=dx;gy-=dy;gz-=dz}
     const l=Math.hypot(gx,gy,gz)||1;n=[gx/l,gy/l,gz/l];NC.set(key,n);return n};
   const vmap=new Map(),vl=[];
-  const vid=(c)=>{const key=(c[0]*256+c[1])*64+c[2];let id=vmap.get(key);
+  // vertex key from the grid's own size (corners run 0..CL, 0..CW, 0..CH): a fixed *64 (and then *128) let high
+  // vertices of the finest grids collide with others and draw slivers (the HHR's finest grid is 128 voxels tall)
+  const vid=(c)=>{const key=(c[0]*(CW+1)+c[1])*(CH+1)+c[2];let id=vmap.get(key);
     if(id===undefined){id=vl.length/3;vmap.set(key,id);vl.push(u0+c[0]*vs,s0+c[1]*vs,c[2]*vs)}return id};
   const faces=[],MAXL=vs<.015?48:vs<.03?32:vs<.06?16:8,SQ=vs<.03?.07:vs<.06?.04:.07;   // shade step: finer up close, coarser (more merging) further away
   // greedy-merge exposed faces with the same material and shade into quads (capped so depth sorting stays sane)
@@ -1284,6 +1950,9 @@ function dmgAt(m,dents,u,s,z){let du=0,ds=0,dz=0,mk=0;const L2=m.L/2,H=m.half;
     if(d.zone===0)du-=k;else if(d.zone===1)du+=k;else if(d.zone===2)ds+=k;else ds-=k;
     dz+=k*(dmgNoise(along*9,z*9+3,d.seed+7)-.5)*.6;                              // folds: the crumple isn't flat
     if(end)ds+=k*(dmgNoise(along*7+5,z*7,d.seed+3)-.5)*.5;else du+=k*(dmgNoise(along*7+5,z*7,d.seed+3)-.5)*.5;
+    // a big nose or tail hit buckles the bonnet / deck lid up into a ridge partway back (as in crash photos); it's
+    // what shows of a nose hit from the chase camera, which otherwise sees only the car's tail
+    if(end&&maj&&z>.45){const b=.13*Math.exp(-(((t-.5)/.24)**2)-((along/(sg*1.3))**2))*Math.min(1,(z-.45)/.2)*n;dz+=b;if(b>.03)mk=Math.max(mk,1.2*b/.13)}
     mk=Math.max(mk,w*d.lvl)}
   return[du,ds,dz,mk]}
 const DMGC={scuff:null,primer:[128,128,124],bare:[150,152,156],shard:[48,18,20],crack:[92,98,108]};
@@ -1314,47 +1983,83 @@ function dmgApply(c){const base=MESH.get(c.id).B,dents=c.dents||[];c.dmgPrev=c.d
   const memo=[];c.B=new Proxy([],{get:(o,k)=>{const l=+k;if(Number.isInteger(l)&&l>=0&&l<4)return memo[l]||(memo[l]=dmgMesh(base[l],c.m,dents,c.col));return base[k]}})}
 /* ---------- Cars & race state ---------- */
 const CAR_DEFS=[
-  {name:'Fiero V8',cn:'red',m:FIERO,col:[200,16,46],vmax:196,acc:10.5,skill:0.97,bias:0},   // LS7 swap (see the gearboxes)
-  {name:'Corvette',cn:'yellow',m:VETTE,col:[240,196,24],vmax:180,acc:10.9,skill:0.97,bias:-.6},
-  {name:'Mustang',cn:'blue',m:STANG,col:[30,72,178],vmax:145,acc:10.7,skill:0.98,bias:.5},
+  {name:'Fiero V8',cn:'bright red',m:FIERO,col:[200,16,46],vmax:196,acc:10.5,skill:0.97,bias:0},   // LS7 swap (see the gearboxes)
+  {name:'Corvette',cn:'competition yellow',m:VETTE,col:[240,196,24],vmax:180,acc:10.9,skill:0.97,bias:-.6},
+  {name:'Mustang',cn:'ultra blue',m:STANG,col:[27,85,146],vmax:145,acc:10.7,skill:0.98,bias:.5},
   {name:'RX-8',cn:'stormy blue',m:RX8,col:[104,128,152],vmax:145,acc:10.7,skill:0.97,bias:-.2},
   {name:'300ZX',cn:'bronze',m:ZXM,col:[150,96,52],vmax:148,acc:10.4,skill:0.97,bias:-.3},
   {name:'Miata',cn:'mariner blue',m:MIATA,col:[26,62,146],vmax:117,acc:10.6,skill:0.98,bias:.3},
-  {name:'SLK',cn:'silver',m:SLKM,col:[184,188,194],vmax:173,acc:10.1,skill:0.99,bias:0},
-  {name:'Fiero',cn:'light blue',m:FIERO,col:[92,150,214],vmax:125,acc:10.5,skill:0.97,bias:.4},
-  {name:'Corvette',cn:'white',m:VETTE,col:[236,236,230],vmax:180,acc:10.9,skill:0.97,bias:.6},
+  {name:'SLK',cn:'brilliant silver',m:SLKM,col:[184,188,194],vmax:173,acc:10.1,skill:0.99,bias:0},
+  {name:'Fiero',cn:'bright blue metallic',m:FIERO,col:[44,92,170],vmax:125,acc:10.5,skill:0.97,bias:.4},
+  {name:'Corvette',cn:'arctic white',m:VETTE,col:[236,236,230],vmax:180,acc:10.9,skill:0.97,bias:.6},
   {name:'RX-8',cn:'copper red',m:RX8,col:[142,54,36],vmax:145,acc:10.7,skill:0.97,bias:.4},
   {name:'300ZX',cn:'teal',m:ZXM,col:[20,118,122],vmax:148,acc:10.4,skill:0.97,bias:.3},
   {name:'Mustang',cn:'black',m:STANG,col:[30,30,34],vmax:145,acc:10.7,skill:0.98,bias:-.4},
   {name:'Miata',cn:'crystal white',m:MIATA,col:[244,244,240],vmax:117,acc:10.6,skill:0.98,bias:-.3},
-  {name:'Fiero',cn:'gunmetal',m:FIERO,col:[88,92,100],vmax:125,acc:10.5,skill:0.97,bias:-.5},
-  {name:'SLK',cn:'navy',m:SLKM,col:[28,52,104],vmax:173,acc:10.1,skill:0.99,bias:.3},
+  {name:'Fiero',cn:'light gray metallic',m:FIERO,col:[146,148,152],vmax:125,acc:10.5,skill:0.97,bias:-.5},
+  {name:'SLK',cn:'capri blue',m:SLKM,col:[28,52,104],vmax:173,acc:10.1,skill:0.99,bias:.3},
   {name:'S2000',cn:'New Formula red',m:S2K,col:[196,18,30],vmax:150,acc:10.8,skill:0.97,bias:.2},
   {name:'S2000',cn:'Monte Carlo blue',m:S2K,col:[34,58,128],vmax:150,acc:10.8,skill:0.97,bias:-.2},
   {name:'3000GT',cn:'Caracas red',m:GT3K,col:[170,22,32],vmax:159,acc:10.9,skill:0.97,bias:-.4},
-  {name:'3000GT',cn:'pearl white',m:GT3K,col:[236,234,226],vmax:159,acc:10.9,skill:0.97,bias:.4},
+  {name:'3000GT',cn:'galaxy white pearl',m:GT3K,col:[236,234,226],vmax:159,acc:10.9,skill:0.97,bias:.4},
   {name:'X1/9',cn:'yellow',m:X19,col:[236,180,32],vmax:112,acc:10.2,skill:0.98,bias:.1},
-  {name:'X1/9',cn:'red',m:X19,col:[188,32,28],vmax:112,acc:10.2,skill:0.98,bias:-.1},
-  {name:'Esprit',cn:'white',m:ESPRIT,col:[238,238,232],vmax:175,acc:11.0,skill:0.97,bias:.5},
-  {name:'Esprit',cn:'racing green',m:ESPRIT,col:[22,78,50],vmax:175,acc:11.0,skill:0.97,bias:-.5},
-  {name:'Countach',cn:'giallo yellow',m:CNTCH,col:[244,200,20],vmax:182,acc:11.2,skill:0.97,bias:.3},
-  {name:'Countach',cn:'rosso red',m:CNTCH,col:[180,16,22],vmax:182,acc:11.2,skill:0.97,bias:-.3},
+  {name:'X1/9',cn:'rosso arancio',m:X19,col:[188,32,28],vmax:112,acc:10.2,skill:0.98,bias:-.1},
+  {name:'Esprit',cn:'monaco white',m:ESPRIT,col:[238,238,232],vmax:175,acc:11.0,skill:0.97,bias:.5},
+  {name:'Esprit',cn:'british racing green',m:ESPRIT,col:[22,78,50],vmax:175,acc:11.0,skill:0.97,bias:-.5},
+  {name:'Countach',cn:'giallo fly',m:CNTCH,col:[244,200,20],vmax:182,acc:11.2,skill:0.97,bias:.3},
+  {name:'Countach',cn:'rosso siviglia',m:CNTCH,col:[180,16,22],vmax:182,acc:11.2,skill:0.97,bias:-.3},
   {name:'Niro',cn:'snow white pearl',m:NIRO,col:[240,240,236],vmax:101,acc:10.3,skill:0.98,bias:.2},
   {name:'Niro',cn:'gravity blue',m:NIRO,col:[52,66,92],vmax:101,acc:10.3,skill:0.98,bias:-.2},
-  {name:'Leaf',cn:'maroon',m:LEAF,col:[104,22,34],vmax:91,acc:10.1,skill:0.98,bias:-.3},
+  {name:'Leaf',cn:'cayenne red',m:LEAF,col:[104,22,34],vmax:91,acc:10.1,skill:0.98,bias:-.3},
   {name:'Leaf',cn:'deep blue pearl',m:LEAF,col:[30,46,96],vmax:91,acc:10.1,skill:0.98,bias:.3},
   {name:'HHR',cn:'cyber gray',m:HHR,col:[78,80,86],vmax:150,acc:9.9,skill:0.98,bias:.4},
   {name:'HHR',cn:'victory red',m:HHR,col:[164,20,26],vmax:150,acc:9.9,skill:0.98,bias:-.4},
   {name:'Pantera',cn:'rosso',m:PANTERA,col:[178,22,24],vmax:158,acc:11.0,skill:0.97,bias:.2},
   {name:'Pantera',cn:'blu le mans',m:PANTERA,col:[30,64,150],vmax:158,acc:11.0,skill:0.97,bias:-.2},
   {name:'MR2',cn:'super red',m:MR2,col:[192,22,30],vmax:128,acc:10.6,skill:0.98,bias:-.1},
-  {name:'MR2',cn:'solar yellow',m:MR2,col:[240,200,34],vmax:128,acc:10.6,skill:0.98,bias:.1}];
+  {name:'MR2',cn:'solar yellow',m:MR2,col:[240,200,34],vmax:128,acc:10.6,skill:0.98,bias:.1},
+{name:'Agera RS',cn:'Arctic White',m:AGERA,col:[238,240,240],vmax:278,acc:11.3,skill:0.97,bias:.5},
+  {name:'Agera RS',cn:'Sweet Mandarine',m:AGERA,col:[244,120,24],vmax:278,acc:11.3,skill:0.97,bias:-.5},
+  {name:'Chiron',cn:'French Racing Blue',m:CHIRON,col:[36,96,186],vmax:261,acc:11,skill:0.99,bias:-.4},
+  {name:'Chiron',cn:'Atlantic Blue',m:CHIRON,col:[18,36,82],vmax:261,acc:11,skill:0.99,bias:.4},
+  {name:'Nevera',cn:'Lightning Green',m:NEVERA,col:[140,214,40],vmax:256,acc:11.1,skill:0.99,bias:.3},
+  {name:'Nevera',cn:'Squadron Black',m:NEVERA,col:[26,26,30],vmax:256,acc:11.1,skill:0.99,bias:-.3},
+  {name:'Veyron',cn:'Sprint Blue',m:VEYRON,col:[24,64,160],vmax:253,acc:10.6,skill:0.98,bias:-.6},
+  {name:'Veyron',cn:'Silver Metallic',m:VEYRON,col:[184,188,194],vmax:253,acc:10.6,skill:0.98,bias:.6},
+  {name:'McLaren F1',cn:'Creighton Brown',m:MCF1,col:[92,58,40],vmax:240,acc:10.6,skill:0.97,bias:.2},
+  {name:'McLaren F1',cn:'Genesis Dark Blue',m:MCF1,col:[24,32,64],vmax:240,acc:10.6,skill:0.97,bias:-.2},
+  {name:'Corvette ZR1',cn:'Competition Yellow Tintcoat',m:ZR1C8,col:[244,196,20],vmax:233,acc:10.8,skill:0.98,bias:-.3},
+  {name:'Corvette ZR1',cn:'Hysteria Purple Metallic',m:ZR1C8,col:[92,40,120],vmax:233,acc:10.8,skill:0.98,bias:.3},
+  {name:'EB110 SS',cn:'Blu Bugatti',m:EB110,col:[28,60,140],vmax:221,acc:10.5,skill:0.97,bias:.6},
+  {name:'EB110 SS',cn:'Grigio Chiaro Metallizzato',m:EB110,col:[178,180,184],vmax:221,acc:10.5,skill:0.97,bias:-.6},
+  {name:'P1',cn:'Volcano Yellow',m:P1,col:[230,214,30],vmax:217,acc:10.8,skill:0.99,bias:-.2},
+  {name:'P1',cn:'Volcano Orange',m:P1,col:[240,104,20],vmax:217,acc:10.8,skill:0.99,bias:.2},
+  {name:'Aventador SVJ',cn:'Rosso Efesto',m:SVJ,col:[200,20,24],vmax:217,acc:10.5,skill:0.98,bias:.4},
+  {name:'Aventador SVJ',cn:'Verde Ermes',m:SVJ,col:[104,176,96],vmax:217,acc:10.5,skill:0.98,bias:-.4},
+  {name:'XJ220',cn:'Spa Silver',m:XJ220,col:[186,190,194],vmax:212,acc:10.4,skill:0.97,bias:-.5},
+  {name:'XJ220',cn:'Le Mans Blue',m:XJ220,col:[30,56,120],vmax:212,acc:10.4,skill:0.97,bias:.5},
+  {name:'Ford GT',cn:'Liquid Blue',m:FORDGT,col:[26,94,196],vmax:216,acc:10.5,skill:0.98,bias:.1},
+  {name:'Ford GT',cn:'Triple Yellow',m:FORDGT,col:[246,200,24],vmax:216,acc:10.5,skill:0.98,bias:-.1},
+  {name:'720S',cn:'Azores',m:M720S,col:[232,92,20],vmax:212,acc:10.6,skill:0.99,bias:-.1},
+  {name:'720S',cn:'Glacier White',m:M720S,col:[236,238,236],vmax:212,acc:10.6,skill:0.99,bias:.1},
+  {name:'Corvette ZR1 C7',cn:'Sebring Orange Tintcoat',m:ZR1C7,col:[232,96,24],vmax:212,acc:10.5,skill:0.97,bias:.35},
+  {name:'Corvette ZR1 C7',cn:'Admiral Blue Metallic',m:ZR1C7,col:[28,46,100],vmax:212,acc:10.5,skill:0.97,bias:-.35},
+  {name:'812 Superfast',cn:'Rosso Settanta',m:F812,col:[168,18,26],vmax:211,acc:10.5,skill:0.97,bias:-.35},
+  {name:'812 Superfast',cn:'Giallo Modena',m:F812,col:[246,200,20],vmax:211,acc:10.5,skill:0.97,bias:.35},
+  {name:'Viper',cn:'Adrenaline Red',m:VIPER,col:[190,20,28],vmax:206,acc:10.5,skill:0.97,bias:.25},
+  {name:'Viper',cn:'Competition Blue',m:VIPER,col:[24,64,170],vmax:206,acc:10.5,skill:0.97,bias:-.25}];
 CAR_DEFS.forEach(d=>{d.cn=d.cn.replace(/(^|\s)\S/g,m=>m.toUpperCase());d.id=d.name+' · '+d.cn});   // colour names in Title Case
 const DIFF=['Easiest','Easy','Intermediate','Hard','Hardest'];
-const SET={car:'Fiero V8 · Red',opp:14,diff:0,laps:5,input:'kb',phys:'arcade',units:'mph'};
+const SET={car:'Fiero V8 · Bright Red',opp:14,diff:0,laps:5,input:'kb',phys:'arcade',units:'mph',field:'class'};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('vgp-setup')||'{}'))}catch(e){}
-if(String(SET.car).toLowerCase()==='fiero · red')SET.car='Fiero V8 · Red';   // the red Fiero became the Fiero V8: an old saved choice follows it
-{const m=CAR_DEFS.find(d=>d.id.toLowerCase()===String(SET.car).toLowerCase());SET.car=m?m.id:'Fiero V8 · Red'}SET.opp=clamp(SET.opp|0,0,14);SET.diff=clamp(SET.diff|0,0,4);SET.laps=clamp(SET.laps|0||5,1,25);if(SET.input!=='pad')SET.input='kb';if(!['arcade','simcade','sim'].includes(SET.phys))SET.phys='arcade';if(SET.units!=='kph')SET.units='mph';
+if(String(SET.car).toLowerCase()==='fiero · red')SET.car='Fiero V8 · Bright Red';   // the red Fiero became the Fiero V8: an old saved choice follows it
+{const CAR_ALIAS={'fiero v8 · red':'Fiero V8 · Bright Red','corvette · yellow':'Corvette · Competition Yellow','mustang · blue':'Mustang · Ultra Blue',
+  'slk · silver':'SLK · Brilliant Silver','fiero · light blue':'Fiero · Bright Blue Metallic','corvette · white':'Corvette · Arctic White',
+  'fiero · gunmetal':'Fiero · Light Gray Metallic','slk · navy':'SLK · Capri Blue','3000gt · pearl white':'3000GT · Galaxy White Pearl',
+  'x1/9 · red':'X1/9 · Rosso Arancio','esprit · white':'Esprit · Monaco White','esprit · racing green':'Esprit · British Racing Green',
+  'countach · giallo yellow':'Countach · Giallo Fly','countach · rosso red':'Countach · Rosso Siviglia','leaf · maroon':'Leaf · Cayenne Red'};
+  const a=CAR_ALIAS[String(SET.car).toLowerCase()];if(a)SET.car=a}   // liveries renamed to factory paint names: old saved choices follow them
+{const m=CAR_DEFS.find(d=>d.id.toLowerCase()===String(SET.car).toLowerCase());SET.car=m?m.id:'Fiero V8 · Bright Red'}SET.opp=clamp(SET.opp|0,0,14);SET.diff=clamp(SET.diff|0,0,4);SET.laps=clamp(SET.laps|0||5,1,25);if(SET.input!=='pad')SET.input='kb';if(!['arcade','simcade','sim'].includes(SET.phys))SET.phys='arcade';if(SET.units!=='kph')SET.units='mph';if(SET.field!=='open')SET.field='class';
 // Speed units (display only: the physics stays in metres and seconds). Track lengths follow along, miles or kilometres.
 const KPH=()=>SET.units==='kph',spdLab=()=>KPH()?'KPH':'MPH';
 const spdU=mph=>KPH()?mph*1.609344:mph;                         // a speed in mph, in the units shown
@@ -1367,7 +2072,7 @@ const cam={x:0,y:0,z:0,h:0},CAM=cam;
 const keys={up:0,down:0,left:0,right:0};
 let RACE_LAPS=SET.laps;let finished=false,raceT=0;
 let running=false,paused=false,lapT=0,lapN=0,lapProg=0,armed=false,lastLap=null,best=null,ww=0,msgT=0,countdown=0,racing=false,autopilot=false;
-let LINE,VL;
+let LINE,VL,LINE_A,LINE_T;
 
 const MESH=new Map();
 function buildCars(say){
@@ -1386,8 +2091,20 @@ function buildCars(say){
 // the AI corners a matching touch faster (corner speed goes with the square root of grip)
 const slowGrip=vmax=>1+.06*clamp((220-vmax)/72,0,1);
 const showUnit=()=>{const d=CAR_DEFS.find(d=>d.id===SET.car);$('unit').textContent=spdLab()+' · max '+Math.round(spdU(d.vmax))};
+/* Classes (GitHub #11): each model's pace = its flying-lap time against the median car, averaged over Road America,
+   Laguna Seca, Monza and Lime Rock in Simcade (%, negative = faster). A Gaussian mixture of 3, 4 and 5 groups, with a
+   floor on each group's spread, fits best with 3 (lowest BIC); the cuts fall at -3.6% and +13%. S is the fastest; X is
+   kept free for a future, faster class. */
+const CAR_CLASS={'Nevera':['S',-18.0],'Agera RS':['S',-14.7],'P1':['S',-13.9],'Corvette ZR1':['S',-13.2],'Chiron':['S',-12.8],'Aventador SVJ':['S',-12.3],'Ford GT':['S',-11.5],'Veyron':['S',-11.0],'720S':['S',-10.6],'Corvette ZR1 C7':['S',-9.1],'812 Superfast':['S',-8.8],'Viper':['S',-8.2],'EB110 SS':['S',-6.3],'McLaren F1':['S',-4.4],'XJ220':['S',-4.3],'SLK':['A',-1.9],'Corvette':['A',0.0],'Countach':['A',0.6],'Esprit':['A',0.8],'Fiero V8':['A',1.4],'Pantera':['A',3.9],'3000GT':['A',4.7],'S2000':['A',5.4],'HHR':['A',6.1],'Mustang':['A',7.4],'RX-8':['A',7.7],'300ZX':['A',10.8],'MR2':['A',11.1],'Miata':['B',14.8],'Fiero':['B',15.5],'Niro':['B',17.3],'X1/9':['B',20.6],'Leaf':['B',21.4]};
+const classOf=d=>(CAR_CLASS[d.name]||['A',0])[0],paceOf=d=>(CAR_CLASS[d.name]||['A',0])[1];
+// the grid's opponents: by default the player's own class; a class with too few cars is filled with the outside cars
+// nearest in pace (B class has five models), so a full grid never mixes a Leaf with a Chiron
+function fieldPool(mine){const others=CAR_DEFS.filter(d=>d!==mine);if(SET.field==='open')return others;
+  const same=others.filter(d=>classOf(d)===classOf(mine));if(same.length>=SET.opp)return same;
+  const near=others.filter(d=>classOf(d)!==classOf(mine)).sort((a,b)=>Math.abs(paceOf(a)-paceOf(mine))-Math.abs(paceOf(b)-paceOf(mine)));
+  return same.concat(near.slice(0,SET.opp-same.length))}
 function setupField(){PHYS_NOW=physMode();buildVL();
-  const mine=CAR_DEFS.find(d=>d.id===SET.car),pool=CAR_DEFS.filter(d=>d!==mine);
+  const mine=CAR_DEFS.find(d=>d.id===SET.car),pool=fieldPool(mine);
   for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
   const f=1+.07*SET.diff,mk=(d,me)=>{const c=mkCar(Object.assign({},d,{model:d.name,name:me?'You · '+d.name:d.id,sw:css3(d.col),player:me}));
     const k=me?1:f;Object.assign(c,MESH.get(d.id));physSetup(c,d,k);c.aggr=0;
@@ -1417,12 +2134,25 @@ function buildAI(){
   // racing line: outside before a corner, inside at the apex
   const sc=new Float32Array(N),R=35;
   for(let i=0;i<N;i++){let t=0;for(let j=-R;j<=R;j++)t+=TC[(i+j+N)%N];sc[i]=t/(2*R+1)}
-  const LL=TRK.street?2.8:4.2;LINE=new Float32Array(N);for(let i=0;i<N;i++)LINE[i]=clamp(380*sc[i]-240*sc[(i+45)%N],-LL,LL);
-  buildVL()}
+  const LL=TRK.street?2.8:4.2;LINE_A=LINE=new Float32Array(N);for(let i=0;i<N;i++)LINE[i]=clamp(380*sc[i]-240*sc[(i+45)%N],-LL,LL);
+  LINE_T=minCurvLine(LL);buildVL()}
+// The tyre models' racing line: the smoothest path the track's width allows (least curvature, which is what lets a car
+// carry the most speed), as a driver uses the whole road: wide on entry, clipping the apex, wide on exit. Found by
+// repeatedly moving each point toward the curvature-free blend of its neighbours (-1 4 4 -1)/6, kept inside the
+// track, first over long stretches, then shorter ones. The Arcade line above (a fixed shape from the curvature) cuts
+// corners tighter than the centreline in places, which on the tyre models cost up to a third of the corner speed.
+function minCurvLine(LL){const e=new Float64Array(N),cx=new Float64Array(N),cy=new Float64Array(N),ds=TLEN/N;
+  for(let i=0;i<N;i++){cx[i]=Math.cos(TA[i]);cy[i]=Math.sin(TA[i])}
+  const X=j=>TX[j]+cx[j]*e[j],Y=j=>TY[j]+cy[j]*e[j];
+  for(const [sm,its] of [[40,120],[20,120],[10,80],[5,40]]){const k=Math.max(1,Math.round(sm/ds));
+    for(let it=0;it<its;it++)for(let i=0;i<N;i++){const a=(i-2*k+2*N)%N,b=(i-k+N)%N,c=(i+k)%N,d=(i+2*k)%N;
+      const tx=(4*(X(b)+X(c))-X(a)-X(d))/6,ty=(4*(Y(b)+Y(c))-Y(a)-Y(d))/6;
+      e[i]=clamp((tx-TX[i])*cx[i]+(ty-TY[i])*cy[i],-LL,LL)}}
+  return Float32Array.from(e)}
 // corner speed limits, then braking distances back up the track, for an average car under the chosen handling model
 // (each car then scales them by its own grip); the tyre models leave the CPU drivers a margin below the limit
-function buildVL(){if(!N)return;const ds=TLEN/N,dyn=dynPhys(),M=physM(),g=9.81;
-  const lat=dyn?.88*g*M.mu*(M.wear?.93:.95):31*1.15,dec=dyn?.88*g*M.mu*(M.wear?.92:.95):12.5*1.15;VL=new Float32Array(N);
+function buildVL(){if(!N)return;const ds=TLEN/N,dyn=dynPhys(),M=physM(),g=9.81;if(LINE_T&&LINE_T.length===N)LINE=dyn?LINE_T:LINE_A;
+  const lat=dyn?.88*g*M.mu*(M.wear?.93:.95):31*1.15,dec=dyn?.88*g*M.mu*(M.kx||1)*(M.wear?.96:.95):12.5*1.15;VL=new Float32Array(N);   // (kx: tyres brake harder than they corner)
   // (the racing line uses the track's width, so its corners are wider than the centreline's: about 25% counted with the
   // driving aids, 12% without them)
   // On the tyre models corner speeds come from the racing line's own curvature: it cuts most corners, but not a long
@@ -1483,7 +2213,26 @@ function flash(t){const m=$('msg');m.textContent=t;m.style.display='block';msgT=
 const fmt=t=>t==null?'–':`${(t/60)|0}:${(t%60).toFixed(3).padStart(6,'0')}`;
 
 /* ---------- Physics, shared by every car ---------- */
-const solidAt=(x,y)=>(x<3||y<3||x>=MAP-3||y>=MAP-3)?1:SOLID[(y|0)*MAP+(x|0)];
+const solidAt=(x,y)=>{if(x<3||y<3||x>=MAP-3||y>=MAP-3)return 1;const o=(y|0)*MAP+(x|0),v=SOLID[o];return v===2?wallSolid(o,x,y):v};
+// the wall beside the track at centreline point i on this side (side >0: right), if any: its inner face's distance from the
+// centreline (0: no wall), with its height above the track (WFH), thickness (WFT) and colour (WFC)
+let WFH=0,WFT=0,WFC=0,DS=1;
+function wallFace(i,side){
+  if(TRK.street){WFH=1.1;WFT=1.6;WFC=0xffc6ccce;return HALF}
+  if(TRK.oval&&side>0){WFH=1.25;WFT=1.6;WFC=0xffced4d6;return HALF}
+  if(PITS[i]&&side*PITS[i]>0){WFH=1.1;WFT=1.4;WFC=0xffccd2d4;return HALF+3.2}
+  return 0}
+// distance from the centreline (side >0: right), blended between the two nearest centreline points so it runs smoothly
+// from one map cell to the next
+function trackSide(i,x,y){const dx=x-TX[i],dy=y-TY[i],al=dx*SA[i]-dy*CA[i],j=al>=0?(i+1)%N:(i-1+N)%N,f=Math.min(1,(al<0?-al:al)/DS),s0=dx*CA[i]+dy*SA[i];
+  return s0+((x-TX[j])*CA[j]+(y-TY[j])*SA[j]-s0)*f}
+function wallSolid(o,x,y){const i=NIDX[o],sd=trackSide(i,x,y),wf=wallFace(i,sd);if(!wf)return 0;const a=(sd<0?-sd:sd)-wf;return a>=0&&a<WFT?1:0}
+// how far the car's outline reaches into a trackside wall, and the wall's normal there (toward the track); null if not touching one
+function wallDepth(c,x,y,h){const fx=Math.sin(h),fy=-Math.cos(h),rx=Math.cos(h),ry=Math.sin(h),L=c.m.L/2-.12,W=c.m.half-.1;let dm=0,n=null;
+  for(const u of[L,L*.5,0,-L*.5,-L])for(const s of[-W,-W*.5,0,W*.5,W]){const px=x+fx*u+rx*s,py=y+fy*u+ry*s,o=cell(px,py);if(o<0||SOLID[o]!==2)continue;
+    const i=NIDX[o],sd=trackSide(i,px,py),wf=wallFace(i,sd);if(!wf)continue;const a=(sd<0?-sd:sd)-wf;
+    if(a>dm&&a<WFT){dm=a;n=sd>0?[-CA[i],-SA[i]]:[CA[i],SA[i]]}}
+  return n?[dm,n[0],n[1]]:null}
 // test the car's outline (corners, sides, nose) against the obstacle map; returns the contact point or null
 function hitsWall(c,x,y,h){const fx=Math.sin(h),fy=-Math.cos(h),rx=Math.cos(h),ry=Math.sin(h),L=c.m.L/2-.12,W=c.m.half-.1;
   for(const u of[L,L*.5,0,-L*.5,-L])for(const s of[-W,-W*.5,0,W*.5,W]){
@@ -1506,6 +2255,8 @@ function resolveWall(c,nx,ny){
   if(into<.9){const tx=fx+n[0]*into,ty=fy+n[1]*into;let th=Math.atan2(tx*sg,-ty*sg)-c.h;th=Math.atan2(Math.sin(th),Math.cos(th));
     c.h+=th*(into<.5?1:.35+into*.6)}                                             // glancing: line the car up with the wall
   const mx=nx-c.x,my=ny-c.y,dp=Math.min(0,mx*n[0]+my*n[1]),tx2=mx-n[0]*dp,ty2=my-n[1]*dp;
+  {const sx=c.x+tx2,sy=c.y+ty2,wd=wallDepth(c,sx,sy,c.h);                       // a trackside wall is a plane: slide along it, just clear of its face
+    if(wd){const qx=sx+wd[1]*(wd[0]+.02),qy=sy+wd[2]*(wd[0]+.02);if(!hitsWall(c,qx,qy,c.h)){c.x=qx;c.y=qy;c.wallT=.3;return}}}
   for(const push of[.04,.12,.25]){const sx=c.x+tx2+n[0]*push,sy=c.y+ty2+n[1]*push;
     if(!hitsWall(c,sx,sy,c.h)&&!solidAt((c.x+sx)/2,(c.y+sy)/2)&&!solidAt(sx,sy)){c.x=sx;c.y=sy;c.wallT=.3;return}}
   for(let k=0;k<8&&hitsWall(c,c.x,c.y,c.h);k++){const qx=c.x+n[0]*.06,qy=c.y+n[1]*.06;if(solidAt(qx,qy))break;c.x=qx;c.y=qy}   // ease off, never through
@@ -1562,19 +2313,24 @@ function stepArcade(c,inp,dt,grip,slope,latS,surf){
 const slideK=a=>1-.35*clamp((Math.abs(a)-.2)/.4,0,1);
 function stepTyres(c,inp,dt,grip,slope,latS){
   const M=physM(),n=4,h=dt/n,g=9.81,L=c.wb,a=L*(1-c.fr),b=L*c.fr;
-  const thr=inp.up||0,brk=inp.down||0,ai=!c.player;
+  const thr=inp.up||0,brk=inp.down||0,ai=!c.player||autopilot||finished;   // the autopilot drives your car as a CPU driver would
   const absOn=ai||M.abs===1||(M.abs===-1&&c.abs),tcOn=ai||M.tc;
-  const B=Math.tan(Math.PI/(2*M.C))/.10,df=c.dr==='F'?1:c.dr==='A'?.4:0;
+  const B=Math.tan(Math.PI/(2*M.C))/.10,df=c.dr==='F'?1:c.dr==='A'?.4:0,kx=M.kx||1;
   let u=c.v,w=c.w||0,r=c.r||0,sq=0;
   for(let st=0;st<n;st++){
     const m=carMass(c),Iz=m*a*b*1.15;
     const mu=c.latg*M.mu*grip*(1-.15*c.wear)*wetGrip()*airGrip(c);
-    const dmax=.6/(1+Math.abs(u)/10),beta=Math.abs(u)>3?Math.atan2(w,Math.abs(u)):0;
+    const dmax=.6/(1+Math.abs(u)/10)*(ai?1:1-(M.ss||0)*clamp((Math.abs(u)-10)/25,0,1)),beta=Math.abs(u)>3?Math.atan2(w,Math.abs(u)):0;
     // the front wheels: the stick turns them (less lock at speed); the steering's self-aligning pull (caster) swings them
     // part of the way into a slide, as a loose grip on a real wheel lets it, but that pull fades once the slide is big (the
     // tyre's pneumatic trail collapses): a mild slide is easy to catch, a big one needs quick, exact hands or is gone.
     // Steering into a slide always reaches far enough to point the wheels along it.
-    const phiF=Math.atan2(w+a*r,Math.max(Math.abs(u),.5)),csK=M.cs*clamp(1-(Math.abs(beta)-.2)/.25,0,1);
+    // Simulation (issue #7, "too touchy"): the pull only starts once the car is really sliding (cs0, 0.03-0.10 rad), so in
+    // ordinary cornering it no longer winds the wheels back as the car takes a set (which made the yaw overshoot 30-60% at
+    // 100 mph against 10-25% for real cars), and your stick turns the wheels up to 40% less at speed (ss: none below 22 mph,
+    // all of it by 78 mph), so a stick's travel spans the grip at speed the way it does in a hairpin. CPU drivers steer
+    // with their own full range.
+    const phiF=Math.atan2(w+a*r,Math.max(Math.abs(u),.5)),csK=M.cs*(M.cs0?clamp((Math.abs(beta)-M.cs0)/.07,0,1):1)*clamp(1-(Math.abs(beta)-.2)/.25,0,1);
     const delta=clamp(c.steer*(dmax+(c.steer*phiF>0?(1-csK)*Math.abs(phiF):0))+csK*beta,-.6,.6);
     const dF=m*c.ax*CGH/L*M.wt,lb=1+Math.abs(u*r)*Math.abs(latS)/g;   // a banked turn also presses the tyres down harder
     const Fzf=Math.max(.2*m*g,m*g*c.fr*lb-dF),Fzr=Math.max(.2*m*g,m*g*(1-c.fr)*lb+dF),capF=mu*Fzf,capR=mu*1.1*Fzr;   // road cars are set up to understeer: grippier rears
@@ -1583,7 +2339,7 @@ function stepTyres(c,inp,dt,grip,slope,latS){
     let Fd=0,Fbf=0,Fbr=0;
     if(u<.3&&brk>0&&!thr&&!inp.hold&&!ai)Fd=-4*m*brk;                              // only you reverse; a CPU car just waits
     else{Fd=u>=-.5?driveForce(c,Math.max(u,0),thr):(thr?15*m*thr:0);
-      const Fb=brk*1.35*mu*m*g*(u>=0?1:-1),rs=.88*Fzr/(Fzf+Fzr);Fbf=(1-rs)*Fb;Fbr=rs*Fb}
+      const Fb=brk*1.35*kx*mu*m*g*(u>=0?1:-1),rs=.88*Fzr/(Fzf+Fzr);Fbf=(1-rs)*Fb;Fbr=rs*Fb}
     // cornering forces the slip angles ask for, before braking or power take their share of the grip
     const au=Math.max(Math.abs(u),3);   // at walking pace tyres roll where they point; a tiny speed would make every turned wheel a huge slide
     const af=delta-Math.atan2(w+a*r,au),ar=-Math.atan2(w-b*r,au);
@@ -1594,13 +2350,13 @@ function stepTyres(c,inp,dt,grip,slope,latS){
     const lowK=clamp(Math.abs(u)/3,0,1),Fyf0=capF*Math.sin(M.C*Math.atan(B*af))*slideK(af)*lowK,Fyr0=capR*Math.sin(M.C*Math.atan(B*1.15*ar))*slideK(ar)*lowK;
     let Ff=Fd*df-Fbf,Fr=Fd*(1-df)-Fbr;
     // ABS and traction control hold each axle just inside what's left of its grip after cornering (never below 30%)
-    const roomF=Math.max(.3*capF,Math.sqrt(Math.max(0,capF*capF-Fyf0*Fyf0)))*.92,roomR=Math.max(.3*capR,Math.sqrt(Math.max(0,capR*capR-Fyr0*Fyr0)))*.92;
+    const roomF=kx*Math.max(.3*capF,Math.sqrt(Math.max(0,capF*capF-Fyf0*Fyf0)))*.92,roomR=kx*Math.max(.3*capR,Math.sqrt(Math.max(0,capR*capR-Fyr0*Fyr0)))*.92;
     if(absOn&&brk>0){if(-Ff>roomF&&Fbf>0)Ff=-roomF;if(-Fr>roomR&&Fbr>0)Fr=-roomR}
     if(tcOn&&Fd>0){if(Ff>roomF)Ff=roomF;if(Fr>roomR)Fr=roomR}
     // an axle asked for more than its grip slides: a locked or spinning axle keeps 88% along and 35% sideways
     let lf=1,lr=1;
-    if(Math.abs(Ff)>capF){Ff=Math.sign(Ff)*capF*.88;lf=.35;sq=1}else{const q=Ff/capF;lf=Math.sqrt(1-q*q);if(Math.abs(q)>.92)sq=Math.max(sq,(Math.abs(q)-.92)*8)}
-    if(Math.abs(Fr)>capR){Fr=Math.sign(Fr)*capR*.88;lr=.35;sq=1}else{const q=Fr/capR;lr=Math.sqrt(1-q*q);if(Math.abs(q)>.92)sq=Math.max(sq,(Math.abs(q)-.92)*8)}
+    if(Math.abs(Ff)>kx*capF){Ff=Math.sign(Ff)*kx*capF*.88;lf=.35;sq=1}else{const q=Ff/(kx*capF);lf=Math.sqrt(1-q*q);if(Math.abs(q)>.92)sq=Math.max(sq,(Math.abs(q)-.92)*8)}
+    if(Math.abs(Fr)>kx*capR){Fr=Math.sign(Fr)*kx*capR*.88;lr=.35;sq=1}else{const q=Fr/(kx*capR);lr=Math.sqrt(1-q*q);if(Math.abs(q)>.92)sq=Math.max(sq,(Math.abs(q)-.92)*8)}
     const Fyf=Fyf0*lf,Fyr=Fyr0*lr;
     sq=Math.max(sq,clamp((Math.abs(af)-.075)/.09,0,1),clamp((Math.abs(ar)-.075)/.09,0,1));
     // air (less in a tow), rolling, the surface, engine braking, the hill
@@ -1657,7 +2413,8 @@ function stepCar(c,inp,dt){
   else if(hitsWall(c,c.x,c.y,c.h)&&!solidAt(nx,ny)&&!solidAt((c.x+nx)/2,(c.y+ny)/2)){   // already brushing the wall: keep driving, ease away
     c.x=nx;c.y=ny;const h2=hitsWall(c,c.x,c.y,c.h),n=h2&&wallNormal(h2[0],h2[1]);
     if(h2){wallSpark(c,h2[0],h2[1]);if(c.sfxCD<=0&&Math.abs(c.v)>4){sfx('wallScrape',h2[0],h2[1],Math.min(.85,Math.abs(c.v)/45));c.sfxCD=.2+Math.random()*.1}}
-    if(n&&!solidAt(c.x+n[0]*.08,c.y+n[1]*.08)){c.x+=n[0]*.08;c.y+=n[1]*.08}c.v*=.998;c.wallT=.3}
+    const wd=wallDepth(c,c.x,c.y,c.h);if(wd){c.x+=wd[1]*(wd[0]+.02);c.y+=wd[2]*(wd[0]+.02)}                  // a trackside wall: back out to its face
+    else if(n&&!solidAt(c.x+n[0]*.08,c.y+n[1]*.08)){c.x+=n[0]*.08;c.y+=n[1]*.08}c.v*=.998;c.wallT=.3}
   else resolveWall(c,nx,ny);
   if(c.wallT>.25||Math.abs(c.h-h0)>.02){c.w*=.3;c.r*=.3;if(c.spinT>0){c.spinT=0;c.h=c.spinVh}}   // a wall soaks up the slide
   if(c.wallT>0)c.wallT-=dt;if(c.wallCD>0)c.wallCD-=dt;
@@ -1682,8 +2439,9 @@ function stepCar(c,inp,dt){
    angles, grip falling away past the limit, weight moving with braking and power, the friction circle shared between
    cornering and braking or power, wheelspin and lock-ups), so cars understeer, oversteer and spin. Simcade gives more
    grip, keeps less of the weight transfer and helps (ABS, traction control, a little automatic countersteer and yaw
-   damping); Simulation is the real grip, full weight transfer, ABS only on cars that had it, no other help, and tyres
-   that wear (lose grip) the harder they work. The model is one setting for every car; with keyboard controls it is
+   damping); Simulation is real track grip (each car's skidpad g x 1.2, fitted to real lap times: see PHYSICS_NOTES.md,
+   calibration), full weight transfer, ABS only on cars that had it, no other help, and tyres that wear (lose grip) the
+   harder they work. The model is one setting for every car; with keyboard controls it is
    always Arcade (on/off keys can't drive the tyre models). */
 // curb kg, hp, lb-ft, top mph, tank litres, front weight share, driven wheels, lateral g, ABS, 0-60 factor, CdA m2, limited
 const PHYS_SPEC={
@@ -1704,8 +2462,27 @@ const PHYS_SPEC={
   'Leaf':[1510,107,187,91,0,0.57,'F',0.8,1,2,0.72,1],
   'HHR':[1488,260,260,150,60.5,0.61,'F',0.86,1,1.039,0.833,0],
   'Pantera':[1488,345,361,158,85,0.41,'R',0.88,0,0.709,0.732,0],
-  'MR2':[996,138,125,128,48,0.42,'R',0.88,1,0.809,0.675,0]};
-const PHYSM={arcade:{grip:1.15},simcade:{mu:1.25,C:1.2,wt:.6,abs:1,tc:1,cs:.7,stab:1,wear:0},sim:{mu:1,C:1.35,wt:1,abs:-1,tc:0,cs:.7,stab:0,wear:1}};
+  'MR2':[996,138,125,128,48,0.42,'R',0.88,1,0.809,0.675,0],
+'Agera RS':[1395,1341,1011,277.9,82,0.44,'R',1.1,1,.341,.719,0],
+  'Chiron':[1996,1479,1180,261,100,0.43,'A',1,1,.602,.75,1],
+  'Nevera':[2300,1888,1741,256,0,0.48,'A',1.05,1,.977,.66,1],
+  'Veyron':[1888,987,922,253,100,0.45,'A',.98,1,.829,.686,0],
+  'McLaren F1':[1260,618,479,240,90,0.42,'R',.9,0,.73,.5,0],
+  'Corvette ZR1':[1738,1064,828,233,70,0.39,'R',1.1,1,.474,.917,0],
+  'EB110 SS':[1418,603,479,221,120,0.4,'A',.95,1,.76,.628,0],
+  'P1':[1490,903,664,217,70,0.42,'R',1.1,1,.506,.66,1],
+  'Aventador SVJ':[1770,759,531,217,85,0.43,'A',1.08,1,.905,.83,0],
+  'XJ220':[1470,542,475,212,90,0.43,'R',.95,0,.779,.62,0],
+  'Ford GT':[1521,647,550,216,57.5,0.43,'R',1.11,1,.685,.723,0],
+  '720S':[1419,710,568,212,72,0.42,'R',1.04,1,.548,.84,0],
+  'Corvette ZR1 C7':[1615,755,715,212,70,0.51,'R',1.05,1,.801,.897,0],
+  '812 Superfast':[1744,789,529,211,92,0.47,'R',1.02,1,.776,.931,0],
+  'Viper':[1536,645,600,206,60.6,0.496,'R',1.06,1,.741,.832,0]};
+// kx: a tyre grips harder along its length (braking, power) than sideways; published braking (60/70-0 mph) of these cars
+// averages about 1.15 x their skidpad g. Simulation's mu 1.2: a skidpad figure (300 ft circle, ~40 mph, street tyres
+// barely warm) understates the grip on a track; with 1.2 the cars' best possible laps bracket real road-test lap times
+// within about 3% (see PHYSICS_NOTES.md, calibration, issue #7)
+const PHYSM={arcade:{grip:1.15},simcade:{mu:1.25,C:1.2,wt:.6,abs:1,tc:1,cs:.7,stab:1,wear:0,kx:1.15},sim:{mu:1.2,C:1.35,wt:1,abs:-1,tc:0,cs:.7,cs0:.03,ss:.4,stab:0,wear:1,kx:1.15}};
 const RHO=1.2,CRR=.013,DRV_ETA=.85,BSFC=.30/3.6e6,FUEL_KG=.745,CGH=.5;
 // the model chosen in the menu takes effect when the field is set up for a race (not in the middle of one)
 let PHYS_NOW='arcade';
@@ -1762,7 +2539,22 @@ const GEARBOX={
   'Leaf':{g:[8.1938],fd:1,rw:.306,red:10390,np:0,nt:0,st:0,ev:1},                                  // one reduction; motor top speed 10,390 rpm
   'HHR':{g:[3.38,1.76,1.18,.89,.70],fd:4.05,rw:.320,red:6300,np:5300,nt:2000,st:.2},               // F35, 225/45R18
   'Pantera':{g:[2.23,1.47,1.04,.85,.70],fd:4.22,rw:.333,red:6000,np:5600,nt:4000,st:.2},           // ZF 5DS-25
-  'MR2':{g:[3.166,1.904,1.392,1.031,.815],fd:4.312,rw:.284,red:6800,np:6400,nt:4400,st:.2}};
+  'MR2':{g:[3.166,1.904,1.392,1.031,.815],fd:4.312,rw:.284,red:6800,np:6400,nt:4400,st:.2},
+'Agera RS':{g:[3.13,2.1,1.52,1.17,.94,.78,.68],fd:3.364,rw:.3468,red:8250,np:7800,nt:4100,st:0},   // CIMA 7-speed dual-clutch, 345/30R20
+  'Chiron':{g:[10,6,4.5,3.45,2.8,2.35,2.14],fd:.95,rw:.3448,red:6750,np:6700,nt:2000,st:0},   // Ricardo 7-speed dual-clutch (overall ratios over a .95 final), 355/25R21
+  'Nevera':{g:[5.75],fd:1,rw:.3504,red:17934,np:0,nt:0,st:0,ev:1,kwh:120},   // single-speed reductions (rear 5.75), motor top speed for 412 km/h, 315/30R21*
+  'Veyron':{g:[2.25,1.61,1.19,.92,.75,.62,.55],fd:3.643,rw:.3443,red:6500,np:6000,nt:2200,st:0},   // Ricardo 7-speed dual-clutch, PAX 365/710 R540 rear
+  'McLaren F1':{g:[3.23,2.19,1.71,1.39,1.16,.93],fd:2.914,rw:.3469,red:8300,np:7400,nt:5600,st:.2},   // 6-speed transverse manual; 2.914 = effective final drive (Autocar mph/1000 rpm); 8300 rpm = record rev limit (stock 7500), 315/45ZR17
+  'Corvette ZR1':{g:[2.91,1.76,1.22,.88,.65,.51,.4,.33],fd:5.56,rw:.3424,red:8000,np:7000,nt:6000,st:0},   // Tremec 8-speed dual-clutch, 345/25ZR21
+  'EB110 SS':{g:[3,2,1.48,1.17,.97,.84],fd:3.18,rw:.3163,red:8500,np:8250,nt:4200,st:.2},   // 6-speed manual (ratios estimated, 3.18 final), 325/30ZR18
+  'P1':{g:[3.98,2.61,1.9,1.48,1.16,.91,.69],fd:3.31,rw:.338,red:7700,np:7500,nt:4000,st:0},   // Graziano 7-speed dual-clutch (V8 final 3.31), 315/30R20
+  'Aventador SVJ':{g:[3.91,2.44,1.81,1.46,1.19,.97,.89],fd:2.86,rw:.3448,red:8800,np:8500,nt:6750,st:.05},   // ISR 7-speed single-clutch automated manual (50 ms shifts), 355/25ZR21
+  'XJ220':{g:[3,1.95,1.42,1.09,.85],fd:3.364,rw:.3494,red:7400,np:7200,nt:4500,st:.2},   // 5-speed manual, 345/35ZR18 at its unloaded radius (growth at 200+ mph; see report)
+  'Ford GT':{g:[3.397,2.186,1.626,1.285,1.029,.839,.634],fd:3.667,rw:.341,red:7000,np:6250,nt:5900,st:0},   // Getrag 7DCL750 7-speed dual-clutch, 325/30R20
+  '720S':{g:[3.98,2.61,1.91,1.48,1.16,.91,.69],fd:3.3,rw:.3351,red:8350,np:7500,nt:5500,st:0},   // Graziano 7-speed dual-clutch, 305/30R20
+  'Corvette ZR1 C7':{g:[2.29,1.61,1.21,1,.82,.68,.45],fd:3.42,rw:.3276,red:6500,np:6300,nt:4400,st:.2},   // Tremec TR-6070 7-speed manual, 335/25ZR20
+  '812 Superfast':{g:[3.08,2.19,1.63,1.29,1.03,.84,.69],fd:4.37,rw:.3533,red:8800,np:8500,nt:7000,st:0},   // Magna/Getrag 7DCL750 7-speed dual-clutch, 315/35ZR20
+  'Viper':{g:[2.26,1.58,1.19,1,.77,.63],fd:3.55,rw:.3374,red:6400,np:6200,nt:5000,st:.2}};   // Tremec TR-6060 6-speed manual, 355/30ZR19
 // engine (or motor) rpm at road speed v in gear k
 const rpmAt=(c,v,k)=>Math.abs(v)/c.rw*c.gb.g[k]*c.gb.fd*30/Math.PI;
 // crank torque, N·m, at n rpm: about two thirds of the peak at idle, full by the peak-torque rpm, never more than the
@@ -1791,14 +2583,14 @@ function gearbox(c,thr,dt){const s=c.gb,v=Math.abs(c.v);if(c.shT>0)c.shT-=dt;
 
 // fuel (or charge) used for the power actually put down; a car never runs dry (no pit stops), it stops at a 4% reserve
 function burn(c,F,v,dt){const W=Math.max(0,F*v)/DRV_ETA*dt;
-  if(c.ev)c.soc=Math.max(0,c.soc-W/.9/(24*3.6e6));else c.fuel=Math.max(c.fuelMax*.04,c.fuel-W*BSFC)}
+  if(c.ev)c.soc=Math.max(0,c.soc-W/.9/((c.gb.kwh||24)*3.6e6));else c.fuel=Math.max(c.fuelMax*.04,c.fuel-W*BSFC)}
 
 /* ---------- Breakdowns: each CPU car has a 2% chance per race of a random mechanical failure. Your car never gets those,
    but it can still break down from something that happens to it (breakDown(car,why), e.g. a blown engine): the engine
    dies, you coast and steer to a stop, and the race ends for you as a retirement ---------- */
 let BD_P=.02;const SMOKE=[];
 // where each car's engine sits (metres forward of the car's centre): front-engined vs mid-engined
-const ENGU=new Map([[FIERO,-1.05],[VETTE,1.35],[STANG,1.35],[SLKM,1.2],[ZXM,1.25],[MIATA,1.15],[RX8,1.25],[S2K,1.2],[GT3K,1.3],[X19,-1.0],[ESPRIT,-1.15],[CNTCH,-1.0],[NIRO,1.45],[LEAF,1.45],[HHR,1.5],[PANTERA,-1.05],[MR2,-.9]]);
+const ENGU=new Map([[FIERO,-1.05],[VETTE,1.35],[STANG,1.35],[SLKM,1.2],[ZXM,1.25],[MIATA,1.15],[RX8,1.25],[S2K,1.2],[GT3K,1.3],[X19,-1.0],[ESPRIT,-1.15],[CNTCH,-1.0],[NIRO,1.45],[LEAF,1.45],[HHR,1.5],[PANTERA,-1.05],[MR2,-.9],[AGERA,-1.0],[CHIRON,-1.05],[NEVERA,-1.1],[VEYRON,-1.05],[MCF1,-1.0],[ZR1C8,-0.75],[EB110,-0.7],[P1,-0.75],[SVJ,-0.7],[XJ220,-0.6],[FORDGT,-1.05],[M720S,-1.1],[ZR1C7,1.2],[F812,1.15],[VIPER,1.1]]);
 function breakDown(c,why){
   if(c.broken)return;c.broken=true;c.bdWhy=why||'mechanical failure';c.outT=0;const i=c.idx,my=latOf(c,i),ds=TLEN/N;
   const offs=TRK.street?HALF+4.5:HALF+9;
@@ -1848,6 +2640,14 @@ function sprayStep(dt){if(WX.wet<.04){SPRAY.length=0;return}const sw=clamp(WX.we
   let n=0;for(const p of SPRAY){p.t+=dt;if(p.t>=p.life)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-dt*2.5;p.vy*=1-dt*2.5;p.vz*=1-dt*1.5;SPRAY[n++]=p}
   SPRAY.length=n}
 function smokeStep(dt){sprayStep(dt);
+  // a big nose hit cracks the radiator: a thin trail of steam from the front, which also tells you from the chase
+  // camera (that sees only your car's tail) that your nose is smashed
+  for(const c of cars){if(!c.dents||!c.dents.some(d=>d.zone===0&&d.lvl>1))continue;
+    c.steamT=(c.steamT||0)+dt*14;
+    while(c.steamT>1){c.steamT--;if(SMOKE.length>700)break;
+      const u=c.m.L/2-.35,fx=Math.sin(c.h),fy=-Math.cos(c.h),sv=(Math.random()-.5)*c.m.half;
+      SMOKE.push({x:c.x+fx*u+Math.cos(c.h)*sv,y:c.y+fy*u+Math.sin(c.h)*sv,z:c.z+c.m.H*.6,
+        vx:fx*c.v*.92+(Math.random()-.5)*.4,vy:fy*c.v*.92+(Math.random()-.5)*.4,vz:.7+Math.random()*.5,t:0,life:.8+Math.random()*.5,g:215+Math.random()*30|0,a:.2,s0:.1,gr:.45})}}
   for(const c of cars){if(!c.broken)continue;
     c.smokeT=(c.smokeT||0)+dt*(c.parked?16:28);
     while(c.smokeT>1){c.smokeT--;if(SMOKE.length>700)break;
@@ -1884,7 +2684,7 @@ function aiInput(c,dt){
   c.latT+=clamp(want-c.latT,-dt*4,dt*4);
   const tx=TX[j]+Math.cos(TA[j])*c.latT,ty=TY[j]+Math.sin(TA[j])*c.latT;
   let err=Math.atan2(tx-c.x,-(ty-c.y))-c.h;err=Math.atan2(Math.sin(err),Math.cos(err));
-  let vt=1e9;const look=dynPhys()?10+Math.round(Math.abs(v)*.6/ds):10;for(let q=0;q<look;q++)vt=Math.min(vt,VL[(i+q)%N]);
+  let vt=1e9;const look=dynPhys()?10+Math.round(Math.abs(v)*.3/ds):10;for(let q=0;q<look;q++)vt=Math.min(vt,VL[(i+q)%N]);   // 0.3 s ahead (the braking curve already allows the stopping distance)
   vt=Math.min(vt*(c.skill+chase*.03)*c.f,limit,vCap(c),vRed(c)*.99);   // a driver never over-revs
   if(off)vt=Math.min(vt,22);
   if(Math.abs(err)>.6)vt=Math.min(vt,14);
@@ -1903,9 +2703,13 @@ function aiInput(c,dt){
     // how much of the cornering grip is in use: near the limit, ease off the brake (no trail braking into a spin) and the
     // throttle, running a little wide rather than losing the rear
     const bk=Math.abs(Math.tan(TB[i]||0)),gmu=c.latg*physM().mu*wetGrip();
-    const use=Math.abs(v*(c.r||0))/(9.81*(gmu+bk)/Math.max(.5,1-gmu*bk));            // banking adds to the grip available
+    // (power moves weight off the front tyres, which then turn the car less: count that against the grip)
+    const unl=Math.max(.5,1-Math.max(0,c.ax||0)*CGH/(c.wb*9.81*c.fr)*physM().wt);
+    const use=Math.abs(v*(c.r||0))/(9.81*(gmu+bk)/Math.max(.5,1-gmu*bk)*unl);            // banking adds to the grip available
     // braking shares the tyres with cornering (the friction circle): brake no harder than the grip left over allows
-    down=Math.min(down,.68*Math.sqrt(Math.max(.04,1-use*use)));if(use>.95)up=Math.min(up,.6);
+    down=Math.min(down,.78*Math.sqrt(Math.max(.04,1-use*use)));if(use>.95)up=Math.min(up,.6);
+    // running out of road on the outside of a corner: ease off so the front tyres can turn the car back in
+    if(my*(c.r||0)<0&&Math.abs(my)>lim+.5)up=Math.min(up,.25);
     if(Math.abs(beta)>.3){up=0;down=Math.max(down,.25)}else if(Math.abs(beta)>.12)up*=.5}
   return{up,down,steer,an:dynPhys()}}
 // The CPU drivers use the pedals the way a person with analog pedals would: over the target speed they brake in proportion
@@ -1984,7 +2788,7 @@ function update(dt){simT+=dt;
 
 /* ---------- Renderer (voxel-space terrain + projected car voxels) ---------- */
 const view=$('view'),ctx=view.getContext('2d'),CTX=ctx;
-let W=480,H=270,img,buf,ybuf,SKY,ZB,VEIL,VLO,VHI,vy0=0,vy1=-1;   // ZB: depth of the terrain at each pixel (used to hide cars behind trees and buildings)
+let W=480,H=270,img,buf,ybuf,SKY,ZB,VEIL,VLO,VHI,vy0=0,vy1=-1,RF=new Uint8Array(0);   // ZB: depth of the terrain at each pixel (used to hide cars behind trees and buildings)
 let FOGC=rgb(196,220,232);let OUTC=rgb(86,128,62),OUTH=-14;
 const RES=[540,468,405,360,315,270,234,200];let resI=0,emaMs=8,goodT=0,holdT=0,upT=0;
 function resize(){sceneVer++;H=RES[resI];W=clamp(Math.round(H*innerWidth/Math.max(1,innerHeight)),H*1.1|0,H*8/3|0);view.width=W;view.height=H;
@@ -2163,10 +2967,10 @@ function wetTar(v,px,py){const pd=texB(ATEX,10,1023,px*.6,py*.6),pud=pd>18?Math.
   return(0xff000000|((b0+(203-b0)*k|0)<<16)|((g0+(200-g0)*k|0)<<8)|(r0+(196-r0)*k|0))>>>0}
 function trackZone(x,y){if(x<1||y<1||x>=MAP-2||y>=MAP-2)return 9;const i=NIDX[(y|0)*MAP+(x|0)];if(i===65535)return 9;if(i<3||i>N-3)return 8;
   const d=Math.abs((x-TX[i])*CA[i]+(y-TY[i])*SA[i]);return d<HALF-.7?0:d<HALF+.05?(d>HALF-.6&&d<HALF-.05?1:4):CURB[i]&&d<HALF+1.8?2:3}
-function trackLook(o,px,py){PREF=0;
+function trackLook(o,px,py){PREF=0;PWT=0;
   const i=NIDX[o];if(i===65535)return false;
   const ca=CA[i],sa=SA[i],dx=px-TX[i],dy=py-TY[i];
-  const along=dx*sa-dy*ca,side=dx*ca+dy*sa,d=side<0?-side:side;if(d>=BANDR)return false;
+  const along=dx*sa-dy*ca,side=dx*ca+dy*sa,d=side<0?-side:side;if(d>=BANDR)return false;PSI=i;PSS=side;
   const i2=along>=0?(i+1)%N:(i-1+N)%N,f=along<0?(-along>1?1:-along):(along>1?1:along),q=HALF-6;
   const tz=TH[i]+(TH[i2]-TH[i])*f+(side>HALF?HALF:side<-HALF?-HALF:side)*TBT[i];
   const gx=(px*4)|0,gy=(py*4)|0,n=(((gx*73856093)^(gy*19349663))>>>0)%997/997;
@@ -2184,7 +2988,7 @@ function trackLook(o,px,py){PREF=0;
   else{const st=((((px+py)|0)>>3)&1)*8;or=GRASS[0]+n*8+st;og=GRASS[1]+n*12+st;ob=GRASS[2]+n*6}
   if(d>=HALF){
     if(wall&&(TRK.street?d<HALF+1.6:true)&&(d>=HALF+(TRK.street||TRK.oval?0:3.2+q))&&!(PITS[i]&&side*PITS[i]>0&&d<9.2+q)){
-      if(TRK.street&&d>=HALF+1.6)return false;h=tz+wall;const e=d<HALF+.1||(!TRK.street&&!TRK.oval&&d<9.3+q)?.86:1;r=or*e;g=og*e;b=ob*e}
+      if(TRK.street&&d>=HALF+1.6)return false;h=tz+wall;r=or;g=og;b=ob;PWT=1}              // its top: the face is drawn by render, exactly
     else{r=or;g=og;b=ob;const t=1-sstep(d-HALF);if(t>0){r+=(234-r)*t;g+=(234-g)*t;b+=(234-b)*t}}}   // soft outer edge of the white line
   else if(i<2||i>N-2){const w=(((along*1.5+100)|0)+((side*1.5+100)|0))&1;r=g=b=w?240:25}
   else{const v=asphalt(px,py,side,i);if(RAIN){const w=wetMix(v,px,py);r=w&255;g=(w>>8)&255;b=(w>>16)&255}else{r=v;g=v+2;b=v+5}
@@ -2192,12 +2996,37 @@ function trackLook(o,px,py){PREF=0;
   PREF=h===tz&&(d>HALF-2.2&&d<HALF+2.6||i<3||i>N-3)?1:0;                                  // lines, kerbs, the start line
   PH=h;PC=(0xff000000|((b<0?0:b>255?255:b|0)<<16)|((g<0?0:g>255?255:g|0)<<8)|(r<0?0:r>255?255:r|0))>>>0;return true}
 
+// A ray in column i stepped from depth zp to (px,py) at depth z (tk/ts: its centreline point and side if it is on the
+// track, tk -1 if not). If the last sample lay before a wall's face (or on its top) and this one beyond it, the face (and,
+// when the step went right over the wall, its top) is drawn exactly where the ray crosses it.
+// Returns where this sample lies (0: beyond any wall, 1: before a wall's face, 2: on its top), +4 if it drew anything.
+function wallCross(i,tk,ts,px,py,z,zp,dz,F,hor,cz,stp){
+  let ci=tk,cs=ts,r=0;
+  if(ci<0){if(px<1||py<1||px>=MAP-2||py>=MAP-2)return 0;ci=NIDX[(py|0)*MAP+(px|0)];if(ci===65535)return 0;cs=(px-TX[ci])*CA[ci]+(py-TY[ci])*SA[ci]}
+  const sg=cs<0?-1:1,dn=cs*sg,wf=wallFace(ci,cs);
+  if(dn<HALF||wf&&dn<wf)return 1;
+  if(!wf)return 0;
+  const k=zp/z,qx=cam.x+(px-cam.x)*k,qy=cam.y+(py-cam.y)*k,o=(qy|0)*MAP+(qx|0),pi=qx>=1&&qy>=1&&qx<MAP-2&&qy<MAP-2?NIDX[o]:65535;   // the last sample
+  if(dn<wf+WFT)r=2;
+  if(pi===65535)return r;
+  const dp=((qx-TX[pi])*CA[pi]+(qy-TY[pi])*SA[pi])*sg;let di=ci-pi;if(di>N/2)di-=N;else if(di<-N/2)di+=N;
+  if(dp<wf+WFT&&(dp<wf||dn>=wf+WFT)&&(di<0?-di:di)*DS<dz*2+8){   // crossed the wall's face, or the far edge of its top, since the last sample
+    const zc=dp<wf?zp+(z-zp)*(wf-dp)/(dn-dp):zp,top=TH[ci]+sg*HALF*TBT[ci]+WFH;let sc=dp<wf?((cz-top)*F/zc+hor)|0:H,so=sc;if(sc<0)sc=so=0;
+    if(dn>=wf+WFT){so=((cz-top)*F/(zp+(z-zp)*(wf+WFT-dp)/(dn-dp))+hor)|0;if(so<0)so=0;if(so>sc)so=sc}   // its top, out to the far edge
+    const fz=zc>FOG0?Math.min(1,(zc-FOG0)/(FOG1-FOG0)):0,c=WFC,
+      fc=mix((0xff000000|((((c>>16)&255)*.86)<<16)|((((c>>8)&255)*.86)<<8)|((c&255)*.86))>>>0,FOGC,fz),tc=mix(c,FOGC,fz);
+    for(let col=0;col<stp&&i+col<W;col++){const cc=i+col,lim=ybuf[cc];if(lim<=so)continue;
+      for(let y=so,p=so*W+cc;y<lim;y++,p+=W){buf[p]=y<sc?tc:fc;ZB[p]=zc}ybuf[cc]=so;r|=4}}
+  return r}
 function render(){
   const F=(W/2)/Math.tan(37*Math.PI/180)*(1-.16*Math.abs(car.v)/VMAX),po=VIEW===1?Math.round(F*clamp(car.pitch,-.25,.25)):0,hor=((H*.34)|0)+po;
   // in the cockpit you look along the car, so the view tilts with it on hills: the horizon (and the sky) move by the pitch
   for(let y=0;y<H;y++)buf.fill(SKY[clamp(y-po,0,H-1)],y*W,y*W+W);
   ZB.fill(1e9);if(vy1>=vy0)VEIL.fill(0,vy0*W,(vy1+1)*W);vy0=H;vy1=-1;VLO.fill(H);VHI.fill(-1);   // clear only the rows the fence touched
   ybuf.fill(H);
+  // trackside walls are drawn as planes: where a ray steps from the road to beyond a wall's face, the face is drawn exactly
+  // where the ray crosses it (RF: the column's last sample was on the road, or before or on a wall), so it stays continuous at any ray step
+  if(RF.length!==W)RF=new Uint8Array(W);const rf=RF;rf.fill(0);const WL=!!(TRK.street||TRK.oval||TRK.pit);let zp=1;
   const fx=Math.sin(cam.h),fy=-Math.cos(cam.h),rx=Math.cos(cam.h),ry=Math.sin(cam.h),hw=(W/2)/F,cz=cam.z;
   const kq=540/H;   // lower resolution → proportionally longer ray steps (same on-screen detail, far less work)
   let z=1,dz=.12*kq;const ZF=860,F0=200,NEARH=60,NEARC=26,BANDZ=500;   // the track itself is drawn in full detail out to 500 m (the fog takes over beyond)
@@ -2207,18 +3036,22 @@ function render(){
     let px=cam.x+(fx-rx*hw)*z,py=cam.y+(fy-ry*hw)*z;const sx=rx*2*hw*z/W*stp,sy=ry*2*hw*z/W*stp,inv=F/z;
     const fog=z>FOG0?Math.min(1,(z-FOG0)/(FOG1-FOG0)):0;FP=Math.max(.03,z/F*1.1);DZ=dz;
     const mip=z*kq,CMF=mip<32?CM:mip<100?CM2:CM4,CMO=mip<16?CM:mip<70?CM2:CM4;   // walls of tall things are seen edge-on: filter them sooner          // texture detail to match on-screen size
-    const OL=dz<.7?-1:dz<2.6?0:dz<7.5?1:2,EHL=OL<0?null:EH[OL],EOL=OL<0?null:EO[OL];
+    const WZ=WL&&z<BANDZ,OL=dz<.7?-1:dz<2.6?0:dz<7.5?1:2,EHL=OL<0?null:EH[OL],EOL=OL<0?null:EO[OL];
     const FL=z>420?null:dz<1.1?FENCE:dz<2.6?FENW[0]:FENW[1],fa=(1-fog)*255;            // fence map for this ray step
     for(let i=0;i<W;i+=stp,px+=sx,py+=sy){
-      const yb=ybuf[i],yb2=stp===2&&i+1<W?ybuf[i+1]:0;if(yb<=0&&yb2<=0)continue;let h,c,ref=0;
+      let yb=ybuf[i],yb2=stp===2&&i+1<W?ybuf[i+1]:0;if(yb<=0&&yb2<=0)continue;let h,c,ref=0,tk=-1,ts=0,top=0;
       if(px>=1&&py>=1&&px<MAP-2&&py<MAP-2){
         const q0=(py|0)*MAP+(px|0);
-        if(z<BANDZ&&BAND[q0]&&trackLook(q0,px,py)){h=PH;c=PC;ref=PREF}
+        const bq=z<BANDZ?BAND[q0]:0;
+        if(bq&1&&trackLook(q0,px,py)){h=PH;c=PC;ref=PREF;tk=PSI;ts=PSS;top=PWT}
         else if(STANDM[q0]&&standLook(q0,px,py)){h=PH;c=PC}
         else{const qx=px-.5,qy=py-.5,ix=qx|0,iy=qy|0,tx=qx-ix,ty=qy-iy,o=iy*MAP+ix;
           const h0=HM[o],h1=HM[o+1],h2=HM[o+MAP],h3=HM[o+MAP+1];
           const mx=h0>h1?h0:h1,mx2=h2>h3?h2:h3,mn=h0<h1?h0:h1,mn2=h2<h3?h2:h3;
-          if((mx>mx2?mx:mx2)-(mn<mn2?mn:mn2)>1.6){h=HM[q0];c=CMO[q0]}       // walls, buildings, trees stay crisp
+          if(bq&2){const n=NIDX[q0],sd=(px-TX[n])*CA[n]+(py-TY[n])*SA[n],wf=wallFace(n,sd),a=(sd<0?-sd:sd)-wf;tk=n;ts=sd;
+            if(wf&&a>=0&&a<WFT){h=TH[n]+(sd<0?-HALF:HALF)*TBT[n]+WFH;c=WFC;top=1}                       // around a wall drawn as a plane: its top by
+            else{const m=mn<mn2?mn:mn2,k=m===h0?o:m===h1?o+1:m===h2?o+MAP:o+MAP+1;h=m;c=CMF[k]}}  // its exact distance, else the ground, never its cells
+          else if((mx>mx2?mx:mx2)-(mn<mn2?mn:mn2)>1.6){h=HM[q0];c=CMO[q0]}       // walls, buildings, trees stay crisp
           else{const w0=(1-tx)*(1-ty),w1=tx*(1-ty),w2=(1-tx)*ty,w3=tx*ty;
           h=h0*w0+h1*w1+h2*w2+h3*w3;                                     // ground and bleachers: smooth at any distance
           if(z<NEARC){const c0=CM[o],c1=CM[o+1],c2=CM[o+MAP],c3=CM[o+MAP+1];
@@ -2227,6 +3060,8 @@ function render(){
             |(((c0&255)*w0+(c1&255)*w1+(c2&255)*w2+(c3&255)*w3)|0))>>>0}else c=CMF[q0];
           if(z<BANDZ&&GRZ[q0])c=grassDetail(c,px,py)}}}
       else{h=OUTH;c=OUTC}
+      if(WZ){if(tk>=0&&ts<HALF&&ts>-HALF)rf[i]=1;                    // on the road
+        else{const f=rf[i];if(f&&(f===1||!top)){const r=wallCross(i,tk,ts,px,py,z,zp,dz,F,hor,cz,stp);rf[i]=r&3;if(r&4){yb=ybuf[i];if(stp===2&&i+1<W)yb2=ybuf[i+1]}}}}
       const hg=h;
       if(EHL&&px>=1&&py>=1&&px<MAP-2&&py<MAP-2){const q0=(py|0)*MAP+(px|0),e=EHL[q0];
         if(e){const eh=e*.1-200;if(eh>h){h=eh;const p=EOL[q0];c=CMF[q0+((p&31)-16)+(((p>>5)&31)-16)*MAP]}}}
@@ -2247,17 +3082,22 @@ function render(){
           if(ref&&z<70&&yb-s>1&&h===hg){
             // near lines and kerbs one ray step covers several rows: look the track up again for every row, so their
             // edges are exact to the pixel instead of stepping in blocks
-            const k=-hw+2*hw*i/W,dx=fx+rx*k,dy=fy+ry*k,fp0=FP,ch=cz-h,za=ch*F/(s+.5-hor),zb=ch*F/(yb-.5-hor),
-              ta=s+.5>hor?trackZone(cam.x+dx*za,cam.y+dy*za):9,tb=trackZone(cam.x+dx*zb,cam.y+dy*zb);
+            // the rows are mapped back onto the road's own plane (its grade and banking here), not a level one: on a steep
+            // climb or drop (Laguna's 18% ramps) a level plane puts each row metres off and smears kerbs and lines into streaks
+            const k=-hw+2*hw*i/W,dx=fx+rx*k,dy=fy+ry*k,fp0=FP,ti=NIDX[(py|0)*MAP+(px|0)],tn=(ti+1)%N,tp=(ti-1+N)%N;
+            const ga=(TH[tn]-TH[tp])/Math.max(.2,Math.hypot(TX[tn]-TX[tp],TY[tn]-TY[tp])),bk=Math.abs((px-TX[ti])*CA[ti]+(py-TY[ti])*SA[ti])<HALF?TBT[ti]:0;
+            const gk=(ga*SA[ti]+bk*CA[ti])*dx+(bk*SA[ti]-ga*CA[ti])*dy,ch=cz-h+gk*z,dep=den=>den/F+gk>1e-4?ch/(den/F+gk):-1;
+            const za=dep(s+.5-hor),zb=dep(yb-.5-hor),
+              ta=za>0?trackZone(cam.x+dx*za,cam.y+dy*za):9,tb=zb>0?trackZone(cam.x+dx*zb,cam.y+dy*zb):9;
             if(ta===tb&&ta!==2&&ta!==8&&ta!==4)for(let y=s,p=s*W+i;y<yb;y++,p+=W){buf[p]=c;ZB[p]=z}
-            else for(let y=s,p=s*W+i;y<yb;y++,p+=W){let cc=c;const den=y+.5-hor;
-              if(den>0){const zz=ch*F/den,qx=cam.x+dx*zz,qy=cam.y+dy*zz;FP=Math.max(.01,zz/F*1.1);
-                if(qx>=1&&qy>=1&&qx<MAP-2&&qy<MAP-2){const q=(qy|0)*MAP+(qx|0);if(BAND[q]&&trackLook(q,qx,qy)&&PH<h+.3)cc=PC}}
+            else for(let y=s,p=s*W+i;y<yb;y++,p+=W){let cc=c;const zz=dep(y+.5-hor);
+              if(zz>0){const qx=cam.x+dx*zz,qy=cam.y+dy*zz;FP=Math.max(.01,zz/F*1.1);
+                if(qx>=1&&qy>=1&&qx<MAP-2&&qy<MAP-2){const q=(qy|0)*MAP+(qx|0);if(BAND[q]&1&&trackLook(q,qx,qy)&&PH<h+gk*(zz-z)+.3)cc=PC}}
               buf[p]=cc;ZB[p]=z}
             FP=fp0}
           else for(let y=s,p=s*W+i;y<yb;y++,p+=W){buf[p]=c;ZB[p]=z}ybuf[i]=s}
         if(s<yb2){for(let y=s,p=s*W+i+1;y<yb2;y++,p+=W){buf[p]=c;ZB[p]=z}ybuf[i+1]=s}}}
-    z+=dz;dz=kq*Math.max(.12+z*.0095,Math.min(z*z/2800,z*.022))}   // step ≈ one screen pixel of ground, never coarser than 2.2% of depth
+    zp=z;z+=dz;dz=kq*Math.max(.12+z*.0095,Math.min(z*z/2800,z*.022))}   // step ≈ one screen pixel of ground, never coarser than 2.2% of depth
   if(vy1>=vy0){const fr=FENCEC&255,fg=(FENCEC>>8)&255,fb=(FENCEC>>16)&255;             // the fence mesh, top rail stronger: only rows it touched
     for(let p=vy0*W,e=(vy1+1)*W;p<e;p++){const v=VEIL[p];if(v){const c=buf[p],k=256-v;
       buf[p]=(0xff000000|((((c>>16)&255)*k+fb*v)>>8)<<16|((((c>>8)&255)*k+fg*v)>>8)<<8|(((c&255)*k+fr*v)>>8))>>>0}}}
@@ -2287,9 +3127,17 @@ function makeSprite(c,a,el,Ds,ppm,lod,ph,br){
   const dummy={x:0,y:0,z:0,h:0,pitch:0,roll:0,m,braking:br,B:c.B};
   drawOne(dummy,[c.B[lod],wm],F,cy-camS.z/Ds*F,fx,fy,Math.cos(a),Math.sin(a),g,camS,w);
   sprBytes+=w*h*4;
-  if(sprBytes>SPR_MAX)for(const[k,v]of SPR){SPR.delete(k);sprBytes-=v.cv.width*v.cv.height*4;
+  if(sprBytes>SPR_MAX)for(const[k,v]of SPR){SPR.delete(k);sprBytes-=v.cv.width*v.cv.height*4+(v.mb||0);
     const q=v.cv.width+'x'+v.cv.height;let p=SPOOL.get(q);if(!p)SPOOL.set(q,p=[]);if(p.length<24)p.push(v.cv);if(sprBytes<SPR_MAX*.85)break}
   return{cv,cx:w/2,cy,ppm,Ds}}
+// a picture drawn much smaller than it was made: the canvas samples it without filtering, so fine stripes (tail-lamp
+// ribs, grilles, louvres) beat against the screen pixels in moire bands. Draw it from a copy halved once or twice
+// (each halving averages 2x2 pixels), so it's never shrunk by more than about 1.4x in the final draw.
+function sprMip(sp,k){const l=k<.35?2:k<.7?1:0;if(!l)return sp.cv;
+  const m=sp.mip||(sp.mip=[sp.cv]);
+  for(let i=m.length;i<=l;i++){const p=m[i-1],c=document.createElement('canvas');c.width=Math.max(1,p.width>>1);c.height=Math.max(1,p.height>>1);
+    const g=c.getContext('2d');g.drawImage(p,0,0,c.width,c.height);m.push(c);sp.mb=(sp.mb||0)+c.width*c.height*4;sprBytes+=c.width*c.height*4}
+  return m[l]}
 // how deep the scenery is at each column: rows below the returned one are covered by something nearer than depth d
 function occRow(i,d){let lo=0,hi=H;while(lo<hi){const mid=(lo+hi)>>1;if(ZB[mid*W+i]<d)hi=mid;else lo=mid+1}return lo}
 function clipBehind(x0,x1,d){ // clip drawing to where nothing nearer than d is in front
@@ -2358,7 +3206,7 @@ function drawCars(F,hor,fx,fy,rx,ry){
     if(vis){
       if(sp){const k=F/dep/sp.ppm*(dep/sp.Ds)*(sp.Ds/dep),rel=Math.atan2(dx,-dy)-c.h,rot=c.roll*Math.cos(rel)-c.pitch*Math.sin(rel)*.6;
         if(Math.abs(rot)>.002){ctx.translate(px,py);ctx.rotate(rot);ctx.translate(-px,-py)}
-        ctx.drawImage(sp.cv,px-sp.cx*k,py-sp.cy*k,sp.cv.width*k,sp.cv.height*k)}
+        ctx.drawImage(sprMip(sp,k),px-sp.cx*k,py-sp.cy*k,sp.cv.width*k,sp.cv.height*k)}
       else{const l=me||close?1:2,W5=c.WH[l];ctx.lineWidth=.8;ctx.lineJoin='round';drawOne(c,[c.B[l],W5[W5.length-1]],F,hor,fx,fy,rx,ry)}
       if(c.spark>0)drawSparks(c,F,hor,fx,fy,rx,ry)}
     ctx.restore()}
@@ -2458,7 +3306,22 @@ const DASH=new Map([
  [LEAF,{eye:[-.3,1.3],hood:6,dash:[52,52,56],top:[70,70,74],pil:[30,30,32],bin:'rect',g:'lcd',mono:true,face:[8,8,10],ndl:[120,200,255],wh:3,rim:[28,28,30],hub:'pad'}],
  [HHR,{eye:[-.3,1.33],hood:8,dash:[40,40,44],top:[56,56,60],pil:[28,28,30],bin:'round',g:'twin',face:[12,12,14],ndl:[255,140,40],wh:3,rim:[28,28,30],hub:'pad',trim:[140,142,148]}],
  [PANTERA,{eye:[-.35,.92],hood:0,dash:[30,30,30],top:[42,42,42],pil:[20,20,20],bin:'rect',g:'cluster',face:[12,12,12],ndl:[255,255,255],wh:3,rim:[44,32,22],hub:'horn',tunnel:true}],
- [MR2,{eye:[-.3,.98],hood:0,dash:[32,32,34],top:[46,46,48],pil:[22,22,24],bin:'round',g:'triple',face:[10,10,12],ndl:[255,140,40],wh:3,rim:[26,26,28],hub:'pad',vents:'round'}]]);
+ [MR2,{eye:[-.3,.98],hood:0,dash:[32,32,34],top:[46,46,48],pil:[22,22,24],bin:'round',g:'triple',face:[10,10,12],ndl:[255,140,40],wh:3,rim:[26,26,28],hub:'pad',vents:'round'}],
+ [AGERA,{eye:[-.4,.92],hood:0,dash:[26,26,28],top:[38,38,40],pil:[18,18,20],bin:'rect',g:'lcd',face:[6,8,10],ndl:[255,160,40],wh:3,rim:[22,22,24],hub:'pad'}],
+ [CHIRON,{eye:[-.4,.98],hood:0,dash:[36,32,30],top:[52,46,42],pil:[22,20,20],bin:'tubes',g:'tubes',face:[12,12,14],ndl:[255,255,255],wh:3,rim:[26,24,22],hub:'pad',trim:[176,178,184]}],
+ [NEVERA,{eye:[-.4,.98],hood:0,dash:[30,30,32],top:[44,44,46],pil:[20,20,22],bin:'rect',g:'lcd',face:[6,8,10],ndl:[120,200,255],wh:3,rim:[24,24,26],hub:'pad'}],
+ [VEYRON,{eye:[-.4,.98],hood:0,dash:[40,34,30],top:[56,48,42],pil:[22,20,20],bin:'round',g:'twin',face:[12,12,14],ndl:[255,255,255],wh:3,rim:[26,24,22],hub:'pad',trim:[176,178,184]}],
+ [MCF1,{eye:[-.45,.92],hood:0,dash:[30,30,30],top:[42,42,42],pil:[20,20,20],bin:'rect',g:'cluster',face:[12,12,12],ndl:[255,140,40],wh:3,rim:[22,22,22],hub:'pad'}],
+ [ZR1C8,{eye:[-.4,.98],hood:0,dash:[28,28,30],top:[40,40,42],pil:[20,20,22],bin:'rect',g:'lcd',face:[6,8,10],ndl:[255,90,40],wh:3,rim:[24,24,26],hub:'pad'}],
+ [EB110,{eye:[-.45,.92],hood:0,dash:[50,40,32],top:[66,54,44],pil:[22,20,18],bin:'rect',g:'cluster',face:[12,12,12],ndl:[255,200,60],wh:3,rim:[30,26,22],hub:'pad'}],
+ [P1,{eye:[-.4,.94],hood:0,dash:[26,26,28],top:[38,38,40],pil:[18,18,20],bin:'rect',g:'lcd',face:[6,8,10],ndl:[255,140,40],wh:3,rim:[22,22,24],hub:'pad'}],
+ [SVJ,{eye:[-.45,.9],hood:0,dash:[28,28,30],top:[40,40,42],pil:[20,20,22],bin:'rect',g:'lcd',face:[6,8,10],ndl:[255,200,60],wh:3,rim:[24,24,26],hub:'pad',tunnel:true}],
+ [XJ220,{eye:[-.45,.94],hood:0,dash:[44,40,36],top:[60,56,52],pil:[22,22,22],bin:'round',g:'twin',face:[12,12,12],ndl:[255,255,255],wh:3,rim:[26,26,26],hub:'pad',tunnel:true}],
+ [FORDGT,{eye:[-.4,.9],hood:0,dash:[28,28,30],top:[40,40,42],pil:[20,20,22],bin:'rect',g:'lcd',face:[6,8,10],ndl:[90,200,255],wh:3,rim:[24,24,26],hub:'pad'}],
+ [M720S,{eye:[-.4,.98],hood:0,dash:[28,28,30],top:[40,40,42],pil:[20,20,22],bin:'rect',g:'lcd',face:[6,8,10],ndl:[255,140,40],wh:3,rim:[24,24,26],hub:'pad'}],
+ [ZR1C7,{eye:[-.35,1.04],hood:6,dash:[30,30,32],top:[44,44,46],pil:[22,22,24],bin:'rect',g:'lcd',face:[6,8,10],ndl:[255,90,40],wh:3,rim:[26,26,28],hub:'pad'}],
+ [F812,{eye:[-.3,1.06],hood:7,dash:[34,30,28],top:[48,44,40],pil:[22,20,20],bin:'rect',g:'lcd',face:[6,8,10],ndl:[255,60,40],wh:3,rim:[26,24,22],hub:'pad'}],
+ [VIPER,{eye:[-.45,1.04],hood:8,dash:[30,30,32],top:[44,44,46],pil:[22,22,24],bin:'round',g:'twin',face:[10,10,12],ndl:[255,140,40],wh:3,rim:[26,26,28],hub:'pad'}]]);
 let DRPM=0,DMPH=0,DGEAR=1;
 const rgbs=(c,f=1)=>`rgb(${Math.min(255,c[0]*f)|0},${Math.min(255,c[1]*f)|0},${Math.min(255,c[2]*f)|0})`;
 function cockpitCam(){const D=DASH.get(car.m),f=D.eye[0],sx=-.36,cf=Math.sin(car.h),cfy=-Math.cos(car.h),cr=Math.cos(car.h),cry=Math.sin(car.h);
@@ -2691,11 +3554,32 @@ const ENGT={
   v12:{perRev:6,prof:[.08,.21,.33,1,.29,.22,.19,.26,.15,.15,.11,.08,.07,.05],bright:13,noise:.28,lope:.03},
   w16:{perRev:8,prof:[.28,.33,.42,1,.35,.29,.23,.24,.14,.14,.10,.08,.06,.07],bright:14,noise:.24,lope:.05},
   rotary:{perRev:2,prof:[.18,.30,.27,1,.22,.24,.17,.30,.20,.24,.24,.18,.17,.14],bright:15.6,noise:.36,lope:.08},
-  ev:{perRev:8,prof:[0,0,0,1,0,0,0,.05,0,.45,0,0,.12,0],bright:30,noise:.04,lope:0,ev:true}};
+  ev:{perRev:8,prof:[0,0,0,1,0,0,0,.05,0,.45,0,0,.12,0],bright:30,noise:.04,lope:0,ev:true},
+// The new types below are derived from the measured ones above, not measured themselves (no freely licensed recordings
+  // of these engines were analysed). A turbocharger's turbine sits in the exhaust and takes the sharp edge off each pulse:
+  // the turbo types keep their base engine's low components, drop the upper ones by about a fifth, close the treble
+  // (bright) by about a third and add a broadband rush of air (noise).
+  // twin-turbo flat-plane V8 (McLaren M838T/M840T, Koenigsegg's 5.0, the 2025 ZR1's LT7): 'v8f' through two turbines
+  v8ftt:{perRev:4,prof:[.07,.24,.17,1,.17,.19,.14,.22,.12,.13,.09,.05,.05,.04],bright:6.4,noise:.34,lope:.04},
+  // twin-turbo V6 (the Ford GT's 3.5 EcoBoost, the XJ220's 3.5 JV6): 'v6' through two turbines, a touch more uneven
+  v6tt:{perRev:3,prof:[.08,.30,.30,1,.20,.17,.12,.18,.10,.11,.07,.05,.05,.04],bright:7.4,noise:.36,lope:.09},
+  // quad-turbo V12 (the EB110's 3.5 litre 60-valve): 'v12' through four small turbines
+  v12tt:{perRev:6,prof:[.08,.21,.33,1,.24,.18,.15,.21,.12,.12,.09,.06,.06,.04],bright:9.2,noise:.36,lope:.03},
+  // supercharged cross-plane V8 (the 2019 ZR1's LT5): the Corvette's 'v8x' burble plus the Eaton TVS blower's whine. Its
+  // rotors are belt-driven, so the whine is a fixed order of crank speed: four lobes per rotor at about 2.5 x crank speed
+  // put it near 2.5 x F (F = the firing frequency), which is raised here
+  v8sc:{perRev:4,prof:[.22,.42,.34,1,.24,.30,.17,.29,.40,.20,.12,.09,.09,.05],bright:8.2,noise:.22,lope:.28},
+  // high-speed electric drive (the Nevera's four motors, about 18,000 rpm at top speed): the Leaf's whine counted at
+  // four cycles per motor turn instead of eight (so it sits in the same pitch range as the Leaf's 10,390 rpm motor), with
+  // more of the in-between orders (the reduction gears' mesh) and a little inverter hiss
+  evhp:{perRev:4,prof:[0,0,0,1,0,.12,0,.22,0,.38,0,.12,.16,.06],bright:24,noise:.07,lope:0,ev:true}};
 // engine type and idle rpm (the redline is the gearbox's)
 const ENGCAR={Fiero:['v6',750],'Fiero V8':['v8ls',700],Corvette:['v8x',650],SLK:['v8x',700],Mustang:['v8x',700],'300ZX':['v6',700],
   Miata:['i4',850],'RX-8':['rotary',800],S2000:['i4',800],'3000GT':['v6',750],'X1/9':['i4',850],Esprit:['v8f',800],
-  Countach:['v12',900],Niro:['i4',700],Leaf:['ev',0],HHR:['i4',750],Pantera:['v8x',700],MR2:['i4',750]};
+  Countach:['v12',900],Niro:['i4',700],Leaf:['ev',0],HHR:['i4',750],Pantera:['v8x',700],MR2:['i4',750],
+'Agera RS':['v8ftt',900],'Chiron':['w16',800],'Nevera':['evhp',0],'Veyron':['w16',800],'McLaren F1':['v12',800],
+  'Corvette ZR1':['v8ftt',1000],'EB110 SS':['v12tt',1000],'P1':['v8ftt',900],'Aventador SVJ':['v12',1000],'XJ220':['v6tt',800],
+  'Ford GT':['v6tt',800],'720S':['v8ftt',900],'Corvette ZR1 C7':['v8sc',700],'812 Superfast':['v12',900],'Viper':['v10',650]};
 const engSpec=c=>ENGCAR[c.model]||['i4',800];
 // the waveform: every measured component is a harmonic of F/4, all in phase (sharp exhaust pulses); components between
 // the measured ones are interpolated a little weaker, and above 8 x F they fade away
@@ -2972,7 +3856,7 @@ function padPoll(){const p=padFind();if(!p){PAD.lt=PAD.rt=PAD.lx=0;PAD.prev=[];r
    until A has made them active. */
 const PADNAV={sel:null,active:false,dir:0,rep:0};
 const navBox=e=>e.tagName==='BUTTON'?e:e.closest('label')||e;
-function navItems(){return[$('trk'),$('pcar'),$('nopp'),$('diff'),$('nlaps'),$('inmode'),$('physm'),$('units'),$('go')].filter(e=>e&&navBox(e).offsetParent)}
+function navItems(){return[$('trk'),$('pcar'),$('nopp'),$('diff'),$('nlaps'),$('inmode'),$('physm'),$('units'),$('field'),$('go')].filter(e=>e&&navBox(e).offsetParent)}
 function navMark(){document.querySelectorAll('.padsel,.padact').forEach(e=>e.classList.remove('padsel','padact'));const e=PADNAV.sel;if(!e)return;
   const box=navBox(e);box.classList.add(PADNAV.active?'padact':'padsel');box.scrollIntoView({block:'nearest',inline:'nearest'})}
 function navMove(dir){                                                 // 1 up, 2 down, 3 left, 4 right
@@ -3091,13 +3975,26 @@ function pauseToMenu(){$('result').textContent='';paused=true;wantId=loadedId;se
 const saveSet=()=>{try{localStorage.setItem('vgp-setup',JSON.stringify(SET))}catch(e){}};
 function initSetup(){
   const sel=$('pcar');
-  [...CAR_DEFS].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})||a.cn.localeCompare(b.cn)).forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=d.name+' — '+d.cn;sel.append(o)});
-  sel.value=SET.car;$('nopp').value=SET.opp;$('diff').value=SET.diff;$('nlaps').value=SET.laps;
+  const carRow=d=>{const e=document.createElement('span');e.append(d.name+' — '+d.cn+' - ');const b=document.createElement('b');b.className='cc'+classOf(d);b.textContent=classOf(d);e.append(b);return e};
+  const SORTED=[...CAR_DEFS].sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})||a.cn.localeCompare(b.cn));
+  SORTED.forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=d.name+' — '+d.cn+' - '+classOf(d);sel.append(o)});
+  const pv=$('pcarv'),pl=$('pcarl'),showCar=()=>{const d=CAR_DEFS.find(x=>x.id===sel.value);pv.replaceChildren(d?carRow(d):'')};
+  // mouse: our own list (a native list can't colour the class letter); keyboard and controller keep using the select
+  const closeList=()=>{pl.hidden=true};
+  pv.addEventListener('mousedown',e=>{e.preventDefault();if(!pl.hidden){closeList();return}
+    pl.replaceChildren(...SORTED.map(d=>{const r=document.createElement('div');r.setAttribute('role','option');r.append(carRow(d));if(d.id===sel.value)r.className='cur';
+      r.addEventListener('mousedown',ev=>{ev.preventDefault();ev.stopPropagation();sel.value=d.id;sel.dispatchEvent(new Event('change'));closeList()});return r}));
+    pl.hidden=false;const c=pl.querySelector('.cur');if(c)c.scrollIntoView({block:'center'})});
+  document.addEventListener('mousedown',e=>{if(!pl.hidden&&!pl.contains(e.target)&&!pv.contains(e.target))closeList()});
+  pv.addEventListener('click',e=>e.preventDefault());pl.addEventListener('click',e=>e.preventDefault());   // inside the label: don't let a click open the plain list too
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pl.hidden){closeList();e.stopPropagation()}},true);
+  sel.value=SET.car;showCar();$('nopp').value=SET.opp;$('diff').value=SET.diff;$('nlaps').value=SET.laps;
   const show=()=>{$('noppv').textContent=SET.opp;$('nlapsv').textContent=SET.laps;$('diffv').textContent=DIFF[SET.diff]};show();
   const changed=()=>{saveSet();show();if(building)return;
     if(paused||finished){running=false;paused=false;finished=false;$('ctitle').textContent='Voxel Grand Prix';$('result').textContent=''}
     if(!running){setupField();setGo('Start race')}};
-  sel.addEventListener('change',()=>{SET.car=sel.value;changed()});
+  sel.addEventListener('change',()=>{SET.car=sel.value;showCar();changed()});
+  const fs=$('field');fs.value=SET.field;fs.addEventListener('change',()=>{SET.field=fs.value;changed()});
   $('nopp').addEventListener('input',e=>{SET.opp=+e.target.value;changed()});
   $('diff').addEventListener('input',e=>{SET.diff=+e.target.value;changed()});
   $('nlaps').addEventListener('input',e=>{SET.laps=+e.target.value;RACE_LAPS=SET.laps;changed()});
