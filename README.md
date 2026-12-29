@@ -27,3 +27,9 @@ The rules for the code are in [CLAUDE.md](CLAUDE.md).
 
 The style check needs Python 3 and installs gdtoolkit by itself the first time. On Windows, run these
 in Git Bash.
+
+## Des Moines buildings
+
+The high-rises of the Des Moines circuit are made from SimCity 4 models and stand by their real
+latitude and longitude (`godot/data/scenery/dsm_places.json`). Positions © OpenStreetMap contributors,
+available under the [Open Database License](https://www.openstreetmap.org/copyright).

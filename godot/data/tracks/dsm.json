@@ -5,7 +5,7 @@
   "country": "USA",
   "region": "United States",
   "info": "1.8 mi · 12 turns · 1989–92 street circuit",
-  "note": "Route reconstructed on the real street grid from what is documented (Grand Avenue, 4th Street, around Veterans Auditorium); towers placed from their addresses and heights.",
+  "note": "Route reconstructed on the real street grid from what is documented (Grand Avenue, 4th Street, around Veterans Auditorium); high-rises stand by their GPS positions (© OpenStreetMap contributors), on straightened streets.",
   "theme": "city",
   "half_width": 6,
   "street": true,

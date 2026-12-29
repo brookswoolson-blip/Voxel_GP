@@ -5,17 +5,22 @@ extends RefCounted
 const STREET_MARGIN = 10.0
 const LEAST_LOT = 20.0
 const ROAD_MARGIN = 3.0
+## The least gap between a named building and a plain one.
+const NEIGHBOUR_GAP = 3.0
 
 var _plan: SceneryPlan
 var _circuit: Circuit
 var _mesh := MeshBuilder.new()
 var _wall_colours: Array[Color] = []
+## Ground on the map that named buildings stand on.
+var _taken: Array[Rect2] = []
 
 
-## Takes the circuit and the plan of its surroundings.
-func _init(circuit: Circuit, plan: SceneryPlan) -> void:
+## Takes the circuit, the plan of its surroundings and ground that is already built on.
+func _init(circuit: Circuit, plan: SceneryPlan, taken: Array[Rect2] = []) -> void:
 	_circuit = circuit
 	_plan = plan
+	_taken = taken.duplicate()
 	for channels: Array in plan.data.get("walls", []):
 		_wall_colours.append(JsonFile.to_colour(channels))
 
@@ -55,36 +60,43 @@ func is_clear_of_road(place: Rect2) -> bool:
 ## A named tower, with its own kind of top.
 func _add_tower(tower: Dictionary) -> void:
 	var size := Vector2(tower["width"], tower["depth"])
-	var block := Rect2(Vector2(tower["x"], tower["y"]) - size / 2.0, size)
-	var colour: Color = JsonFile.to_colour(tower["wall"])
-	var corner: Vector3 = _corner_for(block)
-	if corner == Vector3.INF:
+	var place := Rect2(_plan.centre_of(tower) - size / 2.0, size)
+	if not is_clear_of_road(place):
 		return
+	_taken.append(place)
+	var colour: Color = JsonFile.to_colour(tower["wall"])
 	TowerShapes.add(
-			_mesh, corner, Vector3(size.x, tower["height"], size.y), colour, tower["top"]
+			_mesh,
+			_corner_of(place),
+			Vector3(size.x, tower["height"], size.y),
+			colour,
+			tower["top"]
 	)
 
 
-## A plain building on a lot, if it fits.
+## A plain building on a lot of the layout, if it fits.
 func _add_plain(lot: Rect2, height: float, colour: Color) -> void:
-	var corner: Vector3 = _corner_for(lot)
-	if corner != Vector3.INF:
-		var size := Vector3(lot.size.x, height, lot.size.y)
-		TowerShapes.add(_mesh, corner, size, colour, "flat")
-
-
-## The lowest corner of a building on a layout rectangle, or INF if the circuit is in the way.
-func _corner_for(lot: Rect2) -> Vector3:
 	var place: Rect2 = _plan.to_map(
 			lot.position.x, lot.position.y, lot.end.x, lot.end.y
 	)
-	if not is_clear_of_road(place):
-		return Vector3.INF
+	if is_clear_of_road(place) and not _is_taken(place):
+		var size := Vector3(lot.size.x, height, lot.size.y)
+		TowerShapes.add(_mesh, _corner_of(place), size, colour, "flat")
+
+
+## Whether a named building stands on a part of the map or right beside it.
+func _is_taken(place: Rect2) -> bool:
+	var kept: Rect2 = place.grow(NEIGHBOUR_GAP)
+	return _taken.any(func(other: Rect2) -> bool: return kept.intersects(other))
+
+
+## The lowest corner of a building on a part of the map, on the ground below its middle.
+func _corner_of(place: Rect2) -> Vector3:
 	var ground: float = _circuit.ground.height_at(place.get_center())
 	return MathUtils.to_world(place.position, ground)
 
 
-## Low and middling buildings, four lots to a block, or one strip beside a named tower.
+## Low and middling buildings, four lots to a block.
 func _fill_downtown_block(block: Rect2, column: int, row: int) -> void:
 	for lot: Rect2 in _lots_in(block):
 		var chance: float = MathUtils.hash_cell(
@@ -98,11 +110,8 @@ func _fill_downtown_block(block: Rect2, column: int, row: int) -> void:
 		_add_plain(lot, 8.0 + tall * tall * 34.0, colour)
 
 
-## The lots of a downtown block.
+## The four lots of a downtown block.
 func _lots_in(block: Rect2) -> Array[Rect2]:
-	for tower: Dictionary in _plan.data["towers"]:
-		if block.grow(10.0).has_point(Vector2(tower["x"], tower["y"])):
-			return [Rect2(block.position, Vector2(block.size.x, block.size.y * 0.28))]
 	var size: Vector2 = block.size / 2.0 - Vector2.ONE * 2.0
 	var lots: Array[Rect2] = []
 	for turn: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:

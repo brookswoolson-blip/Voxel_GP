@@ -61,7 +61,12 @@ func _add_scenery(plan: SceneryPlan, ground_map: GroundMap) -> void:
 				town.build().build("Town", _materials.building(), TownBuilder.SIGHT)
 		)
 	if plan.data.has("streets_x"):
-		var city := CityBuilder.new(_circuit, plan)
+		var landmark_builder := LandmarkBuilder.new(_circuit, plan)
+		var landmarks: Node3D = landmark_builder.build()
+		_root.add_child(landmarks)
+		var city := CityBuilder.new(
+				_circuit, plan, landmark_builder.footprints(landmarks)
+		)
 		_root.add_child(city.build(_materials.building(), _materials.colour("podium")))
 		var suburb := SuburbBuilder.new(_circuit, plan, ground_map, _materials)
 		_root.add_child(suburb.build().build("Suburbs", painted, SuburbBuilder.SIGHT))

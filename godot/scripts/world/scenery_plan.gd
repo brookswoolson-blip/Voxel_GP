@@ -10,6 +10,9 @@ const SIDEWALK_WIDTH = 20.0
 var data: Dictionary = {}
 
 var _path: TrackPath
+## Real places by latitude and longitude, where they are known.
+var _places: Dictionary = {}
+var _grid: StreetGrid
 
 
 ## Reads the plan of a circuit, if there is one.
@@ -18,11 +21,29 @@ func _init(path: TrackPath) -> void:
 	var file: String = FOLDER.path_join(path.definition.id + ".json")
 	if FileAccess.file_exists(file):
 		data = JsonFile.read(file)
+	var places_file: String = FOLDER.path_join(path.definition.id + "_places.json")
+	if FileAccess.file_exists(places_file):
+		_places = JsonFile.read(places_file)
+		_grid = StreetGrid.new(_places["street_grid"])
 
 
 ## Whether there is anything special here.
 func is_empty() -> bool:
 	return data.is_empty()
+
+
+## The real buildings there are models of.
+func landmarks() -> Array:
+	return _places.get("landmarks", [])
+
+
+## The middle of a building on the map, given by latitude and longitude or by layout position.
+func centre_of(building: Dictionary) -> Vector2:
+	if building.has("latitude"):
+		return _path.from_layout(
+				_grid.locate(building["latitude"], building["longitude"])
+		)
+	return _path.from_layout(Vector2(building["x"], building["y"]))
 
 
 ## A rectangle given by two opposite layout corners, as a rectangle on the map.

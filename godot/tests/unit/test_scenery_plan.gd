@@ -23,6 +23,19 @@ func test_plan_and_map_corners_agree() -> void:
 	assert_true(area.grow(0.1).has_point(path.from_layout(Vector2(30.0, 40.0))))
 
 
+func test_buildings_by_position_and_by_layout() -> void:
+	var path: TrackPath = Fixtures.circuit("dsm").path
+	var plan := SceneryPlan.new(path)
+	assert_eq(
+			plan.centre_of({ "x": -380, "y": 690 }), path.from_layout(Vector2(-380, 690))
+	)
+	# Grand Avenue at 7th Street.
+	var corner: Vector2 = plan.centre_of(
+			{ "latitude": 41.587511, "longitude": -93.626527 }
+	)
+	assert_almost_eq(corner, path.from_layout(Vector2(-630, 315)), Vector2.ONE * 3.0)
+
+
 func test_performance_of_laying_ground() -> void:
 	var circuit: Circuit = Fixtures.circuit("dsm")
 	var field := HeightField.new(circuit.surface)

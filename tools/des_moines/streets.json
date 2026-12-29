@@ -1,0 +1,26 @@
+{
+  "about": "The real streets behind the straightened streets of the Des Moines circuit. 'x' and 'y' are where the circuit's layout has them. The layout has one block more between Grand Avenue and High Street than the town has, so High Street counts twice: its south side a real block from Grand Avenue, its north side where the circuit runs along it.",
+  "columns": [
+    {"street": "13th Street", "x": -1230}, {"street": "12th Street", "x": -1130}, {"street": "11th Street", "x": -1030},
+    {"street": "10th Street", "x": -930}, {"street": "9th Street", "x": -830}, {"street": "8th Street", "x": -730},
+    {"street": "7th Street", "x": -630}, {"street": "6th Avenue", "x": -530}, {"street": "5th Avenue", "x": -430},
+    {"street": "4th Street", "x": -330}, {"street": "3rd Street", "x": -230}, {"street": "2nd Avenue", "x": -120}
+  ],
+  "rows": [
+    {"street": "", "y": -420}, {"street": "", "y": -315}, {"street": "", "y": -210}, {"street": "Cherry Street", "y": -105},
+    {"street": "Mulberry Street", "y": 0}, {"street": "Walnut Street", "y": 105}, {"street": "Locust Street", "y": 210},
+    {"street": "Grand Avenue", "y": 315}, {"street": "High Street", "y": 394}, {"street": "High Street", "y": 525},
+    {"street": "Watson Powell Junior Way", "y": 620}, {"street": "Park Street", "y": 710}, {"street": "Center Street", "y": 800},
+    {"street": "Crocker Street", "y": 900}
+  ],
+  "landmarks": [
+    {"name": "Two Ruan Center (1982)", "ways": [102238695]},
+    {"name": "Register and Tribune Building (1916)", "ways": [965438195]},
+    {"name": "Fleming Building (1909)", "ways": [103613524]},
+    {"name": "Hubbell Building (1913)", "ways": [1065986761]},
+    {"name": "Northwestern Bell Building (1928)", "ways": [69347165]},
+    {"name": "Principal Financial Group HQ", "ways": [104082697]},
+    {"name": "Polk County Courthouse (1906)", "ways": [74846438]},
+    {"name": "Des Moines Civic Center (1979)", "ways": [37355818]}
+  ]
+}

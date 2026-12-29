@@ -29,6 +29,25 @@ func test_clear_of_road() -> void:
 	assert_true(builder.is_clear_of_road(Rect2(900.0, 900.0, 10.0, 10.0)))
 
 
+func test_plain_buildings_keep_off_taken_ground() -> void:
+	var circuit: Circuit = Fixtures.circuit("dsm")
+	var plan := SceneryPlan.new(circuit.path)
+	var taken := Rect2(
+			circuit.path.from_layout(Vector2(-820, -90)), Vector2(80.0, 80.0)
+	)
+	var city: MeshInstance3D = autofree(
+			CityBuilder.new(circuit, plan, [taken]).build(null, Color.GRAY)
+	)
+	var vertices: PackedVector3Array = city.mesh.surface_get_arrays(0)[
+		Mesh.ARRAY_VERTEX
+	]
+	for vertex: Vector3 in vertices:
+		if taken.has_point(Vector2(vertex.x, vertex.z)):
+			fail_test("A building stands at %s" % vertex)
+			return
+	pass_test("The ground is free")
+
+
 func test_performance_of_a_city() -> void:
 	var circuit: Circuit = Fixtures.circuit("dsm")
 	var builder := CityBuilder.new(circuit, SceneryPlan.new(circuit.path))

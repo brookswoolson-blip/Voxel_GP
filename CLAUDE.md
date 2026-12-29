@@ -41,3 +41,6 @@ and `tools/style/guide_rules.py`, and you can't finish until they are met.
 - World directions: x is east, y is up, z is south. A `Vector2` on the map is (east, south).
 - `tests/reference/` holds figures recorded from the original game, which the tests compare with.
 - `tools/legacy_export/` took the data and sounds out of the original page. It isn't needed to play.
+- `tools/des_moines/` turns SimCity 4 building models into `godot/assets/buildings/` (`convert.py`), finds
+  where they stand from OpenStreetMap (`place.py`) and checks that they can be seen (`sightings.gd`).
+  It isn't needed to play. Run it on a copy of the Plugins folder.
