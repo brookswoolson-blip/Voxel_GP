@@ -12,9 +12,6 @@ var grip: float
 ## How sharply a tyre's grip falls away past its limit.
 var slide_shape: float
 var weight_transfer: float
-## Arcade: how likely turning too hard while braking or off the road spins the car, per second
-## and per share of turn asked for beyond the grip. The original game has 0.8.
-var spin_chance: float
 var abs_always: bool
 var traction_control: bool
 ## How strongly the steering turns itself into a slide, and from what slide angle (radians).
@@ -41,7 +38,6 @@ func _init(model_id: String, data: Dictionary) -> void:
 	grip = data["grip"]
 	slide_shape = data.get("slide_shape", 1.0)
 	weight_transfer = data.get("weight_transfer", 0.0)
-	spin_chance = data.get("spin_chance", 0.0)
 	abs_always = data.get("abs", "") == "always"
 	traction_control = data.get("traction_control", false)
 	self_steer = data.get("self_steer", 0.0)

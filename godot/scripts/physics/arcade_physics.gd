@@ -1,19 +1,17 @@
 class_name ArcadePhysics
 extends RefCounted
 ## Arcade handling: the wheel turns the car directly, as fast as the grip allows. Asking for more
-## makes the tyres squeal and the car run a little wide. It can also spin, if the settings allow it.
+## makes the tyres squeal and the car run a little wide, and now and then it spins.
 
 const SPIN_TIME = 1.3
 const REVERSE_SPEED = 9.0
 
 var _grip: float
-var _spin_chance: float
 
 
-## Takes the grip and the chance of a spin from the handling settings.
+## Takes the grip from the handling settings.
 func _init(handling: HandlingModel) -> void:
 	_grip = handling.grip
-	_spin_chance = handling.spin_chance
 
 
 ## Move a car's speed and heading on by one tick. slope is the climb ahead, bank the rise to the
@@ -112,12 +110,7 @@ func _turn(
 	var wide: float = -signf(car.steer) * minf(pace * 0.05, over * pace * 0.04)
 	car.side_speed += (wide - car.side_speed) * minf(1.0, delta * 3.0)
 	var is_upset: bool = input.brake > 0.5 or car.surface >= TrackSurface.Kind.GRAVEL
-	if (
-			over > 0.6
-			and pace > 22.0
-			and is_upset
-			and randf() < delta * over * _spin_chance
-	):
+	if over > 0.6 and pace > 22.0 and is_upset and randf() < delta * over * 0.8:
 		car.spin_left = SPIN_TIME
 		car.spin_side = 1.0 if car.steer >= 0.0 else -1.0
 		car.spin_heading = car.heading
