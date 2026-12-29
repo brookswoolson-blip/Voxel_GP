@@ -5,9 +5,11 @@ extends RefCounted
 const REFERENCE_FOLDER = "res://tests/reference"
 
 static var _circuits: Dictionary[String, Circuit] = {}
+static var _guides: Dictionary[String, DriverGuide] = {}
 static var _references: Dictionary[String, Variant] = {}
 static var _tracks: TrackCatalog
 static var _cars: CarCatalog
+static var _library: CarModelLibrary
 
 
 ## Every circuit.
@@ -54,3 +56,52 @@ static func time_ms(work: Callable, tries: int = 3) -> float:
 		work.call()
 		best = minf(best, (Time.get_ticks_usec() - start) / 1000.0)
 	return best
+
+
+## A car on its way at a place on a circuit.
+static func car_on(
+		car_id: String, track: Circuit, index: int, side: float, speed: float
+) -> CarState:
+	var placed: CarState = car(car_id)
+	placed.index = index
+	placed.position = track.path.point_beside(index, side)
+	placed.heading = track.path.headings[index]
+	placed.speed = speed
+	return placed
+
+
+## What CPU drivers know about a circuit with one way of handling.
+static func guide(track_id: String, mode: String) -> DriverGuide:
+	var key: String = track_id + " " + mode
+	if not _guides.has(key):
+		_guides[key] = DriverGuide.new(
+				circuit(track_id).path, HandlingModel.load_model(mode)
+		)
+	return _guides[key]
+
+
+## A race that is under way, in dry weather, for the player and some opponents in the same car.
+static func session(
+		track_id: String,
+		mode: String,
+		opponents: int = 0,
+		laps: int = 3,
+		car_id: String = "fiero_v8"
+) -> RaceSession:
+	var race := RaceSession.new(circuit(track_id), guide(track_id, mode), laps)
+	var entry := CarEntry.new(cars().find(car_id), 0)
+	var rivals: Array[CarEntry] = []
+	for _number: int in opponents:
+		rivals.append(entry)
+	race.line_up(entry, rivals, 2)
+	while not race.is_racing:
+		race.update(DriverInput.new(), 1.0 / 120.0)
+	return race
+
+
+## The shapes of a few cars.
+static func library() -> CarModelLibrary:
+	if _library == null:
+		_library = CarModelLibrary.new()
+		_library.prepare([cars().find("miata"), cars().find("fiero_v8")])
+	return _library

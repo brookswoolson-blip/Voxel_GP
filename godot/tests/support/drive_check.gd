@@ -6,6 +6,9 @@ extends RefCounted
 const TICK = 1.0 / 120.0
 const TICKS = 1440
 const TICKS_PER_ROW = 60
+const CARS: Array[String] = ["fiero_v8", "miata", "niro", "3000gt", "nevera"]
+## How far each figure may be from the original's.
+const TOLERANCES: Array[float] = [0.01, 0.01, 0.001, 0.002, 0.5, 1.0, 0.001]
 
 
 ## The original's figures for one run, two rows a second.
@@ -56,6 +59,18 @@ static func worst_difference(rows: Array, expected: Array, column: int) -> float
 				worst, absf(float(rows[row][column]) - float(expected[row][column]))
 		)
 	return worst
+
+
+## Compare every recorded run of one way of handling with the original's.
+static func compare(test: GutTest, mode: String) -> void:
+	for car_id: String in CARS:
+		var title: String = Fixtures.cars().find(car_id).title
+		var expected: Array = expected_rows(title, mode)
+		var rows: Array[Array] = drive(car_id, mode)
+		test.assert_eq(rows.size(), expected.size(), title + " rows")
+		for column: int in TOLERANCES.size():
+			var worst: float = worst_difference(rows, expected, column)
+			test.assert_lt(worst, TOLERANCES[column], "%s column %d" % [title, column])
 
 
 ## The driver's input at a time in the run.

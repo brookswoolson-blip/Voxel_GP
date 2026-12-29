@@ -5,9 +5,12 @@ extends RefCounted
 
 ## The dictionary stored in a JSON file, or an empty one (with an error) if it can't be read.
 static func read(path: String) -> Dictionary:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if parsed is Dictionary:
-		return parsed
+	var json := JSON.new()
+	if (
+			json.parse(FileAccess.get_file_as_string(path)) == OK
+			and json.data is Dictionary
+	):
+		return json.data
 	push_error("Can't read %s as a JSON dictionary" % path)
 	return {}
 
