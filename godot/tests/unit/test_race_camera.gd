@@ -33,7 +33,7 @@ func test_chase_view_swings_round_slowly() -> void:
 
 
 func test_the_right_stick_looks_round_the_car() -> void:
-	_camera.look_stick = Vector2.RIGHT
+	_camera.look_stick = Vector2(90.0 / 179.0, 0.0)
 	for _tick: int in 200:
 		_camera.follow(_car, 0.01)
 	var place := Vector2(_camera.position.x, _camera.position.z)
@@ -60,7 +60,7 @@ func test_looking_round_stays_inside_the_walls() -> void:
 					"miata", streets, index, side * (half - 1.2), 0.0
 			)
 			camera.jump()
-			camera.look_stick = Vector2(-side, 0.0)
+			camera.look_stick = Vector2(-side * 0.5, 0.0)
 			for _tick: int in 200:
 				camera.follow(car, 0.01)
 			var place := Vector2(camera.position.x, camera.position.z)

@@ -2,7 +2,7 @@
   "steer_dead_zone": 0.2395,
   "look_dead_zone": 0.2652,
   "pedal_dead_zone": 0.05,
-  "look_seconds": 0.16,
-  "gentle_look_seconds": 0.5,
+  "look_limit_degrees": 179.0,
+  "look_seconds": 0.22,
   "return_seconds": 0.14
 }
