@@ -79,9 +79,8 @@ func _add_block(index: int, next: int, stand: TracksideRange, is_aisle: bool) ->
 		_add_tread(index, next, stand.side, tread, height, _look(is_aisle, "tread"))
 		_add_tread(index, next, stand.side, seat, height, _look(is_aisle, "seat"))
 		if end < back:
-			_add_riser(
-					index, next, stand.side, end, Vector2(height, next_height), "riser"
-			)
+			var rise := Vector2(height, next_height)
+			_add_riser(index, next, stand.side, end, rise, _look(is_aisle, "riser"))
 			height = next_height
 		place = end
 	_add_back(index, next, stand.side, place, height)

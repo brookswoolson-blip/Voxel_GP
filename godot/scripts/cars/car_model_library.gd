@@ -19,7 +19,8 @@ func prepare(specs: Array[CarSpec]) -> void:
 	if wanted.is_empty():
 		return
 	var work: Callable = func(number: int) -> void: _build(wanted[number])
-	var group: int = WorkerThreadPool.add_group_task(work, wanted.size())
+	# High priority, because the pool runs other tasks on a third of its threads only.
+	var group: int = WorkerThreadPool.add_group_task(work, wanted.size(), -1, true)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 
 

@@ -33,7 +33,7 @@ func test_neighbours_are_joined() -> void:
 func test_performance_of_a_body() -> void:
 	var model: VoxModel = VoxModel.load_file("res://assets/cars/miata.vox")
 	var work: Callable = func() -> void: VoxelMesher.build_body(model)
-	assert_lt(Fixtures.time_ms(work, 1), 4000.0, "one body")
+	assert_lt(Fixtures.time_ms(work, 1), 1000.0, "one body")
 
 
 func _body(model: String) -> CarMeshData:

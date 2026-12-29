@@ -17,6 +17,6 @@ void fragment() {
 	}
 	// As shown on screen: see to_albedo in ground.gdshaderinc.
 	ALBEDO = colour;
-	ROUGHNESS = is_paint ? 0.4 : (is_shiny ? 0.12 : 0.85);
-	SPECULAR = is_paint || is_shiny ? 0.5 : 0.2;
+	ROUGHNESS = is_paint ? 0.55 : (is_shiny ? 0.12 : 0.85);
+	SPECULAR = is_shiny ? 0.5 : 0.2;
 }

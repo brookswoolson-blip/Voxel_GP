@@ -19,6 +19,10 @@ var _origin: Vector3
 var _data := CarMeshData.new()
 ## Smoothed slopes by cell, worked out once each.
 var _slopes: Dictionary[int, Vector3] = {}
+## Which cells are filled, with a margin of empty ones, and the steps from a cell to all around.
+var _filled := PackedByteArray()
+var _neighbour_steps := PackedInt32Array()
+var _neighbour_moves: Array[Vector3i] = []
 
 
 ## A car's body, standing on the ground with its middle at the origin.
@@ -38,6 +42,7 @@ func _init(model: VoxModel, voxel_size: float, origin: Vector3) -> void:
 	_model = model
 	_voxel = voxel_size
 	_origin = origin
+	_fill_padded()
 
 
 ## All visible faces as quads.
@@ -58,10 +63,16 @@ func _find_faces(axis: int, direction: int) -> Dictionary[int, PackedInt32Array]
 	var step: Vector3i = Vector3i.ZERO
 	step[axis] = direction
 	var voxels: PackedByteArray = _model.voxels
+	var depth: int = _model.size.y + 2 * SMOOTH_REACH
+	var height: int = _model.size.z + 2 * SMOOTH_REACH
+	var next: int = _padded_index(step.x, step.y, step.z)
 	for entry: int in range(0, voxels.size(), 4):
-		var cell := Vector3i(voxels[entry], voxels[entry + 1], voxels[entry + 2])
-		if _model.at(cell.x + step.x, cell.y + step.y, cell.z + step.z) != 0:
+		var x: int = voxels[entry]
+		var y: int = voxels[entry + 1]
+		var z: int = voxels[entry + 2]
+		if _filled[(x * depth + y) * height + z + next] != 0:
 			continue
+		var cell := Vector3i(x, y, z)
 		var slice: int = cell[axis]
 		if not sheets.has(slice):
 			sheets[slice] = PackedInt32Array()
@@ -167,11 +178,33 @@ func _smooth_slope(cell: Vector3i) -> Vector3:
 	if _slopes.has(key):
 		return _slopes[key]
 	var away: Vector3i = Vector3i.ZERO
-	for x: int in range(-SMOOTH_REACH, SMOOTH_REACH + 1):
-		for y: int in range(-SMOOTH_REACH, SMOOTH_REACH + 1):
-			for z: int in range(-SMOOTH_REACH, SMOOTH_REACH + 1):
-				if _model.at(cell.x + x, cell.y + y, cell.z + z) != 0:
-					away -= Vector3i(x, y, z)
+	var middle: int = _padded_index(cell.x, cell.y, cell.z)
+	for number: int in _neighbour_steps.size():
+		if _filled[middle + _neighbour_steps[number]] != 0:
+			away -= _neighbour_moves[number]
 	var slope := Vector3(away).normalized()
 	_slopes[key] = slope
 	return slope
+
+
+## Copy which cells are filled into a box with empty cells all round. Looking at neighbours
+## there needs no check for the edges, which is most of the time meshing takes.
+func _fill_padded() -> void:
+	var room: Vector3i = _model.size + Vector3i.ONE * 2 * SMOOTH_REACH
+	_filled.resize(room.x * room.y * room.z)
+	var voxels: PackedByteArray = _model.voxels
+	for entry: int in range(0, voxels.size(), 4):
+		_filled[_padded_index(voxels[entry], voxels[entry + 1], voxels[entry + 2])] = 1
+	var origin: int = _padded_index(0, 0, 0)
+	for x: int in range(-SMOOTH_REACH, SMOOTH_REACH + 1):
+		for y: int in range(-SMOOTH_REACH, SMOOTH_REACH + 1):
+			for z: int in range(-SMOOTH_REACH, SMOOTH_REACH + 1):
+				_neighbour_steps.append(_padded_index(x, y, z) - origin)
+				_neighbour_moves.append(Vector3i(x, y, z))
+
+
+## Where a cell is in the padded box.
+func _padded_index(x: int, y: int, z: int) -> int:
+	var depth: int = _model.size.y + 2 * SMOOTH_REACH
+	var height: int = _model.size.z + 2 * SMOOTH_REACH
+	return ((x + SMOOTH_REACH) * depth + y + SMOOTH_REACH) * height + z + SMOOTH_REACH
