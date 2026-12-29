@@ -1,0 +1,27 @@
+{
+  "about": "How the SimCity 4 models become buildings of the Des Moines circuit. 'ways' are the OpenStreetMap outlines that give the position; 'centre' says whether they are the outline of the whole model or only of its tower. 'front' is the side the model's front faces. 'stretch' makes models that were drawn smaller than life full size; Principal Corporate 4 stays a little smaller, to fit the layout's block.",
+  "buildings": [
+    {"id": "801_grand", "name": "801 Grand", "model": "801 Grand", "ways": [964481936], "front": "south"},
+    {"id": "ruan_center", "name": "Ruan Center", "model": "Ruan Center", "ways": [483671852], "front": "west"},
+    {"id": "emc_insurance", "name": "EMC Insurance", "model": "EMC Insurance", "ways": [483671354, 964490408, 964490409], "front": "north", "stretch": [1, 1.05, 1]},
+    {"id": "hub_tower", "name": "HUB Tower", "model": "HUB Tower", "ways": [964160034], "centre": "tower", "front": "south", "stretch": [1.05, 1.09, 1]},
+    {"id": "equitable_building", "name": "Equitable Building", "model": "Equitable Building", "ways": [103489540], "front": "north"},
+    {"id": "financial_center", "name": "Financial Center", "model": "Financial Center", "ways": [965004504], "centre": "tower", "front": "south"},
+    {"id": "des_moines_building", "name": "Des Moines Building", "model": "Des Moines Building", "ways": [102238694], "front": "west"},
+    {"id": "hotel_fort_des_moines", "name": "Hotel Fort Des Moines", "model": "Hotel Fort Des Moines", "ways": [964160046], "front": "east"},
+    {"id": "liberty_building", "name": "Liberty Building", "model": "Liberty Suites", "ways": [102238700], "front": "east"},
+    {"id": "midland_building", "name": "Midland Building", "model": "Midland Building", "ways": [964160044], "front": "west"},
+    {"id": "openloop_tower", "name": "OpenLoop Tower", "model": "OpenLoop Tower", "ways": [74846442], "front": "north"},
+    {"id": "marriott", "name": "Des Moines Marriott Downtown", "model": "The Conventioneer", "ways": [483673347], "centre": "tower", "front": "north"},
+    {"id": "edna_griffin_building", "name": "Edna Griffin Building", "model": "The Edna Griffin Building", "ways": [103489539], "front": "north"},
+    {"id": "the_plaza", "name": "The Plaza", "model": "The Plaza", "ways": [964160033], "centre": "tower", "front": "north", "stretch": [1, 1.2, 1]},
+    {"id": "principal_corporate_4", "name": "Principal Corporate 4", "model": "The Z Building", "ways": [46125332], "front": "south", "stretch": [1.45, 1, 1.4]},
+    {"id": "american_republic", "name": "American Republic Insurance Building", "model": "Watson Powell Center", "relation": 13941343, "front": "south", "stretch": [1.12, 1, 1.12]},
+    {"id": "515_walnut", "name": "515 Walnut", "model": "515 Walnut", "ways": [1518977177], "front": "south"},
+    {"id": "carbon_550", "name": "Carbon 550", "model": "Carbon 550", "ways": [718883519], "front": "north", "stretch": [1.35, 1, 1.45]}
+  ],
+  "left_out": [
+    {"name": "Whiteline Lofts and Rumely Lofts", "why": "far south of the circuit; sightings.gd finds no more than a speck between the buildings in front"},
+    {"name": "The Barbican, Velocity, Odd Fellows Hall, East Union Depot, Rock Island Depot, Valley Stadium, Jordan Creek and other local models", "why": "outside downtown or hidden by it, so they can never be seen from the circuit"}
+  ]
+}

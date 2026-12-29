@@ -1,0 +1,127 @@
+{
+  "kind": "downtown",
+  "streets_x": [-1530, -1430, -1330, -1230, -1130, -1030, -930, -830, -730, -630, -530, -430, -330, -230, -120],
+  "streets_y": [-420, -315, -210, -105, 0, 105, 210, 315, 420, 525, 620, 710, 800, 900],
+  "towers": [
+    {
+      "name": "Two Ruan Center (1982)",
+      "latitude": 41.587009,
+      "longitude": -93.625445,
+      "width": 45,
+      "depth": 37,
+      "height": 53,
+      "wall": [96, 58, 40],
+      "window": [42, 32, 28],
+      "top": "flat"
+    },
+    {
+      "name": "Register and Tribune Building (1916)",
+      "latitude": 41.586846,
+      "longitude": -93.62724,
+      "width": 36,
+      "depth": 84,
+      "height": 18,
+      "wall": [152, 84, 62],
+      "window": [92, 60, 50],
+      "top": "flat"
+    },
+    {
+      "name": "Register and Tribune Building, tower (1916)",
+      "latitude": 41.586605,
+      "longitude": -93.627015,
+      "width": 23,
+      "depth": 23,
+      "height": 52,
+      "wall": [152, 84, 62],
+      "window": [92, 60, 50],
+      "top": "flat"
+    },
+    {
+      "name": "Fleming Building (1909)",
+      "latitude": 41.5856,
+      "longitude": -93.62477,
+      "width": 22,
+      "depth": 41,
+      "height": 42,
+      "wall": [170, 122, 94],
+      "window": [96, 72, 60],
+      "top": "flat"
+    },
+    {
+      "name": "Hubbell Building (1913)",
+      "latitude": 41.584816,
+      "longitude": -93.628464,
+      "width": 24,
+      "depth": 41,
+      "height": 46,
+      "wall": [170, 112, 88],
+      "window": [96, 70, 60],
+      "top": "flat"
+    },
+    {
+      "name": "Northwestern Bell Building (1928)",
+      "latitude": 41.587801,
+      "longitude": -93.630237,
+      "width": 40,
+      "depth": 53,
+      "height": 83,
+      "wall": [208, 194, 164],
+      "window": [120, 112, 98],
+      "top": "deco"
+    },
+    {
+      "name": "Principal Financial Group HQ",
+      "latitude": 41.588681,
+      "longitude": -93.627623,
+      "width": 76,
+      "depth": 76,
+      "height": 40,
+      "wall": [202, 192, 170],
+      "window": [120, 114, 104],
+      "top": "flat"
+    },
+    {
+      "name": "Polk County Courthouse (1906)",
+      "latitude": 41.584645,
+      "longitude": -93.623503,
+      "width": 43,
+      "depth": 77,
+      "height": 22,
+      "wall": [198, 186, 162],
+      "window": [130, 120, 104],
+      "top": "court"
+    },
+    {
+      "name": "Veterans Memorial Auditorium (1955)",
+      "x": -380,
+      "y": 690,
+      "width": 120,
+      "depth": 90,
+      "height": 24,
+      "wall": [208, 202, 190],
+      "window": [150, 146, 140],
+      "top": "hall"
+    },
+    {
+      "name": "Des Moines Civic Center (1979)",
+      "latitude": 41.58728,
+      "longitude": -93.62049,
+      "width": 72,
+      "depth": 84,
+      "height": 22,
+      "wall": [190, 184, 174],
+      "window": [140, 136, 130],
+      "top": "flat"
+    }
+  ],
+  "areas": [
+    {"cover": "meadow", "area": [-3000, -3000, 3000, 3000]},
+    {"cover": "pavement", "area": [-1600, -470, -70, 1150]},
+    {"cover": "streets"},
+    {"cover": "tarmac", "area": [-3000, 955, 3000, 1010]},
+    {"cover": "water", "area": [-70, -3000, 55, 3000], "drop": 5}
+  ],
+  "lanes": [{"cover": "tarmac", "width": 14, "from": [-480, 620], "to": [-1117, 960]}],
+  "houses": true,
+  "walls": [[150, 86, 64], [176, 150, 120], [196, 188, 170], [128, 120, 112], [160, 110, 84], [206, 196, 178], [112, 96, 84]]
+}

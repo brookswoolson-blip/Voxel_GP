@@ -1,0 +1,69 @@
+{
+  "id": "s2000",
+  "model": "s2000",
+  "name": "S2000",
+  "car_class": "A",
+  "pace": 5.4,
+  "max_mph": 150,
+  "skill": 0.97,
+  "paints": [
+    {"name": "New Formula Red", "colour": [196, 18, 30], "line_bias": 0.2},
+    {"name": "Monte Carlo Blue", "colour": [34, 58, 128], "line_bias": -0.2}
+  ],
+  "shape": {
+    "length": 4.135,
+    "half_width": 0.875,
+    "height": 1.29,
+    "axles": [-1.13, 1.27],
+    "wheel_radius": 0.31,
+    "wheel_sides": [0.58, 0.82],
+    "contact_radius": 0.88,
+    "engine_at": 1.2
+  },
+  "physics": {
+    "curb_kg": 1274,
+    "power_hp": 240,
+    "torque_lbft": 153,
+    "top_mph": 150,
+    "tank_litres": 50,
+    "front_weight": 0.49,
+    "driven_wheels": "R",
+    "lateral_g": 0.92,
+    "abs": true,
+    "launch_factor": 0.881,
+    "drag_area": 0.759,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.133, 2.045, 1.481, 1.161, 0.97, 0.81],
+    "final_drive": 4.755999999999999,
+    "tyre_radius": 0.306,
+    "redline": 9000,
+    "power_peak_rpm": 8300,
+    "torque_peak_rpm": 7500,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "i4", "idle_rpm": 800},
+  "cockpit": {
+    "eye": [-0.3, 1.07],
+    "bonnet": 6,
+    "dash": [28, 28, 30],
+    "dash_top": [42, 42, 44],
+    "pillar": [22, 22, 24],
+    "binnacle": "rect",
+    "gauges": "s2k",
+    "face": [8, 8, 10],
+    "needle": [255, 150, 30],
+    "spokes": 3,
+    "rim": [24, 24, 26],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "tunes": [
+    {"name": "Green Flag", "file": "green_flag.ogg"},
+    {"name": "Pole Position", "file": "pole_position.ogg"},
+    {"name": "Neon Straightaway", "file": "neon_straightaway.ogg"},
+    {"name": "Apex Hunter", "file": "apex_hunter.ogg"},
+    {"name": "Checkered Sunset", "file": "checkered_sunset.ogg"},
+    {"name": "Redline", "file": "redline.ogg"},
+    {"name": "Ghost Lap", "file": "ghost_lap.ogg"},
+    {"name": "Seven Gears", "file": "seven_gears.ogg"},
+    {"name": "Overdrive Protocol", "file": "overdrive_protocol.ogg"},
+    {"name": "Rain Tires", "file": "rain_tires.ogg"},
+    {"name": "Photo Finish", "file": "photo_finish.ogg"}
+  ]
+}

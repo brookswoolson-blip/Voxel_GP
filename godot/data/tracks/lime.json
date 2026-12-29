@@ -1,0 +1,36 @@
+{
+  "id": "lime",
+  "name": "Lime Rock Park",
+  "place": "Lakeville, Connecticut",
+  "country": "USA",
+  "region": "United States",
+  "info": "1.53 mi · 7 turns · clockwise · classic layout",
+  "note": "Approximate classic layout (no chicanes) built from published facts: Big Bend, the Lefthander and Righthander, No Name Straight, the Uphill, the Downhill and West Bend, about 21 m of climb; not survey-exact.",
+  "theme": "kent",
+  "half_width": 5,
+  "street": false,
+  "oval": false,
+  "board_unit": "yd",
+  "rainy_days": 85,
+  "pit": {"side": 1, "start": -200, "end": 150},
+  "stands": [],
+  "ground": {"type": "ramp", "height": 18, "x_from": -20, "x_to": -340, "y_from": 60, "y_to": -180},
+  "layout": "polygon",
+  "scale": 1.652,
+  "corners": [
+    {"x": 0, "y": 0, "radius": 0, "name": "", "exit_name": "Sam Posey Straight"},
+    {"x": 330, "y": 0, "radius": 62, "name": "Turns 1–2 · Big Bend", "exit_name": ""},
+    {"x": 345, "y": -170, "radius": 62, "name": "Turns 1–2 · Big Bend", "exit_name": ""},
+    {"x": 190, "y": -160, "radius": 45, "name": "Turn 3 · The Lefthander", "exit_name": ""},
+    {
+      "x": 100,
+      "y": -210,
+      "radius": 40,
+      "name": "Turn 4 · The Righthander",
+      "exit_name": "No Name Straight"
+    },
+    {"x": -250, "y": -200, "radius": 34, "name": "Turn 5 · The Uphill", "exit_name": ""},
+    {"x": -310, "y": -70, "radius": 60, "name": "Turn 6 · The Downhill", "exit_name": ""},
+    {"x": -170, "y": 0, "radius": 110, "name": "Turn 7 · West Bend", "exit_name": "Sam Posey Straight"}
+  ]
+}

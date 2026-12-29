@@ -1,0 +1,2 @@
+# The GDScript toolkit supplies the parser, the linter (gdlint) and the formatter (gdformat).
+gdtoolkit==4.8.0

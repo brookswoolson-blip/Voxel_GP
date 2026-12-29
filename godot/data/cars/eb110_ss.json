@@ -1,0 +1,69 @@
+{
+  "id": "eb110_ss",
+  "model": "eb110_ss",
+  "name": "EB110 SS",
+  "car_class": "S",
+  "pace": -6.3,
+  "max_mph": 221,
+  "skill": 0.97,
+  "paints": [
+    {"name": "Blu Bugatti", "colour": [28, 60, 140], "line_bias": 0.6},
+    {"name": "Grigio Chiaro Metallizzato", "colour": [178, 180, 184], "line_bias": -0.6}
+  ],
+  "shape": {
+    "length": 4.4,
+    "half_width": 1.02,
+    "height": 1.13,
+    "axles": [-1.3, 1.25],
+    "wheel_radius": 0.33,
+    "wheel_sides": [0.66, 0.95],
+    "contact_radius": 0.95,
+    "engine_at": -0.7
+  },
+  "physics": {
+    "curb_kg": 1418,
+    "power_hp": 603,
+    "torque_lbft": 479,
+    "top_mph": 221,
+    "tank_litres": 120,
+    "front_weight": 0.4,
+    "driven_wheels": "A",
+    "lateral_g": 0.95,
+    "abs": true,
+    "launch_factor": 0.76,
+    "drag_area": 0.628,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3, 2, 1.48, 1.17, 0.97, 0.84],
+    "final_drive": 3.18,
+    "tyre_radius": 0.3163,
+    "redline": 8500,
+    "power_peak_rpm": 8250,
+    "torque_peak_rpm": 4200,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v12tt", "idle_rpm": 1000},
+  "cockpit": {
+    "eye": [-0.45, 0.92],
+    "bonnet": 0,
+    "dash": [50, 40, 32],
+    "dash_top": [66, 54, 44],
+    "pillar": [22, 20, 18],
+    "binnacle": "rect",
+    "gauges": "cluster",
+    "face": [12, 12, 12],
+    "needle": [255, 200, 60],
+    "spokes": 3,
+    "rim": [30, 26, 22],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

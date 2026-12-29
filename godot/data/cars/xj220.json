@@ -1,0 +1,69 @@
+{
+  "id": "xj220",
+  "model": "xj220",
+  "name": "XJ220",
+  "car_class": "S",
+  "pace": -4.3,
+  "max_mph": 212,
+  "skill": 0.97,
+  "paints": [
+    {"name": "Spa Silver", "colour": [186, 190, 194], "line_bias": -0.5},
+    {"name": "Le Mans Blue", "colour": [30, 56, 120], "line_bias": 0.5}
+  ],
+  "shape": {
+    "length": 4.93,
+    "half_width": 1.06,
+    "height": 1.16,
+    "axles": [-1.205, 1.435],
+    "wheel_radius": 0.34,
+    "wheel_sides": [0.66, 0.98],
+    "contact_radius": 1,
+    "engine_at": -0.6
+  },
+  "physics": {
+    "curb_kg": 1470,
+    "power_hp": 542,
+    "torque_lbft": 475,
+    "top_mph": 212,
+    "tank_litres": 90,
+    "front_weight": 0.43,
+    "driven_wheels": "R",
+    "lateral_g": 0.95,
+    "abs": false,
+    "launch_factor": 0.779,
+    "drag_area": 0.62,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3, 1.95, 1.42, 1.09, 0.85],
+    "final_drive": 3.364,
+    "tyre_radius": 0.3494,
+    "redline": 7400,
+    "power_peak_rpm": 7200,
+    "torque_peak_rpm": 4500,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v6tt", "idle_rpm": 800},
+  "cockpit": {
+    "eye": [-0.45, 0.94],
+    "bonnet": 0,
+    "dash": [44, 40, 36],
+    "dash_top": [60, 56, 52],
+    "pillar": [22, 22, 22],
+    "binnacle": "round",
+    "gauges": "twin",
+    "face": [12, 12, 12],
+    "needle": [255, 255, 255],
+    "spokes": 3,
+    "rim": [26, 26, 26],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": true,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

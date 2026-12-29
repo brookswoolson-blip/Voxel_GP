@@ -1,0 +1,33 @@
+{
+  "arcade": {"title": "Arcade", "tyre_model": false, "grip": 1.15},
+  "simcade": {
+    "title": "Simcade",
+    "tyre_model": true,
+    "grip": 1.25,
+    "slide_shape": 1.2,
+    "weight_transfer": 0.6,
+    "abs": "always",
+    "traction_control": true,
+    "self_steer": 0.7,
+    "self_steer_from": 0.0,
+    "speed_steer_cut": 0.0,
+    "stability_help": true,
+    "tyre_wear": false,
+    "brake_grip": 1.15
+  },
+  "sim": {
+    "title": "Simulation",
+    "tyre_model": true,
+    "grip": 1.2,
+    "slide_shape": 1.35,
+    "weight_transfer": 1.0,
+    "abs": "as_fitted",
+    "traction_control": false,
+    "self_steer": 0.7,
+    "self_steer_from": 0.03,
+    "speed_steer_cut": 0.4,
+    "stability_help": false,
+    "tyre_wear": true,
+    "brake_grip": 1.15
+  }
+}

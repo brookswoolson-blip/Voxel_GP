@@ -1,0 +1,69 @@
+{
+  "id": "812_superfast",
+  "model": "812_superfast",
+  "name": "812 Superfast",
+  "car_class": "S",
+  "pace": -8.8,
+  "max_mph": 211,
+  "skill": 0.97,
+  "paints": [
+    {"name": "Rosso Settanta", "colour": [168, 18, 26], "line_bias": -0.35},
+    {"name": "Giallo Modena", "colour": [246, 200, 20], "line_bias": 0.35}
+  ],
+  "shape": {
+    "length": 4.66,
+    "half_width": 1.06,
+    "height": 1.28,
+    "axles": [-1.41, 1.31],
+    "wheel_radius": 0.36,
+    "wheel_sides": [0.66, 0.98],
+    "contact_radius": 0.98,
+    "engine_at": 1.15
+  },
+  "physics": {
+    "curb_kg": 1744,
+    "power_hp": 789,
+    "torque_lbft": 529,
+    "top_mph": 211,
+    "tank_litres": 92,
+    "front_weight": 0.47,
+    "driven_wheels": "R",
+    "lateral_g": 1.02,
+    "abs": true,
+    "launch_factor": 0.776,
+    "drag_area": 0.931,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.08, 2.19, 1.63, 1.29, 1.03, 0.84, 0.69],
+    "final_drive": 4.37,
+    "tyre_radius": 0.3533,
+    "redline": 8800,
+    "power_peak_rpm": 8500,
+    "torque_peak_rpm": 7000,
+    "shift_time": 0,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v12", "idle_rpm": 900},
+  "cockpit": {
+    "eye": [-0.3, 1.06],
+    "bonnet": 7,
+    "dash": [34, 30, 28],
+    "dash_top": [48, 44, 40],
+    "pillar": [22, 20, 20],
+    "binnacle": "rect",
+    "gauges": "lcd",
+    "face": [6, 8, 10],
+    "needle": [255, 60, 40],
+    "spokes": 3,
+    "rim": [26, 24, 22],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

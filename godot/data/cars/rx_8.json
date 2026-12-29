@@ -1,0 +1,69 @@
+{
+  "id": "rx_8",
+  "model": "rx_8",
+  "name": "RX-8",
+  "car_class": "A",
+  "pace": 7.7,
+  "max_mph": 145,
+  "skill": 0.97,
+  "paints": [
+    {"name": "Stormy Blue", "colour": [104, 128, 152], "line_bias": -0.2},
+    {"name": "Copper Red", "colour": [142, 54, 36], "line_bias": 0.4}
+  ],
+  "shape": {
+    "length": 4.47,
+    "half_width": 0.96,
+    "height": 1.34,
+    "axles": [-1.315, 1.385],
+    "wheel_radius": 0.33,
+    "wheel_sides": [0.62, 0.88],
+    "contact_radius": 0.95,
+    "engine_at": 1.25
+  },
+  "physics": {
+    "curb_kg": 1385,
+    "power_hp": 232,
+    "torque_lbft": 159,
+    "top_mph": 145,
+    "tank_litres": 60,
+    "front_weight": 0.5,
+    "driven_wheels": "R",
+    "lateral_g": 0.9,
+    "abs": true,
+    "launch_factor": 0.818,
+    "drag_area": 0.826,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.76, 2.269, 1.645, 1.187, 1, 0.843],
+    "final_drive": 4.444,
+    "tyre_radius": 0.32,
+    "redline": 9000,
+    "power_peak_rpm": 8500,
+    "torque_peak_rpm": 5500,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "rotary", "idle_rpm": 800},
+  "cockpit": {
+    "eye": [-0.25, 1.15],
+    "bonnet": 6,
+    "dash": [30, 30, 34],
+    "dash_top": [44, 44, 50],
+    "pillar": [22, 22, 26],
+    "binnacle": "pods",
+    "gauges": "rx8",
+    "face": [10, 10, 14],
+    "needle": [255, 60, 40],
+    "spokes": 3,
+    "rim": [26, 26, 30],
+    "hub": "pad",
+    "trim": [150, 152, 160],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

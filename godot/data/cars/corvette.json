@@ -1,0 +1,69 @@
+{
+  "id": "corvette",
+  "model": "corvette",
+  "name": "Corvette",
+  "car_class": "A",
+  "pace": 0,
+  "max_mph": 180,
+  "skill": 0.97,
+  "paints": [
+    {"name": "Competition Yellow", "colour": [240, 196, 24], "line_bias": -0.6},
+    {"name": "Arctic White", "colour": [236, 236, 230], "line_bias": 0.6}
+  ],
+  "shape": {
+    "length": 4.48,
+    "half_width": 0.98,
+    "height": 1.21,
+    "axles": [-1.22, 1.22],
+    "wheel_radius": 0.31,
+    "wheel_sides": [0.66, 0.9],
+    "contact_radius": 0.95,
+    "engine_at": 1.35
+  },
+  "physics": {
+    "curb_kg": 1589,
+    "power_hp": 405,
+    "torque_lbft": 385,
+    "top_mph": 180,
+    "tank_litres": 75.7,
+    "front_weight": 0.52,
+    "driven_wheels": "R",
+    "lateral_g": 0.92,
+    "abs": true,
+    "launch_factor": 0.947,
+    "drag_area": 0.761,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [2.68, 1.8, 1.31, 1, 0.75, 0.5],
+    "final_drive": 3.45,
+    "tyre_radius": 0.316,
+    "redline": 7000,
+    "power_peak_rpm": 5800,
+    "torque_peak_rpm": 4800,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v8x", "idle_rpm": 650},
+  "cockpit": {
+    "eye": [-0.35, 1.03],
+    "bonnet": 6,
+    "dash": [38, 38, 42],
+    "dash_top": [54, 54, 58],
+    "pillar": [24, 24, 26],
+    "binnacle": "rect",
+    "gauges": "lcd",
+    "face": [6, 8, 8],
+    "needle": [90, 255, 140],
+    "spokes": 2,
+    "rim": [30, 30, 32],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

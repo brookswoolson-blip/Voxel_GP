@@ -1,0 +1,69 @@
+{
+  "id": "mustang",
+  "model": "mustang",
+  "name": "Mustang",
+  "car_class": "A",
+  "pace": 7.4,
+  "max_mph": 145,
+  "skill": 0.98,
+  "paints": [
+    {"name": "Ultra Blue", "colour": [27, 85, 146], "line_bias": 0.5},
+    {"name": "Black", "colour": [30, 30, 34], "line_bias": -0.4}
+  ],
+  "shape": {
+    "length": 4.55,
+    "half_width": 0.93,
+    "height": 1.31,
+    "axles": [-1.125, 1.425],
+    "wheel_radius": 0.32,
+    "wheel_sides": [0.62, 0.85],
+    "contact_radius": 0.92,
+    "engine_at": 1.35
+  },
+  "physics": {
+    "curb_kg": 1476,
+    "power_hp": 235,
+    "torque_lbft": 280,
+    "top_mph": 145,
+    "tank_litres": 58.3,
+    "front_weight": 0.57,
+    "driven_wheels": "R",
+    "lateral_g": 0.85,
+    "abs": false,
+    "launch_factor": 1.024,
+    "drag_area": 0.77,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.35, 1.99, 1.33, 1, 0.68],
+    "final_drive": 3.08,
+    "tyre_radius": 0.316,
+    "redline": 6250,
+    "power_peak_rpm": 4600,
+    "torque_peak_rpm": 4000,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v8x", "idle_rpm": 700},
+  "cockpit": {
+    "eye": [-0.25, 1.12],
+    "bonnet": 7,
+    "dash": [56, 58, 64],
+    "dash_top": [72, 74, 80],
+    "pillar": [34, 34, 38],
+    "binnacle": "rect",
+    "gauges": "quad",
+    "face": [12, 12, 14],
+    "needle": [255, 90, 40],
+    "spokes": 4,
+    "rim": [30, 30, 34],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

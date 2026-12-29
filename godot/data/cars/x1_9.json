@@ -1,0 +1,69 @@
+{
+  "id": "x1_9",
+  "model": "x1_9",
+  "name": "X1/9",
+  "car_class": "B",
+  "pace": 20.6,
+  "max_mph": 112,
+  "skill": 0.98,
+  "paints": [
+    {"name": "Yellow", "colour": [236, 180, 32], "line_bias": 0.1},
+    {"name": "Rosso Arancio", "colour": [188, 32, 28], "line_bias": -0.1}
+  ],
+  "shape": {
+    "length": 3.83,
+    "half_width": 0.785,
+    "height": 1.17,
+    "axles": [-1.035, 1.165],
+    "wheel_radius": 0.28,
+    "wheel_sides": [0.54, 0.76],
+    "contact_radius": 0.8,
+    "engine_at": -1
+  },
+  "physics": {
+    "curb_kg": 920,
+    "power_hp": 85,
+    "torque_lbft": 87,
+    "top_mph": 112,
+    "tank_litres": 48,
+    "front_weight": 0.414,
+    "driven_wheels": "R",
+    "lateral_g": 0.8,
+    "abs": false,
+    "launch_factor": 0.751,
+    "drag_area": 0.63,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.583, 2.235, 1.454, 1.042, 0.863],
+    "final_drive": 4.077,
+    "tyre_radius": 0.272,
+    "redline": 6500,
+    "power_peak_rpm": 6000,
+    "torque_peak_rpm": 3200,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "i4", "idle_rpm": 850},
+  "cockpit": {
+    "eye": [-0.15, 0.98],
+    "bonnet": 0,
+    "dash": [48, 46, 44],
+    "dash_top": [64, 62, 60],
+    "pillar": [22, 22, 22],
+    "binnacle": "round",
+    "gauges": "twin",
+    "face": [14, 14, 14],
+    "needle": [255, 255, 255],
+    "spokes": 2,
+    "rim": [20, 20, 20],
+    "hub": "horn",
+    "trim": [70, 70, 74],
+    "thin_rim": true,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

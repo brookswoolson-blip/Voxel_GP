@@ -1,0 +1,69 @@
+{
+  "id": "fiero",
+  "model": "fiero",
+  "name": "Fiero",
+  "car_class": "B",
+  "pace": 15.5,
+  "max_mph": 125,
+  "skill": 0.97,
+  "paints": [
+    {"name": "Bright Blue Metallic", "colour": [44, 92, 170], "line_bias": 0.4},
+    {"name": "Light Gray Metallic", "colour": [146, 148, 152], "line_bias": -0.5}
+  ],
+  "shape": {
+    "length": 4.08,
+    "half_width": 0.935,
+    "height": 1.2,
+    "axles": [-1.29, 1.08],
+    "wheel_radius": 0.3,
+    "wheel_sides": [0.62, 0.86],
+    "contact_radius": 0.9,
+    "engine_at": -1.05
+  },
+  "physics": {
+    "curb_kg": 1265,
+    "power_hp": 140,
+    "torque_lbft": 170,
+    "top_mph": 125,
+    "tank_litres": 38.6,
+    "front_weight": 0.42,
+    "driven_wheels": "R",
+    "lateral_g": 0.8,
+    "abs": false,
+    "launch_factor": 0.935,
+    "drag_area": 0.756,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.5, 2.05, 1.38, 0.94, 0.72],
+    "final_drive": 3.61,
+    "tyre_radius": 0.31,
+    "redline": 6000,
+    "power_peak_rpm": 5200,
+    "torque_peak_rpm": 3600,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v6", "idle_rpm": 750},
+  "cockpit": {
+    "eye": [-0.25, 1.02],
+    "bonnet": 0,
+    "dash": [42, 42, 46],
+    "dash_top": [58, 58, 62],
+    "pillar": [24, 24, 26],
+    "binnacle": "rect",
+    "gauges": "twin",
+    "face": [12, 12, 14],
+    "needle": [255, 128, 32],
+    "spokes": 4,
+    "rim": [26, 26, 28],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

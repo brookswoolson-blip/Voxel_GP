@@ -1,0 +1,69 @@
+{
+  "id": "aventador_svj",
+  "model": "aventador_svj",
+  "name": "Aventador SVJ",
+  "car_class": "S",
+  "pace": -12.3,
+  "max_mph": 217,
+  "skill": 0.98,
+  "paints": [
+    {"name": "Rosso Efesto", "colour": [200, 20, 24], "line_bias": 0.4},
+    {"name": "Verde Ermes", "colour": [104, 176, 96], "line_bias": -0.4}
+  ],
+  "shape": {
+    "length": 4.943,
+    "half_width": 1.11,
+    "height": 1.15,
+    "axles": [-1.36, 1.34],
+    "wheel_radius": 0.345,
+    "wheel_sides": [0.72, 1.03],
+    "contact_radius": 1.05,
+    "engine_at": -0.7
+  },
+  "physics": {
+    "curb_kg": 1770,
+    "power_hp": 759,
+    "torque_lbft": 531,
+    "top_mph": 217,
+    "tank_litres": 85,
+    "front_weight": 0.43,
+    "driven_wheels": "A",
+    "lateral_g": 1.08,
+    "abs": true,
+    "launch_factor": 0.905,
+    "drag_area": 0.83,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.91, 2.44, 1.81, 1.46, 1.19, 0.97, 0.89],
+    "final_drive": 2.86,
+    "tyre_radius": 0.3448,
+    "redline": 8800,
+    "power_peak_rpm": 8500,
+    "torque_peak_rpm": 6750,
+    "shift_time": 0.05,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v12", "idle_rpm": 1000},
+  "cockpit": {
+    "eye": [-0.45, 0.9],
+    "bonnet": 0,
+    "dash": [28, 28, 30],
+    "dash_top": [40, 40, 42],
+    "pillar": [20, 20, 22],
+    "binnacle": "rect",
+    "gauges": "lcd",
+    "face": [6, 8, 10],
+    "needle": [255, 200, 60],
+    "spokes": 3,
+    "rim": [24, 24, 26],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": true,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

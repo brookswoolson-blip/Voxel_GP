@@ -1,0 +1,69 @@
+{
+  "id": "mr2",
+  "model": "mr2",
+  "name": "MR2",
+  "car_class": "A",
+  "pace": 11.1,
+  "max_mph": 128,
+  "skill": 0.98,
+  "paints": [
+    {"name": "Super Red", "colour": [192, 22, 30], "line_bias": -0.1},
+    {"name": "Solar Yellow", "colour": [240, 200, 34], "line_bias": 0.1}
+  ],
+  "shape": {
+    "length": 3.885,
+    "half_width": 0.85,
+    "height": 1.235,
+    "axles": [-1.18, 1.27],
+    "wheel_radius": 0.3,
+    "wheel_sides": [0.6, 0.84],
+    "contact_radius": 0.86,
+    "engine_at": -0.9
+  },
+  "physics": {
+    "curb_kg": 996,
+    "power_hp": 138,
+    "torque_lbft": 125,
+    "top_mph": 128,
+    "tank_litres": 48,
+    "front_weight": 0.42,
+    "driven_wheels": "R",
+    "lateral_g": 0.88,
+    "abs": true,
+    "launch_factor": 0.809,
+    "drag_area": 0.675,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.166, 1.904, 1.392, 1.031, 0.815],
+    "final_drive": 4.312,
+    "tyre_radius": 0.284,
+    "redline": 6800,
+    "power_peak_rpm": 6400,
+    "torque_peak_rpm": 4400,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "i4", "idle_rpm": 750},
+  "cockpit": {
+    "eye": [-0.3, 0.98],
+    "bonnet": 0,
+    "dash": [32, 32, 34],
+    "dash_top": [46, 46, 48],
+    "pillar": [22, 22, 24],
+    "binnacle": "round",
+    "gauges": "triple",
+    "face": [10, 10, 12],
+    "needle": [255, 140, 40],
+    "spokes": 3,
+    "rim": [26, 26, 28],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": true,
+    "one_colour": false,
+    "start_button": false
+  }
+}

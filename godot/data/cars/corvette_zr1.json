@@ -1,0 +1,69 @@
+{
+  "id": "corvette_zr1",
+  "model": "corvette_zr1",
+  "name": "Corvette ZR1",
+  "car_class": "S",
+  "pace": -13.2,
+  "max_mph": 233,
+  "skill": 0.98,
+  "paints": [
+    {"name": "Competition Yellow Tintcoat", "colour": [244, 196, 20], "line_bias": -0.3},
+    {"name": "Hysteria Purple Metallic", "colour": [92, 40, 120], "line_bias": 0.3}
+  ],
+  "shape": {
+    "length": 4.722,
+    "half_width": 1.07,
+    "height": 1.3,
+    "axles": [-1.43, 1.29],
+    "wheel_radius": 0.345,
+    "wheel_sides": [0.69, 1],
+    "contact_radius": 1,
+    "engine_at": -0.75
+  },
+  "physics": {
+    "curb_kg": 1738,
+    "power_hp": 1064,
+    "torque_lbft": 828,
+    "top_mph": 233,
+    "tank_litres": 70,
+    "front_weight": 0.39,
+    "driven_wheels": "R",
+    "lateral_g": 1.1,
+    "abs": true,
+    "launch_factor": 0.474,
+    "drag_area": 0.917,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [2.91, 1.76, 1.22, 0.88, 0.65, 0.51, 0.4, 0.33],
+    "final_drive": 5.56,
+    "tyre_radius": 0.3424,
+    "redline": 8000,
+    "power_peak_rpm": 7000,
+    "torque_peak_rpm": 6000,
+    "shift_time": 0,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v8ftt", "idle_rpm": 1000},
+  "cockpit": {
+    "eye": [-0.4, 0.98],
+    "bonnet": 0,
+    "dash": [28, 28, 30],
+    "dash_top": [40, 40, 42],
+    "pillar": [20, 20, 22],
+    "binnacle": "rect",
+    "gauges": "lcd",
+    "face": [6, 8, 10],
+    "needle": [255, 90, 40],
+    "spokes": 3,
+    "rim": [24, 24, 26],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}
