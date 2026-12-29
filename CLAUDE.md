@@ -49,3 +49,7 @@ and `tools/style/guide_rules.py`, and you can't finish until they are met.
 - `tools/adverts/convert.py` turns the made-up sponsors of Brooks's Demo Derby game into voxel pictures in
   `godot/assets/adverts/`. It only reads them; run it on a copy of that project. Which signs a circuit
   gets, and their size and spacing, is in `godot/data/scenery/adverts.json`.
+- The game draws with Godot's Mobile renderer, through Direct3D 12 on Windows, because Brooks's Adreno graphics
+  has no OpenGL driver of its own. Where that isn't available Godot falls back to the Compatibility renderer.
+  `shaders/colour.gdshaderinc` and `scripts/world/light_balance.gd` make both look the same. On a machine without
+  a graphics card the Mobile renderer shows no sun; check pictures with `--rendering-method forward_plus`.

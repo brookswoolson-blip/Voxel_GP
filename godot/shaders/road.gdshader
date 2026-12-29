@@ -3,6 +3,7 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
 
+#include "colour.gdshaderinc"
 #include "ground.gdshaderinc"
 
 uniform float half_width = 6.0;

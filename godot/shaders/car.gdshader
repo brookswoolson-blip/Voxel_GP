@@ -2,6 +2,8 @@
 // glow under braking, shiny parts reflect, and the rest is dull.
 shader_type spatial;
 
+#include "colour.gdshaderinc"
+
 uniform vec3 paint = vec3(0.8);
 uniform float braking : hint_range(0.0, 1.0) = 0.0;
 
@@ -13,10 +15,9 @@ void fragment() {
 	if (is_light) {
 		vec3 glow = min(colour * 1.6 + vec3(0.05, 0.08, 0.08), vec3(1.0));
 		colour = mix(colour, glow, braking);
-		EMISSION = glow * vec3(0.7, 0.15, 0.15) * braking;
+		EMISSION = to_albedo(glow * vec3(0.7, 0.15, 0.15) * braking);
 	}
-	// As shown on screen: see to_albedo in ground.gdshaderinc.
-	ALBEDO = colour;
+	ALBEDO = to_albedo(colour);
 	ROUGHNESS = is_paint ? 0.55 : (is_shiny ? 0.12 : 0.85);
 	SPECULAR = is_shiny ? 0.5 : 0.2;
 }

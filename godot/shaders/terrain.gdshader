@@ -2,6 +2,7 @@
 shader_type spatial;
 render_mode specular_schlick_ggx;
 
+#include "colour.gdshaderinc"
 #include "ground.gdshaderinc"
 
 const int KINDS = 13;
