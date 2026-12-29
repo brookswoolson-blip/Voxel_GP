@@ -1,6 +1,8 @@
 // Buildings made of boxes: rows of windows every four metres on the walls, plain roofs.
 shader_type spatial;
 
+#include "colour.gdshaderinc"
+
 uniform float window_shade = 0.62;
 
 varying vec3 spot;
@@ -22,7 +24,7 @@ void fragment() {
 	float window = smoothstep(0.4, 0.5, bay) * smoothstep(0.4, 0.5, storey);
 	window *= step(abs(facing.y), 0.5);
 	vec3 colour = tint * mix(1.0, window_shade, mix(0.3 * step(abs(facing.y), 0.5), window, fade));
-	ALBEDO = colour; // As shown on screen: see to_albedo in ground.gdshaderinc.
+	ALBEDO = to_albedo(colour);
 	ROUGHNESS = mix(0.9, 0.35, window * fade);
 	SPECULAR = 0.3;
 }

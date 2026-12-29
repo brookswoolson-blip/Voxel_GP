@@ -61,12 +61,25 @@ func show_weather(weather: Weather) -> void:
 	_environment.fog_light_color = _palette.haze(time, cloud)
 	_environment.fog_depth_begin = maxf(35.0, HAZE_FROM - 145.0 * murk)
 	_environment.fog_depth_end = maxf(420.0, HAZE_TO - 340.0 * murk)
-	_environment.ambient_light_color = _palette.ambient(time, cloud)
-	_environment.ambient_light_energy = _palette.light_figure(
-			"ambient_energy", time, cloud
-	)
-	_sun.light_color = _palette.sunlight(time, cloud)
-	_sun.light_energy = _palette.light_figure("energy", time, cloud)
-	var height: float = _palette.light_figure("height", time, cloud)
-	_sun.rotation_degrees = Vector3(-height, 35.0, 0.0)
+	_show_light(time, cloud)
 	RenderingServer.global_shader_parameter_set("wetness", weather.wetness)
+
+
+## Set the light from the sky and the sun.
+func _show_light(time: float, cloud: float) -> void:
+	var ambient: Color = _palette.ambient(time, cloud)
+	var ambient_energy: float = _palette.light_figure("ambient_energy", time, cloud)
+	var sunlight: Color = _palette.sunlight(time, cloud)
+	var energy: float = _palette.light_figure("energy", time, cloud)
+	var height: float = _palette.light_figure("height", time, cloud)
+	if not LightBalance.is_as_chosen():
+		var balance := LightBalance.new(
+				sunlight, energy, ambient, ambient_energy, height
+		)
+		sunlight = balance.colour
+		energy = balance.energy
+	_environment.ambient_light_color = ambient
+	_environment.ambient_light_energy = ambient_energy
+	_sun.light_color = sunlight
+	_sun.light_energy = energy
+	_sun.rotation_degrees = Vector3(-height, 35.0, 0.0)

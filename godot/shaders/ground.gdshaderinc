@@ -36,8 +36,3 @@ vec3 grass(vec2 place, vec3 base, float pixel) {
 	float voxels = cell_noise(place, 1.0, pixel) + 0.5;
 	return base + voxels * vec3(0.05, 0.075, 0.035) + stripe + blades;
 }
-
-// The Compatibility renderer takes albedo as it is shown on screen, without converting it.
-vec3 to_albedo(vec3 colour) {
-	return clamp(colour, vec3(0.0), vec3(1.0));
-}
