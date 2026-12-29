@@ -69,6 +69,19 @@ func test_tallest_is_801_grand() -> void:
 	assert_almost_eq(most, 192.0, 2.0)
 
 
+func test_ruan_center_has_no_red_lights_by_day() -> void:
+	# The tubes along its edges are lit at night only. Its rust-coloured steel is far less red.
+	var texture: Texture2D = load(LandmarkBuilder.FOLDER.path_join("ruan_center.png"))
+	var picture: Image = texture.get_image()
+	picture.decompress()
+	var most: float = 0.0
+	for y: int in picture.get_height():
+		for x: int in picture.get_width():
+			var colour: Color = picture.get_pixel(x, y)
+			most = maxf(most, colour.r - maxf(colour.g, colour.b))
+	assert_between(most, 0.05, 0.25)
+
+
 func test_no_landmark_touches_the_circuit() -> void:
 	for node: MeshInstance3D in _root.get_children():
 		var middle := Vector2(node.position.x, node.position.z)
