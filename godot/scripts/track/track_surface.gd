@@ -112,6 +112,11 @@ func is_clear(position: Vector2, index: int, reach: float) -> bool:
 	return side - reach > -_clear_left[index] and side + reach < _clear_right[index]
 
 
+## How far out from the centreline is open, up to the first solid thing on one side.
+func open_width(index: int, side: float) -> float:
+	return _clear_right[index] if side > 0.0 else _clear_left[index]
+
+
 ## The centreline point level with a position a few metres from another one.
 func index_beside(position: Vector2, near_index: int) -> int:
 	var along: float = (position - path.points[near_index]).dot(

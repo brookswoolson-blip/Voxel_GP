@@ -55,6 +55,14 @@ func test_index_and_side_beside_the_track() -> void:
 	assert_almost_eq(surface.smooth_side(place, 300), 4.0, 0.1)
 
 
+func test_the_open_width_ends_at_the_first_wall() -> void:
+	var streets: Circuit = Fixtures.circuit("dsm")
+	var half: float = streets.path.definition.half_width
+	assert_almost_eq(streets.surface.open_width(300, 1.0), half, 0.001)
+	assert_almost_eq(streets.surface.open_width(300, -3.0), half, 0.001)
+	assert_gt(Fixtures.circuit("ra").surface.open_width(900, 1.0), half)
+
+
 func test_performance_of_a_tick() -> void:
 	var surface: TrackSurface = Fixtures.circuit("ra").surface
 	var place: Vector2 = surface.path.point_beside(300, 4.0)

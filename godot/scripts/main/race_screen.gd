@@ -45,6 +45,7 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	var lap_before: int = session.timer.lap
 	session.update(InputBindings.read_driver(is_gamepad), delta)
+	_view.camera.look_stick = InputBindings.read_look(is_gamepad)
 	_view.follow(delta)
 	if session.timer.lap > lap_before and session.timer.last_lap >= 0.0:
 		_offer_best_lap(session.timer.last_lap)
