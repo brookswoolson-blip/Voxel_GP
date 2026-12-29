@@ -23,7 +23,7 @@ func test_the_view_goes_where_the_stick_points() -> void:
 		assert_almost_eq(_look.angle, angles[stick], 0.01, str(stick))
 	_look.reset()
 	_hold(Vector2.DOWN, 1.5)
-	assert_almost_eq(absf(_look.angle), PI, 0.01, "behind")
+	assert_almost_eq(absf(_look.angle), PI * 0.97, 0.01, "just short of behind")
 
 
 func test_letting_go_brings_it_back_without_overshoot() -> void:
@@ -52,12 +52,32 @@ func test_a_light_push_turns_more_slowly() -> void:
 	assert_lt(light, _look.angle * 0.5)
 
 
-func test_crossing_behind_takes_the_short_way() -> void:
+func test_it_stops_three_percent_short_of_the_front() -> void:
+	for side: float in [-1.0, 1.0]:
+		_look.reset()
+		_hold(Vector2(side, 0.0), 0.6)
+		for _tick: int in 240:
+			_look.turn(Vector2(side * 0.05, 1.0).normalized(), TICK)
+			assert_lte(absf(_look.angle), PI * 0.97 + 0.0001)
+		assert_almost_eq(_look.angle, side * PI * 0.97, 0.01)
+
+
+func test_a_wavering_stick_keeps_to_its_side() -> void:
 	_hold(Vector2(0.2, 1.0).normalized(), 1.5)
-	for _tick: int in 120:
-		_look.turn(Vector2(-0.2, 1.0).normalized(), TICK)
-		assert_gt(absf(_look.angle), PI * 0.9)
-	assert_lt(_look.angle, 0.0)
+	for tick: int in 240:
+		var waver: float = 0.2 if tick % 20 < 10 else -0.2
+		_look.turn(Vector2(waver, 1.0).normalized(), TICK)
+		assert_gt(_look.angle, PI * 0.9)
+
+
+func test_changing_sides_goes_round_the_back_of_the_car() -> void:
+	_hold(Vector2(0.2, 1.0).normalized(), 1.5)
+	var before: float = _look.angle
+	for _tick: int in 240:
+		_look.turn(Vector2.LEFT, TICK)
+		assert_lt(absf(_look.angle - before), 0.3, "never across the front")
+		before = _look.angle
+	assert_almost_eq(_look.angle, -PI / 2.0, 0.01)
 
 
 func test_the_frame_rate_does_not_matter() -> void:
