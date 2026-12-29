@@ -42,6 +42,7 @@ func build() -> Node3D:
 	_root.add_child(BarrierBuilder.new(_circuit.surface, _materials).build())
 	_root.add_child(StandBuilder.new(_circuit.surface, _materials).build())
 	_root.add_child(BrakeBoards.new(_circuit.surface).build())
+	_root.add_child(AdvertBuilder.new(_circuit, _materials).build())
 	return _root
 
 
