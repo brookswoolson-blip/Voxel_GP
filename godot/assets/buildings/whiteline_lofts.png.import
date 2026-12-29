@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdjtniml6pvlu"
-path="res://.godot/imported/edna_griffin_building.png-cdd4d94eb56e0696262b4d07ee07b8d1.ctex"
+uid="uid://n7imk407v3yg"
+path="res://.godot/imported/whiteline_lofts.png-a7cc27ffb62e57202e8a9324b0b489d9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/edna_griffin_building.png"
-dest_files=["res://.godot/imported/edna_griffin_building.png-cdd4d94eb56e0696262b4d07ee07b8d1.ctex"]
+source_file="res://assets/buildings/whiteline_lofts.png"
+dest_files=["res://.godot/imported/whiteline_lofts.png-a7cc27ffb62e57202e8a9324b0b489d9.ctex"]
 
 [params]
 

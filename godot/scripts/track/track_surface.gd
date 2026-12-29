@@ -94,6 +94,8 @@ func height_at(position: Vector2, index: int) -> float:
 	var shoulder: float = _half + SHOULDER
 	if away <= shoulder:
 		return road
+	if path.is_bridge(index):
+		return ground.height_at(position)
 	var share: float = clampf((away - shoulder) / (BLEND_EDGE - shoulder), 0.0, 1.0)
 	return lerpf(road, ground.height_at(position), MathUtils.ease_in_out(share))
 

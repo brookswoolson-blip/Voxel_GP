@@ -1,16 +1,8 @@
 extends GutTest
 ## Checks the models of real buildings and where they stand.
 
-const STREETS_OF: Dictionary[String, Rect2] = {
-	# The blocks the buildings really stand on, between the layout's streets.
-	"801_grand": Rect2(-830, 315, 100, 105),
-	"ruan_center": Rect2(-630, 210, 100, 105),
-	"equitable_building": Rect2(-630, 105, 100, 105),
-	"financial_center": Rect2(-630, 0, 100, 105),
-	"marriott": Rect2(-730, 210, 100, 105),
-	"the_plaza": Rect2(-330, 0, 100, 105),
-	"american_republic": Rect2(-530, 620, 100, 90),
-}
+## The turn of downtown's streets against east and west, in degrees.
+const STREET_TURN = 15.75
 
 var _circuit: Circuit
 var _plan: SceneryPlan
@@ -43,18 +35,26 @@ func test_nothing_is_made_of_unseen_models() -> void:
 	assert_false(_root.has_node("the_barbican"))
 
 
-func test_buildings_are_on_their_own_blocks() -> void:
-	for model: String in STREETS_OF:
+func test_buildings_are_at_their_real_places() -> void:
+	# Metres east and north of 41.5865 N, 93.6255 W, measured on a map.
+	var known: Dictionary[String, Vector2] = {
+		"801_grand": Vector2(-259.4, 107.0),
+		"american_republic": Vector2(17.1, 396.2),
+	}
+	for model: String in known:
 		var node: MeshInstance3D = _root.get_node(model)
 		var place := Vector2(node.position.x, node.position.z)
-		assert_true(STREETS_OF[model].has_point(_circuit.path.to_layout(place)), model)
+		var layout: Vector2 = _circuit.path.to_layout(place)
+		assert_almost_eq(layout, known[model], Vector2.ONE * 0.5, model)
 
 
 func test_fronts_face_their_streets() -> void:
-	var south: Vector3 = (_root.get_node("801_grand") as Node3D).basis.z
-	assert_almost_eq(south, Vector3.BACK, Vector3.ONE * 0.001)
-	var west: Vector3 = (_root.get_node("des_moines_building") as Node3D).basis.z
-	assert_almost_eq(west, Vector3.LEFT, Vector3.ONE * 0.001)
+	var front: Vector3 = (_root.get_node("801_grand") as Node3D).basis.z
+	var turned: Vector3 = Vector3.BACK.rotated(Vector3.UP, deg_to_rad(STREET_TURN))
+	assert_almost_eq(front, turned, Vector3.ONE * 0.001, "along Grand Avenue")
+	# North of High Street the streets run due east and west.
+	var level: Vector3 = (_root.get_node("american_republic") as Node3D).basis.z
+	assert_almost_eq(level, Vector3.BACK, Vector3.ONE * 0.001)
 
 
 func test_tallest_is_801_grand() -> void:
@@ -69,14 +69,26 @@ func test_tallest_is_801_grand() -> void:
 	assert_almost_eq(most, 192.0, 2.0)
 
 
-func test_no_landmark_touches_the_circuit_or_another() -> void:
-	var city := CityBuilder.new(_circuit, _plan)
-	var places: Array[Rect2] = _builder.footprints(_root)
-	for number: int in places.size():
-		var name_of: String = _root.get_child(number).name
-		assert_true(city.is_clear_of_road(places[number]), name_of)
-		for other: int in number:
-			assert_false(places[number].intersects(places[other]), name_of)
+func test_ruan_center_has_no_red_lights_by_day() -> void:
+	# The tubes along its edges are lit at night only. Its rust-coloured steel is far less red.
+	var texture: Texture2D = load(LandmarkBuilder.FOLDER.path_join("ruan_center.png"))
+	var picture: Image = texture.get_image()
+	picture.decompress()
+	var most: float = 0.0
+	for y: int in picture.get_height():
+		for x: int in picture.get_width():
+			var colour: Color = picture.get_pixel(x, y)
+			most = maxf(most, colour.r - maxf(colour.g, colour.b))
+	assert_between(most, 0.05, 0.25)
+
+
+func test_no_landmark_touches_the_circuit() -> void:
+	for node: MeshInstance3D in _root.get_children():
+		var middle := Vector2(node.position.x, node.position.z)
+		var size: Vector3 = node.mesh.get_aabb().size
+		var nearest: int = _circuit.path.nearest_anywhere(middle)
+		var apart: float = middle.distance_to(_circuit.path.points[nearest])
+		assert_gt(apart, minf(size.x, size.z) / 2.0 + 8.0, node.name)
 
 
 func test_circuits_without_landmarks() -> void:

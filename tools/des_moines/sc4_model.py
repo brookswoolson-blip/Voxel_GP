@@ -14,6 +14,13 @@ MESH_TYPE = 0x5AD0E817
 PICTURE_TYPE = 0x7AB50E44
 NEAREST_ZOOM = 0x30400
 ROTATION_STEP = 0x10
+# The night pictures have the numbers of the day pictures plus this.
+NIGHT_STEP = 0x8000
+# A red light in a night picture is at least this bright, and this much redder than anything else.
+LIGHT_BRIGHTNESS = 180
+LIGHT_REDNESS = 120
+# By day its tube is only this much redder than anything else.
+TUBE_REDNESS = 30
 
 
 @dataclass
@@ -22,7 +29,7 @@ class View:
 
     corners: np.ndarray  # (triangles, 3, 3): right, up, towards the camera
     pixels: np.ndarray  # (triangles, 3, 2)
-    pictures: list  # one (height, width, 4) array per triangle
+    pictures: list  # one (height, width, 5) array per triangle: colour, opacity, light
 
 
 def unpack(data: bytes) -> bytes:
@@ -161,6 +168,34 @@ def read_picture(data: bytes) -> np.ndarray:
     return texels.reshape(down * 4, across * 4, 4)[:height, :width]
 
 
+def redness(picture: np.ndarray) -> np.ndarray:
+    """How much redder than green or blue each pixel is."""
+    return picture[:, :, 0] - picture[:, :, 1:3].max(2)
+
+
+def find_lights(day: np.ndarray, night: np.ndarray) -> np.ndarray:
+    """Where there is a red light: it glows by night, and its red tube shows by day as well.
+
+    A wall that coloured light falls on is not red by day, so it is not taken for a light.
+    """
+    glows = (night[:, :, 0] > LIGHT_BRIGHTNESS) & (redness(night) > LIGHT_REDNESS)
+    padded = np.pad(glows & (redness(day) > TUBE_REDNESS), 1)
+    # The pixels right beside a tube are a mixture of it and the wall.
+    height, width = glows.shape
+    near = [padded[y : y + height, x : x + width] for y in range(3) for x in range(3)]
+    return np.logical_or.reduce(near)
+
+
+def read_day_picture(entries: dict, group: int, name: int) -> np.ndarray:
+    """A day picture with a fifth layer: 1 where the building has a light that is off by day."""
+    picture = read_picture(entries[PICTURE_TYPE, group, name])
+    lights = np.zeros(picture.shape[:2])
+    night = entries.get((PICTURE_TYPE, group, name + NIGHT_STEP))
+    if night is not None:
+        lights = find_lights(picture, read_picture(night))
+    return np.dstack([picture, lights])
+
+
 def read_views(path: str) -> list[View]:
     """The four rotations at the nearest zoom, by day: south, west, north and east sides."""
     entries = read_archive(path)
@@ -170,7 +205,7 @@ def read_views(path: str) -> list[View]:
         instance = NEAREST_ZOOM + rotation * ROTATION_STEP
         corners, pixels, pictures = [], [], []
         for points, numbers, name in read_mesh(entries[MESH_TYPE, group, instance]):
-            picture = read_picture(entries[PICTURE_TYPE, group, name])
+            picture = read_day_picture(entries, group, name)
             size = (picture.shape[1], picture.shape[0])
             triangles = points[numbers[: len(numbers) // 3 * 3]].reshape(-1, 3, 5)
             corners.append(triangles[:, :, :3])

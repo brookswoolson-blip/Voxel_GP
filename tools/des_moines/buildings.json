@@ -1,5 +1,5 @@
 {
-  "about": "How the SimCity 4 models become buildings of the Des Moines circuit. 'ways' are the OpenStreetMap outlines that give the position; 'centre' says whether they are the outline of the whole model or only of its tower. 'front' is the side the model's front faces. 'stretch' makes models that were drawn smaller than life full size; Principal Corporate 4 stays a little smaller, to fit the layout's block.",
+  "about": "How the SimCity 4 models become buildings of the Des Moines circuit. 'ways' are the OpenStreetMap outlines that give the position; 'centre' says whether they are the outline of the whole model or only of its tower. 'front' is the side the model's front faces. 'stretch' makes models that were drawn smaller than life full size; Principal Corporate 4 stays a little smaller than life.",
   "buildings": [
     {"id": "801_grand", "name": "801 Grand", "model": "801 Grand", "ways": [964481936], "front": "south"},
     {"id": "ruan_center", "name": "Ruan Center", "model": "Ruan Center", "ways": [483671852], "front": "west"},
@@ -10,18 +10,30 @@
     {"id": "des_moines_building", "name": "Des Moines Building", "model": "Des Moines Building", "ways": [102238694], "front": "west"},
     {"id": "hotel_fort_des_moines", "name": "Hotel Fort Des Moines", "model": "Hotel Fort Des Moines", "ways": [964160046], "front": "east"},
     {"id": "liberty_building", "name": "Liberty Building", "model": "Liberty Suites", "ways": [102238700], "front": "east"},
-    {"id": "midland_building", "name": "Midland Building", "model": "Midland Building", "ways": [964160044], "front": "west"},
     {"id": "openloop_tower", "name": "OpenLoop Tower", "model": "OpenLoop Tower", "ways": [74846442], "front": "north"},
     {"id": "marriott", "name": "Des Moines Marriott Downtown", "model": "The Conventioneer", "ways": [483673347], "centre": "tower", "front": "north"},
-    {"id": "edna_griffin_building", "name": "Edna Griffin Building", "model": "The Edna Griffin Building", "ways": [103489539], "front": "north"},
     {"id": "the_plaza", "name": "The Plaza", "model": "The Plaza", "ways": [964160033], "centre": "tower", "front": "north", "stretch": [1, 1.2, 1]},
     {"id": "principal_corporate_4", "name": "Principal Corporate 4", "model": "The Z Building", "ways": [46125332], "front": "south", "stretch": [1.45, 1, 1.4]},
     {"id": "american_republic", "name": "American Republic Insurance Building", "model": "Watson Powell Center", "relation": 13941343, "front": "south", "stretch": [1.12, 1, 1.12]},
     {"id": "515_walnut", "name": "515 Walnut", "model": "515 Walnut", "ways": [1518977177], "front": "south"},
-    {"id": "carbon_550", "name": "Carbon 550", "model": "Carbon 550", "ways": [718883519], "front": "north", "stretch": [1.35, 1, 1.45]}
+    {"id": "carbon_550", "name": "Carbon 550", "model": "Carbon 550", "ways": [718883519], "front": "north", "stretch": [1.35, 1, 1.45]},
+    {"id": "whiteline_lofts", "name": "Whiteline Lofts", "model": "Whiteline Lofts", "ways": [104247078], "front": "south"}
+  ],
+  "towers": [
+    {"name": "Two Ruan Center (1982)", "ways": [102238695]},
+    {"name": "Register and Tribune Building (1916)", "ways": [965438195]},
+    {"name": "Fleming Building (1909)", "ways": [103613524]},
+    {"name": "Hubbell Building (1913)", "ways": [1065986761]},
+    {"name": "Northwestern Bell Building (1928)", "ways": [69347165]},
+    {"name": "Principal Financial Group HQ", "ways": [104082697]},
+    {"name": "Polk County Courthouse (1906)", "ways": [74846438]},
+    {"name": "Des Moines Civic Center (1979)", "ways": [37355818]},
+    {"name": "Des Moines City Hall (1911)", "ways": [65067354]},
+    {"name": "Veterans Memorial Auditorium (1955)", "ways": [106779984]}
   ],
   "left_out": [
-    {"name": "Whiteline Lofts and Rumely Lofts", "why": "far south of the circuit; sightings.gd finds no more than a speck between the buildings in front"},
-    {"name": "The Barbican, Velocity, Odd Fellows Hall, East Union Depot, Rock Island Depot, Valley Stadium, Jordan Creek and other local models", "why": "outside downtown or hidden by it, so they can never be seen from the circuit"}
+    {"name": "Midland Building, Edna Griffin Building and Rumely Lofts", "why": "hidden behind other buildings; sightings.gd finds no more than a speck of them"},
+    {"name": "Velocity", "why": "the model is one straight block, the building is a ring round a courtyard; its plain outline in dsm_town.json is truer"},
+    {"name": "The Barbican, Odd Fellows Hall, East Union Depot, Rock Island Depot, Valley Stadium, Jordan Creek and other local models", "why": "outside downtown or hidden by it, so they can never be seen from the circuit"}
   ]
 }

@@ -92,5 +92,9 @@ func _node_height(column: int, row: int) -> float:
 	var index: int = _surface.index_beside(position, rough)
 	var away: float = absf(_surface.path.side_of(position, index))
 	var cover: float = _surface.path.definition.half_width + ROAD_COVER
+	if _surface.path.is_bridge(index):
+		var land: float = _surface.ground.height_at(position)
+		var road: float = _surface.path.heights[index]
+		return minf(land, road - SINK) if away < cover else land
 	var sunk: float = clampf((cover - away) / 4.0, 0.0, 1.0) * SINK
 	return _surface.height_at(position, index) - sunk

@@ -15,6 +15,7 @@ enum Kind {
 	LOT,
 	MEADOW,
 	BALLAST,
+	PARK,
 }
 
 const SIZE = 2048
@@ -31,6 +32,23 @@ func _init() -> void:
 func fill(area: Rect2, kind: Kind) -> void:
 	var pixels := Rect2i(Rect2(area.position + Vector2.ONE * SIZE / 2.0, area.size))
 	_image.fill_rect(pixels, _shade(kind))
+
+
+## Cover everything inside an outline on the map, row by row.
+func fill_outline(outline: PackedVector2Array, kind: Kind) -> void:
+	var middle: Vector2 = Vector2.ONE * SIZE / 2.0
+	var bounds := Rect2(outline[0], Vector2.ZERO)
+	for point: Vector2 in outline:
+		bounds = bounds.expand(point)
+	var shade: Color = _shade(kind)
+	var first: int = maxi(0, floori(bounds.position.y + middle.y))
+	for row: int in range(first, mini(SIZE, ceili(bounds.end.y + middle.y))):
+		var edges: PackedFloat32Array = _crossings(outline, row + 0.5 - middle.y)
+		for pair: int in range(0, edges.size() - 1, 2):
+			var left: int = maxi(0, roundi(edges[pair] + middle.x))
+			var right: int = mini(SIZE, roundi(edges[pair + 1] + middle.x))
+			if right > left:
+				_image.fill_rect(Rect2i(left, row, right - left, 1), shade)
 
 
 ## Cover the square metre at a position.
@@ -76,3 +94,15 @@ func texture() -> ImageTexture:
 ## A kind as the brightness that stands for it in the picture.
 func _shade(kind: Kind) -> Color:
 	return Color(kind / 255.0, 0.0, 0.0)
+
+
+## Where an outline crosses a line running east, from west to east.
+func _crossings(outline: PackedVector2Array, y: float) -> PackedFloat32Array:
+	var found := PackedFloat32Array()
+	var from: Vector2 = outline[-1]
+	for to: Vector2 in outline:
+		if (from.y > y) != (to.y > y):
+			found.append(lerpf(from.x, to.x, (y - from.y) / (to.y - from.y)))
+		from = to
+	found.sort()
+	return found

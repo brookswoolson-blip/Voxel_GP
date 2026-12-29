@@ -4,7 +4,7 @@ render_mode specular_schlick_ggx;
 
 #include "ground.gdshaderinc"
 
-const int KINDS = 12;
+const int KINDS = 13;
 
 uniform sampler2D ground_map : filter_nearest, repeat_disable;
 uniform vec3 kind_colours[KINDS];

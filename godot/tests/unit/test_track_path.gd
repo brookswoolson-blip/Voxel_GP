@@ -1,10 +1,15 @@
 extends GutTest
-## Checks every circuit's centreline against figures taken from the original game.
+## Checks every circuit's centreline against figures taken from the original game. Des Moines has
+## none: it follows its real streets here, which it didn't there.
+
+const REDRAWN = "dsm"
 
 
 func test_every_circuit_matches_the_original() -> void:
 	var reference: Dictionary = Fixtures.original("tracks.json")
 	for track: TrackDefinition in Fixtures.tracks().tracks:
+		if track.id == REDRAWN:
+			continue
 		var expected: Dictionary = reference[track.id]
 		var path := TrackPath.new(track)
 		assert_eq(path.count, int(expected["count"]), track.id + " point count")
@@ -22,11 +27,33 @@ func test_every_circuit_matches_the_original() -> void:
 func test_section_names_match_the_original() -> void:
 	var reference: Dictionary = Fixtures.original("tracks.json")
 	for track: TrackDefinition in Fixtures.tracks().tracks:
+		if track.id == REDRAWN:
+			continue
 		var path := TrackPath.new(track)
 		for segment: Array in reference[track.id]["segments"]:
 			var middle: int = (int(segment[0]) + int(segment[1])) / 2
 			var title: String = TrackSection.title_case(segment[2])
 			assert_eq(path.section_title(middle), title, track.id)
+
+
+func test_des_moines_is_as_long_as_the_race_was() -> void:
+	var path: TrackPath = Fixtures.circuit(REDRAWN).path
+	assert_almost_eq(path.length / 1609.34, 1.8, 0.05, "miles")
+	assert_eq(path.section_title(5), "Crocker Street")
+
+
+func test_bridges_run_level_over_the_river() -> void:
+	var circuit: Circuit = Fixtures.circuit(REDRAWN)
+	var path: TrackPath = circuit.path
+	var over_water: int = 0
+	for index: int in path.count:
+		if path.is_bridge(index):
+			var grade: float = absf(path.heights[index] - path.heights[index - 1])
+			assert_lt(grade, 0.01 * path.spacing, "no dip at %d" % index)
+			if path.heights[index] - circuit.ground.height_at(path.points[index]) > 4.0:
+				over_water += 1
+	assert_between(over_water, 200, 320, "metres over water on two bridges")
+	assert_false(Fixtures.circuit("ra").path.is_bridge(5))
 
 
 func test_the_loop_closes_evenly() -> void:

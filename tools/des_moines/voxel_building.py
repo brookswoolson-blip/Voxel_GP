@@ -38,6 +38,7 @@ class Photograph:
         size = np.ceil(places.max((0, 1))).astype(int) + 3 - self.low
         self.colours = np.zeros((size[1], size[0], 3))
         self.depths = np.full((size[1], size[0]), -np.inf)
+        self.lights = np.zeros((size[1], size[0]), bool)
         for number, picture in enumerate(view.pictures):
             self._paint(places[number], depths[number], view.pixels[number], picture)
 
@@ -62,16 +63,18 @@ class Photograph:
         shown = inside & (texels[:, :, 3] > 127) & (depth > self.depths[window])
         self.colours[window][shown] = texels[shown][:, :3]
         self.depths[window][shown] = depth[shown]
+        self.lights[window][shown] = texels[shown][:, 4] > 0
 
     def look_up(self, points: np.ndarray) -> tuple:
-        """The colours at points and whether each point is in sight."""
+        """The colours at points, whether each is in sight and whether it is a light for the night."""
         places = np.floor(points @ CAMERA.T).astype(int) - self.low
         size = np.array(self.depths.shape[::-1])
         known = ((places >= 0) & (places < size)).all(-1)
         places = np.clip(places, 0, size - 1)
         depths = self.depths[places[..., 1], places[..., 0]]
         seen = known & (np.abs(depths - points @ TOWARDS_CAMERA) < DEPTH_SLACK)
-        return self.colours[places[..., 1], places[..., 0]], seen
+        at = places[..., 1], places[..., 0]
+        return self.colours[at], seen, seen & self.lights[at]
 
 
 class VoxelBuilding:
@@ -123,7 +126,8 @@ class VoxelBuilding:
         return np.array(found, int).reshape(-1, 3)
 
     def _colours_of(self, side: int, faces: np.ndarray) -> np.ndarray:
-        """The mean colour on each face; faces out of sight take that of a similar one in sight."""
+        """The mean colour on each face; faces out of sight or with a light on them take that of a
+        similar one."""
         spread = (np.arange(SAMPLES) + 0.5) / SAMPLES
         first, second = (grid.ravel() for grid in np.meshgrid(spread, spread))
         still = np.ones_like(first)
@@ -135,7 +139,8 @@ class VoxelBuilding:
         points = (points + [self.origin[0], 0, self.origin[1]]) / self.stretch
         total, weight = np.zeros((len(faces), 3)), np.zeros(len(faces))
         for rotation in range(4) if side == 4 else [side]:
-            colours, seen = self.photographs[rotation].look_up(turn(points, rotation))
+            colours, seen, lights = self.photographs[rotation].look_up(turn(points, rotation))
+            seen &= ~lights.any(1)[:, None]
             total += (colours * seen[..., None]).sum(1)
             weight += seen.sum(1)
         good = weight >= SAMPLES

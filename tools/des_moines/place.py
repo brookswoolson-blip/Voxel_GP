@@ -3,11 +3,12 @@
 The .osm files are OpenStreetMap extracts that cover downtown, for example from
 https://api.openstreetmap.org/api/0.6/map?bbox=-93.640,41.580,-93.625,41.5965 and
 https://api.openstreetmap.org/api/0.6/map?bbox=-93.625,41.580,-93.610,41.5965.
-It writes godot/data/scenery/dsm_places.json: the latitude and longitude of every building and of
-the street corners, by which the game finds the place on its own straightened streets.
+It writes godot/data/scenery/dsm_places.json: the latitude and longitude of every building and how
+far it is turned to the left from facing south, in degrees.
 """
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -19,36 +20,6 @@ from open_street_map import STREET_ANGLE, Town, to_degrees, turned
 OUTPUT = HERE.parents[1] / "godot" / "data" / "scenery" / "dsm_places.json"
 CREDIT = "Positions © OpenStreetMap contributors, Open Database License (openstreetmap.org/copyright)"
 TURNS = {"south": 0, "east": 1, "north": 2, "west": 3}
-
-
-def fill_row(corners: list) -> np.ndarray:
-    """A street's corners, with those that don't exist in town in line with the others."""
-    known = [number for number, corner in enumerate(corners) if corner is not None]
-    places = np.array([corners[number] for number in known])
-    step = (places[-1] - places[0]) / (known[-1] - known[0])
-    row = []
-    for number in range(len(corners)):
-        near = min(max(number, known[0]), known[-1])
-        base = [np.interp(near, known, places[:, axis]) for axis in (0, 1)]
-        row.append(base + step * (number - near))
-    return np.array(row)
-
-
-def street_grid(town: Town, streets: dict) -> dict:
-    """The street corners in degrees with their places in the circuit's layout."""
-    columns, rows = streets["columns"], streets["rows"]
-    named = [row for row in rows if row["street"]]
-    lines = [
-        fill_row([town.crossing(column["street"], row["street"]) for column in columns])
-        for row in named
-    ]
-    while len(lines) < len(rows):
-        lines.insert(0, 2 * lines[0] - lines[1])
-    return {
-        "x": [column["x"] for column in columns],
-        "y": [row["y"] for row in rows],
-        "corners": [[to_degrees(corner) for corner in line] for line in lines],
-    }
 
 
 def tower_offset(entry: dict, folder: Path) -> np.ndarray:
@@ -70,22 +41,21 @@ def landmark(town: Town, entry: dict, folder: Path) -> dict:
     latitude, longitude = to_degrees(town.centre(entry, angle) - offset)
     return {
         "name": entry["name"], "model": entry["id"],
-        "latitude": latitude, "longitude": longitude, "quarter_turns": turns,
+        "latitude": latitude, "longitude": longitude,
+        "turn": round(turns * 90 + math.degrees(angle), 2),
     }
 
 
 def main() -> None:
     """Write the places file and print the places of the towers without a model."""
     folder, town = Path(sys.argv[1]), Town(sys.argv[2:])
-    entries = json.loads((HERE / "buildings.json").read_text())["buildings"]
-    streets = json.loads((HERE / "streets.json").read_text())
+    known = json.loads((HERE / "buildings.json").read_text())
     places = {
         "credit": CREDIT,
-        "street_grid": street_grid(town, streets),
-        "landmarks": [landmark(town, entry, folder) for entry in entries],
+        "landmarks": [landmark(town, entry, folder) for entry in known["buildings"]],
     }
     OUTPUT.write_text(json.dumps(places, indent=1, ensure_ascii=False) + "\n")
-    for tower in streets["landmarks"]:
+    for tower in known["towers"]:
         print(tower["name"], *to_degrees(town.centre(tower, STREET_ANGLE)))
 
 

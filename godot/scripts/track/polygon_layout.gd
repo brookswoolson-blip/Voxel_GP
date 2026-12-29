@@ -12,6 +12,7 @@ const LEAST_BEND = 0.001
 var _corners: Array
 var _scale: float
 var _ground: GroundShape
+var _bridges: Array
 var _line := Centreline.new()
 ## Rough outline: the points, whether each lies in a corner, and which corner it belongs to.
 var _outline := PackedVector2Array()
@@ -24,6 +25,7 @@ func _init(shape: Dictionary, ground: GroundShape) -> void:
 	_corners = shape["corners"]
 	_scale = shape["scale"]
 	_ground = ground
+	_bridges = shape.get("bridges", [])
 
 
 ## The finished centreline.
@@ -35,6 +37,7 @@ func build() -> Centreline:
 			start_shift = middle
 	_rotate_outline(start_shift)
 	_resample()
+	BridgeLayer.lay(_line, _bridges, _scale)
 	_line.smoothing = HEIGHT_SMOOTHING
 	_line.banks.resize(_line.points.size())
 	return _line

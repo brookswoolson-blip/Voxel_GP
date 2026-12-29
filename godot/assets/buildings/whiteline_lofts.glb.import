@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ca1cfiotof1tt"
-path="res://.godot/imported/edna_griffin_building.glb-97b26c5b538d85594fa7795dcceb6003.scn"
+uid="uid://dxly67a24ag73"
+path="res://.godot/imported/whiteline_lofts.glb-4525560ed1a4f8ad82457c88ef01721b.scn"
 
 [deps]
 
-source_file="res://assets/buildings/edna_griffin_building.glb"
-dest_files=["res://.godot/imported/edna_griffin_building.glb-97b26c5b538d85594fa7795dcceb6003.scn"]
+source_file="res://assets/buildings/whiteline_lofts.glb"
+dest_files=["res://.godot/imported/whiteline_lofts.glb-4525560ed1a4f8ad82457c88ef01721b.scn"]
 
 [params]
 

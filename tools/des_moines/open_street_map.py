@@ -29,6 +29,34 @@ def turned(points, angle: float) -> np.ndarray:
     return np.asarray(points) @ np.array([[c, -s], [s, c]])
 
 
+def inside(outline: np.ndarray, places: np.ndarray) -> np.ndarray:
+    """Which places (any array of x, y pairs) lie inside an outline."""
+    x, y = np.asarray(places)[..., 0], np.asarray(places)[..., 1]
+    found = np.zeros(x.shape, bool)
+    for (x1, y1), (x2, y2) in zip(outline, np.roll(outline, -1, 0)):
+        if y1 != y2:
+            found ^= ((y1 > y) != (y2 > y)) & (x < (x2 - x1) * (y - y1) / (y2 - y1) + x1)
+    return found
+
+
+def simplified(line: np.ndarray, error: float) -> np.ndarray:
+    """A line without the points that lie within some metres of it anyway."""
+    if len(line) < 3:
+        return line
+    along = line[-1] - line[0]
+    away = np.asarray(line) - line[0]
+    length = math.hypot(*along)
+    if length < 0.01:
+        apart = np.hypot(*away.T)
+    else:
+        apart = np.abs(away @ [-along[1], along[0]]) / length
+    farthest = int(apart.argmax())
+    if apart[farthest] <= error:
+        return np.array([line[0], line[-1]])
+    before, after = line[: farthest + 1], line[farthest:]
+    return np.concatenate([simplified(before, error)[:-1], simplified(after, error)])
+
+
 class Town:
     """The nodes, ways and relations of some .osm files."""
 
@@ -43,11 +71,16 @@ class Town:
                 elif item.tag == "way":
                     self.ways[number] = ([int(n.get("ref")) for n in item.iter("nd")], tags)
                 elif item.tag == "relation":
-                    self.relations[number] = [int(m.get("ref")) for m in item.iter("member")]
+                    members = [int(m.get("ref")) for m in item.iter("member")]
+                    self.relations[number] = (members, tags)
+
+    def places(self, nodes: list) -> np.ndarray:
+        """Where the nodes of a way are."""
+        return np.array([self.nodes[node] for node in nodes])
 
     def outline(self, entry: dict) -> np.ndarray:
         """The corners of the ways or the relation that an entry names."""
-        ways = entry.get("ways") or [self.relations[entry["relation"]][0]]
+        ways = entry.get("ways") or [self.relations[entry["relation"]][0][0]]
         return np.array([self.nodes[node] for way in ways for node in self.ways[way][0]])
 
     def centre(self, entry: dict, angle: float) -> np.ndarray:
