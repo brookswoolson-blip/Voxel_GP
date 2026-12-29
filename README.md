@@ -10,7 +10,8 @@ handling.
    a minute.
 3. Press **F5**.
 
-To make a program you can share, use **Project > Export**. Windows, Linux and macOS are set up.
+To make a program you can share, use **Project > Export**. Windows on
+Intel and AMD (`Windows`), Windows on ARM (`Windows ARM64`), Linux and macOS are set up.
 
 The original browser version still works: open `Voxel Grand Prix.html`.
 
