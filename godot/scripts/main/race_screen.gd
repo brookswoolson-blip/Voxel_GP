@@ -12,7 +12,6 @@ var _settings: GameSettings
 var _view: RaceView
 var _hud: RaceHud
 var _audio: RaceAudio
-var _recorder: DriveRecorder
 
 
 ## Puts together the picture, the display and the sound of a race.
@@ -28,8 +27,6 @@ func _init(race: RaceSession, library: CarModelLibrary, settings: GameSettings) 
 	for part: Node in [_view, _hud, _audio]:
 		add_child(part)
 	race.finished.connect(race_over.emit)
-	if OS.has_feature("drive_log"):
-		_recorder = DriveRecorder.new(OS.get_executable_path().get_base_dir())
 
 
 ## Goes straight to the first view.
@@ -47,11 +44,8 @@ func _process(delta: float) -> void:
 ## Moves the race on by one tick.
 func _physics_process(delta: float) -> void:
 	var lap_before: int = session.timer.lap
-	var input: DriverInput = InputBindings.read_driver(is_gamepad)
-	session.update(input, delta)
+	session.update(InputBindings.read_driver(is_gamepad), delta)
 	_view.follow(delta)
-	if _recorder != null:
-		_recorder.record(session, input, -_view.camera.rotation.y, delta)
 	if session.timer.lap > lap_before and session.timer.last_lap >= 0.0:
 		_offer_best_lap(session.timer.last_lap)
 
