@@ -7,6 +7,7 @@ func test_arcade_has_no_tyre_model() -> void:
 	assert_eq(arcade.title, "Arcade")
 	assert_false(arcade.is_tyre_model)
 	assert_almost_eq(arcade.grip, 1.15, 0.0001)
+	assert_eq(arcade.spin_chance, 0.0, "the car only turns when it is steered")
 
 
 func test_simulation_helps_less_than_simcade() -> void:
