@@ -46,3 +46,6 @@ and `tools/style/guide_rules.py`, and you can't finish until they are met.
   `land.py` takes the land's true heights from a SimCity 4 region and `town.py` the streets, river and
   plain buildings from OpenStreetMap. The layout of that circuit is metres east and north of one place.
   It isn't needed to play. Run it on a copy of the Plugins folder.
+- `tools/adverts/convert.py` turns the made-up sponsors of Brooks's Demo Derby game into voxel pictures in
+  `godot/assets/adverts/`. It only reads them; run it on a copy of that project. Which signs a circuit
+  gets, and their size and spacing, is in `godot/data/scenery/adverts.json`.

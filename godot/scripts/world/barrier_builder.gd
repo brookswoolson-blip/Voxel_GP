@@ -13,6 +13,7 @@ const POST_WIDTH = 0.14
 
 var _surface: TrackSurface
 var _path: TrackPath
+var _line: FenceLine
 var _materials: WorldMaterials
 var _walls := MeshBuilder.new()
 var _mesh := MeshBuilder.new()
@@ -23,6 +24,7 @@ var _posts := BoxField.new()
 func _init(surface: TrackSurface, materials: WorldMaterials) -> void:
 	_surface = surface
 	_path = surface.path
+	_line = FenceLine.new(surface)
 	_materials = materials
 
 
@@ -101,10 +103,10 @@ func _add_wall_ends(index: int, next: int, side: float) -> void:
 
 ## One piece of the fence round the grounds, unless another part of the track runs there.
 func _add_ground_fence(index: int, next: int, side: float) -> void:
-	if not (_is_fence_line(index, side) and _is_fence_line(next, side)):
+	if not (_line.is_here(index, side) and _line.is_here(next, side)):
 		return
-	var from: Vector3 = _ground_at(index, side)
-	_add_fence(from, _ground_at(next, side), GROUND_FENCE)
+	var from: Vector3 = _line.foot(index, side)
+	_add_fence(from, _line.foot(next, side), GROUND_FENCE)
 	_add_post(index, from, GROUND_FENCE)
 
 
@@ -134,23 +136,3 @@ func _edge(index: int, side: float, distance: float) -> Vector3:
 	var half: float = _path.definition.half_width
 	var height: float = _path.heights[index] + side * half * _path.banks[index]
 	return MathUtils.to_world(_path.point_beside(index, side * distance), height)
-
-
-## Where the ground fence stands beside a centreline point.
-func _fence_spot(index: int, side: float) -> Vector2:
-	var extra: float = _path.definition.half_width - TrackSurface.STANDARD_HALF_WIDTH
-	return _path.point_beside(index, side * (TrackSurface.FENCE + extra))
-
-
-## Whether the fence's place is really that far from every part of the track.
-func _is_fence_line(index: int, side: float) -> bool:
-	var spot: Vector2 = _fence_spot(index, side)
-	var nearest: int = _path.nearest_anywhere(spot)
-	var apart: float = spot.distance_to(_path.points[nearest])
-	return apart > spot.distance_to(_path.points[index]) - 0.4
-
-
-## The foot of the ground fence.
-func _ground_at(index: int, side: float) -> Vector3:
-	var spot: Vector2 = _fence_spot(index, side)
-	return MathUtils.to_world(spot, _surface.height_at(spot, index) - 0.1)

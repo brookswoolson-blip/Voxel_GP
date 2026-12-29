@@ -1,0 +1,69 @@
+{
+  "billboards": {
+    "pictures": [
+      "varnock_auto_parts",
+      "hessaden_tire_wheel",
+      "torvane_batteries",
+      "quillmar_transmission",
+      "brindlow_radiator",
+      "grevlin_towing",
+      "cragholt_salvage",
+      "sarrowby_kelvoran",
+      "teskmoor_farrock",
+      "orlanth_oldenmark",
+      "marrendale_used_cars",
+      "haldermead_feed_seed",
+      "stavick_grain",
+      "lindquarry_dairy_supply",
+      "corvaney_orchards",
+      "hollisk_irrigation",
+      "tamberlyn_timber",
+      "keldermoor_hardware",
+      "ferrowick_welding",
+      "jarnholt_plumbing",
+      "bellmarrow_insurance",
+      "thrushel_concrete",
+      "osgrave_family_diner",
+      "dravenmoor_equipment",
+      "autevra",
+      "kelvoran_trucks",
+      "lumareth_fiber",
+      "pelrax_filters",
+      "statesmark_bank"
+    ],
+    "spacing": 260,
+    "voxel_size": 0.08,
+    "foot": 3.7
+  },
+  "banners": {
+    "pictures": [
+      "midprairie_energy",
+      "wellorra",
+      "prendell_financial",
+      "tasselview_bank",
+      "brasshorn_steakhouse",
+      "zamardos",
+      "saltwick_seafood",
+      "beam_and_trowel",
+      "taco_sundowner"
+    ],
+    "spacing": 130,
+    "street_spacing": 75,
+    "voxel_size": 0.0625,
+    "wall_voxel_size": 0.0425
+  },
+  "only_in": {
+    "beam_and_trowel": "Iowa",
+    "brasshorn_steakhouse": "Iowa"
+  },
+  "frame": [
+    62,
+    66,
+    72
+  ],
+  "post": [
+    88,
+    92,
+    98
+  ]
+}
