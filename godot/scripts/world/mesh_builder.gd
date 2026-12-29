@@ -68,6 +68,38 @@ func add_frustum(corner: Vector3, size: Vector3, inset: Vector2, colour: Color) 
 		add_quad(high, Vector3.UP, colour)
 
 
+## Add upright walls along an outline (map positions in order round it) and a flat roof.
+func add_prism(
+		outline: PackedVector2Array, foot: float, top: float, colour: Color
+) -> void:
+	var is_clockwise: bool = Geometry2D.is_polygon_clockwise(outline)
+	for index: int in outline.size():
+		var from: Vector2 = outline[index]
+		var to: Vector2 = outline[(index + 1) % outline.size()]
+		var outwards: Vector2 = (
+				(to - from).orthogonal() * (-1.0 if is_clockwise else 1.0)
+		)
+		var corners: PackedVector3Array = [
+			MathUtils.to_world(from, foot),
+			MathUtils.to_world(to, foot),
+			MathUtils.to_world(to, top),
+			MathUtils.to_world(from, top),
+		]
+		add_quad(corners, MathUtils.to_world(outwards, 0.0), colour)
+	_add_roof(outline, top, colour)
+
+
+## Add everything in another mesh, moved and turned.
+func add_mesh(other: MeshBuilder, place: Transform3D) -> void:
+	var first: int = _vertices.size()
+	_vertices.append_array(place * other._vertices)
+	_normals.append_array(Transform3D(place.basis, Vector3.ZERO) * other._normals)
+	_colours.append_array(other._colours)
+	_uvs.append_array(other._uvs)
+	for index: int in other._indices:
+		_indices.append(first + index)
+
+
 ## The finished mesh with one material.
 func build(material: Material) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
@@ -91,3 +123,22 @@ func build_node(node_name: String, material: Material) -> MeshInstance3D:
 	node.name = node_name
 	node.mesh = build(material)
 	return node
+
+
+## A flat roof over an outline, facing up.
+func _add_roof(outline: PackedVector2Array, height: float, colour: Color) -> void:
+	var first: int = _vertices.size()
+	var triangles: PackedInt32Array = Geometry2D.triangulate_polygon(outline)
+	for point: Vector2 in outline:
+		_vertices.append(MathUtils.to_world(point, height))
+		_normals.append(Vector3.UP)
+		_colours.append(colour)
+		_uvs.append(Vector2.ZERO)
+	for corner: int in range(0, triangles.size(), 3):
+		var a: Vector2 = outline[triangles[corner]]
+		var b: Vector2 = outline[triangles[corner + 1]]
+		var c: Vector2 = outline[triangles[corner + 2]]
+		var is_turned: bool = (b - a).cross(c - a) < 0.0
+		_indices.append(first + triangles[corner])
+		_indices.append(first + triangles[corner + (2 if is_turned else 1)])
+		_indices.append(first + triangles[corner + (1 if is_turned else 2)])

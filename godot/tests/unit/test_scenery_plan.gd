@@ -8,12 +8,14 @@ func test_only_some_circuits_have_one() -> void:
 
 
 func test_streets_are_tarmac() -> void:
-	var circuit: Circuit = Fixtures.circuit("dsm")
+	var circuit: Circuit = Fixtures.circuit("sp")
 	var plan := SceneryPlan.new(circuit.path)
 	var map := GroundMap.new()
 	plan.lay_ground(map, HeightField.new(circuit.surface))
-	var street := Vector2(plan.data["streets_x"][0], plan.data["streets_y"][0])
-	assert_eq(map.kind_at(circuit.path.from_layout(street)), GroundMap.Kind.TARMAC)
+	var beach_street := Vector2(plan.data["streets_x"][0], plan.data["streets_y"][0])
+	assert_eq(
+			map.kind_at(circuit.path.from_layout(beach_street)), GroundMap.Kind.TARMAC
+	)
 
 
 func test_plan_and_map_corners_agree() -> void:
@@ -23,17 +25,15 @@ func test_plan_and_map_corners_agree() -> void:
 	assert_true(area.grow(0.1).has_point(path.from_layout(Vector2(30.0, 40.0))))
 
 
-func test_buildings_by_position_and_by_layout() -> void:
+func test_places_by_latitude_and_longitude() -> void:
 	var path: TrackPath = Fixtures.circuit("dsm").path
-	var plan := SceneryPlan.new(path)
-	assert_eq(
-			plan.centre_of({ "x": -380, "y": 690 }), path.from_layout(Vector2(-380, 690))
+	# Grand Avenue at 2nd Avenue is a corner of the circuit.
+	var corner: Vector2 = SceneryPlan.new(path).centre_of(
+			{ "latitude": 41.588827, "longitude": -93.620281 }
 	)
-	# Grand Avenue at 7th Street.
-	var corner: Vector2 = plan.centre_of(
-			{ "latitude": 41.587511, "longitude": -93.626527 }
-	)
-	assert_almost_eq(corner, path.from_layout(Vector2(-630, 315)), Vector2.ONE * 3.0)
+	var nearest: int = path.nearest_anywhere(corner)
+	assert_lt(corner.distance_to(path.points[nearest]), 11.0)
+	assert_string_contains(path.section_title(nearest), "2nd Avenue")
 
 
 func test_performance_of_laying_ground() -> void:

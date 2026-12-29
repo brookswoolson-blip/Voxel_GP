@@ -8,23 +8,22 @@ const STREET_WIDTH = 14.0
 const SIDEWALK_WIDTH = 20.0
 
 var data: Dictionary = {}
+## A real town's streets, river and plain buildings, where they are known.
+var town: Dictionary = {}
 
 var _path: TrackPath
-## Real places by latitude and longitude, where they are known.
-var _places: Dictionary = {}
-var _grid: StreetGrid
+var _landmarks: Array = []
+var _origin: MapOrigin
 
 
 ## Reads the plan of a circuit, if there is one.
 func _init(path: TrackPath) -> void:
 	_path = path
-	var file: String = FOLDER.path_join(path.definition.id + ".json")
-	if FileAccess.file_exists(file):
-		data = JsonFile.read(file)
-	var places_file: String = FOLDER.path_join(path.definition.id + "_places.json")
-	if FileAccess.file_exists(places_file):
-		_places = JsonFile.read(places_file)
-		_grid = StreetGrid.new(_places["street_grid"])
+	data = _read("")
+	town = _read("_town")
+	_landmarks = _read("_places").get("landmarks", [])
+	if not town.is_empty():
+		_origin = MapOrigin.new(town["origin"])
 
 
 ## Whether there is anything special here.
@@ -34,16 +33,14 @@ func is_empty() -> bool:
 
 ## The real buildings there are models of.
 func landmarks() -> Array:
-	return _places.get("landmarks", [])
+	return _landmarks
 
 
-## The middle of a building on the map, given by latitude and longitude or by layout position.
+## The middle of a building on the map, given by latitude and longitude.
 func centre_of(building: Dictionary) -> Vector2:
-	if building.has("latitude"):
-		return _path.from_layout(
-				_grid.locate(building["latitude"], building["longitude"])
-		)
-	return _path.from_layout(Vector2(building["x"], building["y"]))
+	return _path.from_layout(
+			_origin.locate(building["latitude"], building["longitude"])
+	)
 
 
 ## A rectangle given by two opposite layout corners, as a rectangle on the map.
@@ -66,6 +63,14 @@ func lay_ground(ground_map: GroundMap, field: HeightField) -> void:
 			field.lower(place, area["drop"])
 	for lane: Dictionary in data.get("lanes", []):
 		_lay_lane(ground_map, lane)
+	if not town.is_empty():
+		TownGround.new(_path, ground_map).lay(town)
+
+
+## One of the circuit's scenery files, or nothing if it has none of that kind.
+func _read(ending: String) -> Dictionary:
+	var file: String = FOLDER.path_join(_path.definition.id + ending + ".json")
+	return JsonFile.read(file) if FileAccess.file_exists(file) else {}
 
 
 ## Streets across the whole map in both directions.

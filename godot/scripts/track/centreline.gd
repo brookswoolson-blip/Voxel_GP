@@ -6,6 +6,8 @@ extends RefCounted
 var points := PackedVector2Array()
 var heights := PackedFloat32Array()
 var banks := PackedFloat32Array()
+## 1 where the road is on a bridge, or empty where a circuit has none.
+var decks := PackedByteArray()
 var spacing: float = 1.0
 var smoothing: int = 0
 var sections: Array[TrackSection] = []

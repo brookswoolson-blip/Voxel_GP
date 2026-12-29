@@ -35,9 +35,12 @@ func build(material: Material) -> Node3D:
 	return root
 
 
-## A flat plain that carries on beyond the map's edges, a little below them.
+## A flat plain that carries on beyond the map's edges, below them and all other land.
 func build_outskirts(colour: Color) -> MeshInstance3D:
 	var total: float = 0.0
+	var lowest: float = INF
+	for height: float in _field.heights:
+		lowest = minf(lowest, height)
 	for node: int in HeightField.NODES:
 		total += _field.at(node, 0) + _field.at(node, HeightField.NODES)
 		total += _field.at(0, node) + _field.at(HeightField.NODES, node)
@@ -50,7 +53,7 @@ func build_outskirts(colour: Color) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = "Outskirts"
 	node.mesh = plain
-	node.position.y = total / (4 * HeightField.NODES) - 14.0
+	node.position.y = minf(total / (4 * HeightField.NODES) - 14.0, lowest - 1.0)
 	return node
 
 

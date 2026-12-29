@@ -55,10 +55,13 @@ func _fill_plot(column: int, row: int) -> void:
 	var distance: float = _circuit.ground.distance_at(spot)
 	if distance < CLEAR_DISTANCE or distance > FARTHEST:
 		return
-	if _ground_map.kind_at(spot) != GroundMap.Kind.MEADOW:
+	var ground: GroundMap.Kind = _ground_map.kind_at(spot)
+	if ground != GroundMap.Kind.MEADOW and ground != GroundMap.Kind.PARK:
 		return
 	var tall: float = MathUtils.hash_cell(row, column)
 	var base: Vector3 = MathUtils.to_world(spot, _circuit.ground.height_at(spot) - 1.0)
+	if chance < HOUSES_BELOW and ground == GroundMap.Kind.PARK:
+		return
 	if chance < HOUSES_BELOW:
 		var walls: Array = _materials.colours["house_walls"]
 		var colour: Color = JsonFile.to_colour(walls[column % walls.size()])

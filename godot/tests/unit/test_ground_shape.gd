@@ -30,12 +30,13 @@ func test_ramp_climbs_from_one_corner_to_the_other() -> void:
 	assert_eq(shape.height_at(Vector2(200.0, 200.0)), 8.0)
 
 
-func test_valley_has_two_banks() -> void:
-	var shape := GroundShape.new(
-			{ "type": "river_valley", "west": [-0.1, 0.0], "east": [0.2, 0.01] }
-	)
-	assert_almost_eq(shape.height_at(Vector2(-10.0, 0.0)), 1.0, 0.0001)
-	assert_almost_eq(shape.height_at(Vector2(10.0, 100.0)), 3.0, 0.0001)
+func test_surveyed_land() -> void:
+	var file: String = "res://data/terrain/dsm.json"
+	var shape := GroundShape.new({ "type": "surveyed", "file": file })
+	var hill: float = shape.height_at(Vector2(88.0, 768.0))
+	var river: float = shape.height_at(Vector2(640.0, 230.0))
+	# The survey has 5th and Crocker 28 metres above the river.
+	assert_almost_eq(hill - river, 28.0, 1.5)
 
 
 func test_points_are_blended() -> void:

@@ -34,15 +34,6 @@ func build() -> Node3D:
 	return root
 
 
-## The ground the buildings of a finished node cover, on the map.
-func footprints(root: Node3D) -> Array[Rect2]:
-	var places: Array[Rect2] = []
-	for node: MeshInstance3D in root.get_children():
-		var box: AABB = node.transform * node.mesh.get_aabb()
-		places.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
-	return places
-
-
 ## One building, turned to face its street, on the ground below its middle.
 func _place(landmark: Dictionary) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -50,5 +41,5 @@ func _place(landmark: Dictionary) -> MeshInstance3D:
 	node.mesh = load_mesh(landmark["model"])
 	var place: Vector2 = _plan.centre_of(landmark)
 	node.position = MathUtils.to_world(place, _circuit.ground.height_at(place))
-	node.rotation.y = landmark["quarter_turns"] * PI / 2.0
+	node.rotation.y = deg_to_rad(landmark["turn"])
 	return node

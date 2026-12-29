@@ -1,16 +1,19 @@
 class_name GroundShape
 extends RefCounted
-## The lie of the land at circuits whose heights are described rather than surveyed.
+## The lie of the land at circuits that describe it, by a survey or by a simple shape.
 ## Points are in the layout's own metres: x east, y north.
 
 var _data: Dictionary
 var _type: String
+var _survey: SurveyGrid
 
 
 ## Takes the description from the track file.
 func _init(data: Dictionary) -> void:
 	_data = data
 	_type = data.get("type", "")
+	if _type == "surveyed":
+		_survey = SurveyGrid.new(JsonFile.read(data["file"]))
 
 
 ## Whether the circuit describes its own ground.
@@ -27,9 +30,8 @@ func height_at(point: Vector2) -> float:
 			return _waves(point)
 		"ramp":
 			return _ramp(point)
-		"river_valley":
-			var bank: Array = _data["west"] if point.x < 0.0 else _data["east"]
-			return point.x * bank[0] + point.y * bank[1]
+		"surveyed":
+			return _survey.height_at(point)
 		"points":
 			return _blend_points(point)
 	return 0.0

@@ -17,6 +17,25 @@ func test_filling_and_painting() -> void:
 	assert_eq(map.texture().get_size(), Vector2.ONE * GroundMap.SIZE)
 
 
+func test_filling_an_outline() -> void:
+	var map := GroundMap.new()
+	var arrow: PackedVector2Array = [
+		Vector2(0, 0), Vector2(40, 0), Vector2(40, 40), Vector2(20, 10), Vector2(0, 40)
+	]
+	map.fill_outline(arrow, GroundMap.Kind.WATER)
+	assert_eq(map.kind_at(Vector2(3.0, 20.0)), GroundMap.Kind.WATER)
+	assert_eq(map.kind_at(Vector2(37.0, 20.0)), GroundMap.Kind.WATER)
+	assert_eq(map.kind_at(Vector2(20.0, 5.0)), GroundMap.Kind.WATER)
+	assert_eq(map.kind_at(Vector2(20.0, 20.0)), GroundMap.Kind.GRASS, "the notch")
+	assert_eq(map.kind_at(Vector2(-2.0, 20.0)), GroundMap.Kind.GRASS)
+	# Parts beyond the map are left out.
+	map.fill_outline(
+			[Vector2(1000, 1000), Vector2(3000, 1000), Vector2(3000, 3000)],
+			GroundMap.Kind.SAND
+	)
+	assert_eq(map.kind_at(Vector2(1023.0, 1010.0)), GroundMap.Kind.SAND)
+
+
 func test_gravel_lies_where_cars_find_it() -> void:
 	var surface: TrackSurface = Fixtures.circuit("ra").surface
 	var map := GroundMap.new()

@@ -60,16 +60,23 @@ func _add_scenery(plan: SceneryPlan, ground_map: GroundMap) -> void:
 		_root.add_child(
 				town.build().build("Town", _materials.building(), TownBuilder.SIGHT)
 		)
-	if plan.data.has("streets_x"):
-		var landmark_builder := LandmarkBuilder.new(_circuit, plan)
-		var landmarks: Node3D = landmark_builder.build()
-		_root.add_child(landmarks)
-		var city := CityBuilder.new(
-				_circuit, plan, landmark_builder.footprints(landmarks)
-		)
+	if not plan.town.is_empty():
+		_add_town(plan)
+	if plan.data.has("walls"):
+		var city := CityBuilder.new(_circuit, plan)
 		_root.add_child(city.build(_materials.building(), _materials.colour("podium")))
 		var suburb := SuburbBuilder.new(_circuit, plan, ground_map, _materials)
 		_root.add_child(suburb.build().build("Suburbs", painted, SuburbBuilder.SIGHT))
 	var trees: BoxField = ForestPlanter.new(_circuit, ground_map).plant()
 	if trees.count() > 0:
 		_root.add_child(trees.build("Trees", painted, ForestPlanter.SIGHT))
+
+
+## The landmarks, plain buildings and bridges of a real town.
+func _add_town(plan: SceneryPlan) -> void:
+	_root.add_child(LandmarkBuilder.new(_circuit, plan).build())
+	var outlines := OutlineBuilder.new(_circuit, plan.data["walls"])
+	_root.add_child(outlines.build(plan.town["buildings"], _materials.building()))
+	var tarmac: Color = JsonFile.to_colour(_materials.colours["ground"]["tarmac"])
+	var bridges := BridgeBuilder.new(_circuit, _materials.colour("wall"), tarmac)
+	_root.add_child(bridges.build(plan.town["bridges"], _materials.painted()))

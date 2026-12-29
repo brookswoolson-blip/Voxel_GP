@@ -43,4 +43,6 @@ and `tools/style/guide_rules.py`, and you can't finish until they are met.
 - `tools/legacy_export/` took the data and sounds out of the original page. It isn't needed to play.
 - `tools/des_moines/` turns SimCity 4 building models into `godot/assets/buildings/` (`convert.py`), finds
   where they stand from OpenStreetMap (`place.py`) and checks that they can be seen (`sightings.gd`).
+  `land.py` takes the land's true heights from a SimCity 4 region and `town.py` the streets, river and
+  plain buildings from OpenStreetMap. The layout of that circuit is metres east and north of one place.
   It isn't needed to play. Run it on a copy of the Plugins folder.

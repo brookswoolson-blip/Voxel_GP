@@ -30,17 +30,23 @@ func _init(surface: TrackSurface, line: PackedFloat32Array) -> void:
 
 ## The whole road.
 func build(material: Material) -> MeshInstance3D:
-	var half: float = _path.definition.half_width
-	var edge: float = half + SHOULDER
-	var sides: Array[float] = [-edge, -edge, -half, 0.0, half, edge, edge]
 	var rows: int = _path.count / POINTS_PER_ROW
 	for row: int in rows + 1:
-		_add_row(row * POINTS_PER_ROW if row < rows else _path.count, sides)
+		var number: int = row * POINTS_PER_ROW if row < rows else _path.count
+		_add_row(number, _sides_at(number % _path.count))
 	var node := MeshInstance3D.new()
 	node.name = "Road"
-	node.mesh = _to_mesh(rows, sides.size())
+	node.mesh = _to_mesh(rows, _sides_at(0).size())
 	node.mesh.surface_set_material(0, material)
 	return node
+
+
+## The side distances of the corners at a point: the road has no shoulders on a bridge.
+func _sides_at(index: int) -> Array[float]:
+	var half: float = _path.definition.half_width
+	var is_bridge: bool = _path.is_bridge(index)
+	var edge: float = half + (TrackSurface.WALL_THICKNESS if is_bridge else SHOULDER)
+	return [-edge, -edge, -half, 0.0, half, edge, edge]
 
 
 ## One row of corners across the road; the outermost pair hangs down as a skirt.

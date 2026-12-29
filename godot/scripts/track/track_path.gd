@@ -19,6 +19,8 @@ var headings := PackedFloat32Array()
 var curvatures := PackedFloat32Array()
 ## Rise per metre to the right.
 var banks := PackedFloat32Array()
+## 1 where the road is on a bridge, or empty where a circuit has none.
+var decks: PackedByteArray
 ## Unit vectors along and to the right of the track.
 var forwards := PackedVector2Array()
 var rights := PackedVector2Array()
@@ -45,6 +47,7 @@ func _init(track: TrackDefinition) -> void:
 	spacing = line.spacing
 	length = count * spacing
 	sections = line.sections
+	decks = line.decks
 	points = _centre(line.points)
 	heights = HeightProfile.build(line)
 	_measure_headings()
@@ -91,6 +94,11 @@ func road_height(position: Vector2, index: int) -> float:
 			away.dot(rights[index]), -definition.half_width, definition.half_width
 	)
 	return lerpf(heights[index], heights[next], share) + side * banks[index]
+
+
+## Whether the road is on a bridge at a centreline point.
+func is_bridge(index: int) -> bool:
+	return not decks.is_empty() and decks[index] == 1
 
 
 ## The name of the corner or straight at a centreline point.
