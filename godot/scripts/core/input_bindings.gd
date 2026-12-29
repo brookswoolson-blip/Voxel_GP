@@ -2,8 +2,7 @@ class_name InputBindings
 extends RefCounted
 ## Sets up the keys and controller buttons for driving and for the menus.
 
-const STEER_DEAD_ZONE = 0.12
-const PEDAL_DEAD_ZONE = 0.05
+const TUNING_PATH = "res://data/controller.json"
 const KEYS: Dictionary[StringName, Array] = {
 	&"accelerate": [KEY_UP, KEY_W],
 	&"brake": [KEY_DOWN, KEY_S],
@@ -29,6 +28,8 @@ const BUTTONS: Dictionary[StringName, JoyButton] = {
 	&"previous_track": JOY_BUTTON_LEFT_SHOULDER,
 }
 
+static var _tuning: Dictionary = {}
+
 
 ## Register every action. Safe to call more than once.
 static func register() -> void:
@@ -47,17 +48,23 @@ static func register() -> void:
 	_free_song_buttons()
 
 
+## The controller's dead zones and how quickly the camera answers. The dead zones of the sticks are
+## Microsoft's own for Xbox controllers: 7849 and 8689 out of 32767.
+static func tuning() -> Dictionary:
+	if _tuning.is_empty():
+		_tuning = JsonFile.read(TUNING_PATH)
+	return _tuning
+
+
 ## The driver's input now, from the controller or the keys.
 static func read_driver(gamepad: bool) -> DriverInput:
 	if gamepad:
+		var pedal: float = tuning()["pedal_dead_zone"]
+		var steer: float = tuning()["steer_dead_zone"]
 		return DriverInput.new(
-				past_dead_zone(
-						Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT), PEDAL_DEAD_ZONE
-				),
-				past_dead_zone(
-						Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT), PEDAL_DEAD_ZONE
-				),
-				past_dead_zone(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), STEER_DEAD_ZONE),
+				past_dead_zone(Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT), pedal),
+				past_dead_zone(Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT), pedal),
+				past_dead_zone(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), steer),
 				true
 		)
 	return DriverInput.new(
@@ -67,10 +74,28 @@ static func read_driver(gamepad: bool) -> DriverInput:
 	)
 
 
+## Where the right stick points now: right and down are positive, and the length is 0 to 1.
+static func read_look(gamepad: bool) -> Vector2:
+	if not gamepad:
+		return Vector2.ZERO
+	return past_round_dead_zone(
+			Vector2(
+					Input.get_joy_axis(0, JOY_AXIS_RIGHT_X),
+					Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+			),
+			tuning()["look_dead_zone"]
+	)
+
+
 ## An axis value with the slack round its middle taken out and the rest spread over the range.
 static func past_dead_zone(value: float, dead_zone: float) -> float:
 	var beyond: float = (absf(value) - dead_zone) / (1.0 - dead_zone)
 	return signf(value) * clampf(beyond, 0.0, 1.0)
+
+
+## Both axes of a stick with the slack taken out by how far it is pushed, whichever way.
+static func past_round_dead_zone(stick: Vector2, dead_zone: float) -> Vector2:
+	return stick.normalized() * past_dead_zone(stick.length(), dead_zone)
 
 
 ## Left and right on the D-pad change the song, so they no longer move through the menus.

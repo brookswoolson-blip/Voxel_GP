@@ -16,6 +16,7 @@ const CONTROLLER: Array[Array] = [
 	["RT", "Accelerate (analog)"],
 	["LT", "Brake (analog) · hold when stopped to reverse"],
 	["Left stick", "Steer (analog) · move in menus"],
+	["Right stick", "Look round the car in the chase view"],
 	["B", "Restart the race from the grid"],
 	["View", "Switch view: chase camera or cockpit"],
 	["Menu", "Start · pause · resume"],

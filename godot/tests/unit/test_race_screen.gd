@@ -33,6 +33,23 @@ func test_changing_the_view_is_remembered() -> void:
 	assert_true(_settings.cockpit_view)
 
 
+func test_the_right_stick_reaches_the_camera() -> void:
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = JOY_AXIS_RIGHT_X
+	motion.axis_value = 1.0
+	Input.parse_input_event(motion)
+	Input.flush_buffered_events()
+	_screen.is_gamepad = true
+	_screen._physics_process(1.0 / 120.0)
+	assert_gt(_screen._view.camera.look_stick.x, 0.9)
+	var release := motion.duplicate() as InputEventJoypadMotion
+	release.axis_value = 0.0
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
+	_screen._physics_process(1.0 / 120.0)
+	assert_eq(_screen._view.camera.look_stick, Vector2.ZERO)
+
+
 func test_a_finished_lap_can_be_the_best() -> void:
 	_race.timer.lap = 1
 	_race.timer.lap_time = 55.0
