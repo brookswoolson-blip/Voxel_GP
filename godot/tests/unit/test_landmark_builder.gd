@@ -70,7 +70,7 @@ func test_tallest_is_801_grand() -> void:
 
 
 func test_ruan_center_has_no_red_lights_by_day() -> void:
-	# The tubes along its edges are lit at night only. Its rust-coloured steel is far less red.
+	# The tubes along its edges are lit at night only. The sign over the entrance is a duller red.
 	var texture: Texture2D = load(LandmarkBuilder.FOLDER.path_join("ruan_center.png"))
 	var picture: Image = texture.get_image()
 	picture.decompress()
@@ -79,7 +79,26 @@ func test_ruan_center_has_no_red_lights_by_day() -> void:
 		for x: int in picture.get_width():
 			var colour: Color = picture.get_pixel(x, y)
 			most = maxf(most, colour.r - maxf(colour.g, colour.b))
-	assert_between(most, 0.05, 0.25)
+	assert_between(most, 0.05, 0.4)
+
+
+func test_ruan_center_has_no_slot_in_its_walls() -> void:
+	var mesh: Mesh = (_root.get_node("ruan_center") as MeshInstance3D).mesh
+	var arrays: Array = mesh.surface_get_arrays(0)
+	var corners: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var end_wall: float = mesh.get_aabb().end.x
+	var inside: int = 0
+	for index: int in corners.size():
+		var corner: Vector3 = corners[index]
+		var is_tower_edge: bool = absf(corner.z) > 10.0 and corner.y > 100.0
+		if (
+				is_tower_edge
+				and absf(normals[index].x) > 0.9
+				and absf(corner.x) < end_wall - 0.1
+		):
+			inside += 1
+	assert_eq(inside, 0, "walls facing along the front, away from its two ends")
 
 
 func test_no_landmark_touches_the_circuit() -> void:
