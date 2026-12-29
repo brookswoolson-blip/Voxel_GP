@@ -1,0 +1,69 @@
+{
+  "id": "p1",
+  "model": "p1",
+  "name": "P1",
+  "car_class": "S",
+  "pace": -13.9,
+  "max_mph": 217,
+  "skill": 0.99,
+  "paints": [
+    {"name": "Volcano Yellow", "colour": [230, 214, 30], "line_bias": -0.2},
+    {"name": "Volcano Orange", "colour": [240, 104, 20], "line_bias": 0.2}
+  ],
+  "shape": {
+    "length": 4.588,
+    "half_width": 1.04,
+    "height": 1.19,
+    "axles": [-1.376, 1.294],
+    "wheel_radius": 0.34,
+    "wheel_sides": [0.68, 0.98],
+    "contact_radius": 0.98,
+    "engine_at": -0.75
+  },
+  "physics": {
+    "curb_kg": 1490,
+    "power_hp": 903,
+    "torque_lbft": 664,
+    "top_mph": 217,
+    "tank_litres": 70,
+    "front_weight": 0.42,
+    "driven_wheels": "R",
+    "lateral_g": 1.1,
+    "abs": true,
+    "launch_factor": 0.506,
+    "drag_area": 0.66,
+    "limited": true
+  },
+  "gearbox": {
+    "ratios": [3.98, 2.61, 1.9, 1.48, 1.16, 0.91, 0.69],
+    "final_drive": 3.31,
+    "tyre_radius": 0.338,
+    "redline": 7700,
+    "power_peak_rpm": 7500,
+    "torque_peak_rpm": 4000,
+    "shift_time": 0,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v8ftt", "idle_rpm": 900},
+  "cockpit": {
+    "eye": [-0.4, 0.94],
+    "bonnet": 0,
+    "dash": [26, 26, 28],
+    "dash_top": [38, 38, 40],
+    "pillar": [18, 18, 20],
+    "binnacle": "rect",
+    "gauges": "lcd",
+    "face": [6, 8, 10],
+    "needle": [255, 140, 40],
+    "spokes": 3,
+    "rim": [22, 22, 24],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

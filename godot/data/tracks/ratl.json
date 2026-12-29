@@ -1,0 +1,75 @@
+{
+  "id": "ratl",
+  "name": "Road Atlanta",
+  "place": "Braselton, Georgia",
+  "country": "USA",
+  "region": "United States",
+  "info": "2.54 mi · 12 turns · clockwise",
+  "note": "Approximate Grand Prix layout built from published facts (2.54 mi, 12 turns, uphill Turn 1 to the Turn 2 crest, the Esses, slow Turn 7 onto the long downhill back straight, the 10A/10B chicane, downhill Turn 12, about 30 m of elevation change); not survey-exact.",
+  "theme": "forest",
+  "half_width": 6.5,
+  "street": false,
+  "oval": false,
+  "board_unit": "yd",
+  "rainy_days": 111,
+  "pit": {"side": 1, "start": -260, "end": 200},
+  "stands": [{"side": -1, "slope": 0.55, "start": -220, "end": 160}],
+  "ground": {
+    "type": "points",
+    "points": [
+      [0, 0, 8],
+      [400, 0, 18],
+      [660, -90, 30],
+      [830, -100, 26],
+      [910, -220, 18],
+      [1020, -260, 12],
+      [1130, -430, 10],
+      [1060, -640, 16],
+      [560, -680, 10],
+      [150, -650, 4],
+      [-180, -560, 0],
+      [-230, -600, 0],
+      [-330, -470, 8],
+      [-360, 0, 3],
+      [380, -330, 14],
+      [-600, -250, 6],
+      [1350, -200, 14]
+    ]
+  },
+  "layout": "polygon",
+  "scale": 1.086,
+  "corners": [
+    {"x": 0, "y": 0, "radius": 0, "name": "", "exit_name": "Front straight"},
+    {"x": 400, "y": 0, "radius": 120, "name": "Turn 1", "exit_name": "Turn 1"},
+    {"x": 660, "y": -90, "radius": 70, "name": "Turn 2", "exit_name": "Turn 2"},
+    {
+      "x": 830,
+      "y": -100,
+      "radius": 55,
+      "name": "Turns 3–5 · The Esses",
+      "exit_name": "Turns 3–5 · The Esses"
+    },
+    {
+      "x": 910,
+      "y": -220,
+      "radius": 55,
+      "name": "Turns 3–5 · The Esses",
+      "exit_name": "Turns 3–5 · The Esses"
+    },
+    {
+      "x": 1020,
+      "y": -260,
+      "radius": 50,
+      "name": "Turns 3–5 · The Esses",
+      "exit_name": "Turns 3–5 · The Esses"
+    },
+    {"x": 1130, "y": -430, "radius": 90, "name": "Turn 6", "exit_name": "Turn 6"},
+    {"x": 1060, "y": -640, "radius": 24, "name": "Turn 7", "exit_name": "Back straight"},
+    {"x": 560, "y": -680, "radius": 500, "name": "Turn 8", "exit_name": "Back straight"},
+    {"x": 150, "y": -650, "radius": 500, "name": "Turn 9", "exit_name": "Back straight"},
+    {"x": -180, "y": -560, "radius": 18, "name": "Turn 10A", "exit_name": "Turn 10A"},
+    {"x": -230, "y": -600, "radius": 18, "name": "Turn 10B", "exit_name": "Turn 10B"},
+    {"x": -330, "y": -470, "radius": 80, "name": "Turn 11", "exit_name": "Turn 11"},
+    {"x": -360, "y": 0, "radius": 105, "name": "Turn 12", "exit_name": "Front straight"}
+  ]
+}

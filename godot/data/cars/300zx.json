@@ -1,0 +1,69 @@
+{
+  "id": "300zx",
+  "model": "300zx",
+  "name": "300ZX",
+  "car_class": "A",
+  "pace": 10.8,
+  "max_mph": 148,
+  "skill": 0.97,
+  "paints": [
+    {"name": "Bronze", "colour": [150, 96, 52], "line_bias": -0.3},
+    {"name": "Teal", "colour": [20, 118, 122], "line_bias": 0.3}
+  ],
+  "shape": {
+    "length": 4.33,
+    "half_width": 0.92,
+    "height": 1.3,
+    "axles": [-1.105, 1.215],
+    "wheel_radius": 0.3,
+    "wheel_sides": [0.6, 0.84],
+    "contact_radius": 0.9,
+    "engine_at": 1.25
+  },
+  "physics": {
+    "curb_kg": 1375,
+    "power_hp": 200,
+    "torque_lbft": 227,
+    "top_mph": 148,
+    "tank_litres": 72,
+    "front_weight": 0.53,
+    "driven_wheels": "R",
+    "lateral_g": 0.82,
+    "abs": false,
+    "launch_factor": 0.889,
+    "drag_area": 0.658,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.35, 2.056, 1.376, 1, 0.752],
+    "final_drive": 3.54,
+    "tyre_radius": 0.31,
+    "redline": 6000,
+    "power_peak_rpm": 5200,
+    "torque_peak_rpm": 3600,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v6", "idle_rpm": 700},
+  "cockpit": {
+    "eye": [-0.25, 1.1],
+    "bonnet": 6,
+    "dash": [46, 42, 42],
+    "dash_top": [62, 58, 58],
+    "pillar": [28, 26, 26],
+    "binnacle": "rect",
+    "gauges": "lcd",
+    "face": [12, 12, 14],
+    "needle": [255, 140, 40],
+    "spokes": 3,
+    "rim": [30, 30, 32],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": true,
+    "start_button": false
+  }
+}

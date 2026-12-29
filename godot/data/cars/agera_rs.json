@@ -1,0 +1,69 @@
+{
+  "id": "agera_rs",
+  "model": "agera_rs",
+  "name": "Agera RS",
+  "car_class": "S",
+  "pace": -14.7,
+  "max_mph": 278,
+  "skill": 0.97,
+  "paints": [
+    {"name": "Arctic White", "colour": [238, 240, 240], "line_bias": 0.5},
+    {"name": "Sweet Mandarine", "colour": [244, 120, 24], "line_bias": -0.5}
+  ],
+  "shape": {
+    "length": 4.293,
+    "half_width": 1.03,
+    "height": 1.12,
+    "axles": [-1.447, 1.215],
+    "wheel_radius": 0.345,
+    "wheel_sides": [0.68, 0.97],
+    "contact_radius": 1,
+    "engine_at": -1
+  },
+  "physics": {
+    "curb_kg": 1395,
+    "power_hp": 1341,
+    "torque_lbft": 1011,
+    "top_mph": 277.9,
+    "tank_litres": 82,
+    "front_weight": 0.44,
+    "driven_wheels": "R",
+    "lateral_g": 1.1,
+    "abs": true,
+    "launch_factor": 0.341,
+    "drag_area": 0.719,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.13, 2.1, 1.52, 1.17, 0.94, 0.78, 0.68],
+    "final_drive": 3.364,
+    "tyre_radius": 0.3468,
+    "redline": 8250,
+    "power_peak_rpm": 7800,
+    "torque_peak_rpm": 4100,
+    "shift_time": 0,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v8ftt", "idle_rpm": 900},
+  "cockpit": {
+    "eye": [-0.4, 0.92],
+    "bonnet": 0,
+    "dash": [26, 26, 28],
+    "dash_top": [38, 38, 40],
+    "pillar": [18, 18, 20],
+    "binnacle": "rect",
+    "gauges": "lcd",
+    "face": [6, 8, 10],
+    "needle": [255, 160, 40],
+    "spokes": 3,
+    "rim": [22, 22, 24],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

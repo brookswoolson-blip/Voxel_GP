@@ -1,0 +1,11 @@
+{
+  "kind": "paddock",
+  "areas": [
+    {"cover": "meadow", "area": [-760, -3000, -700, 3000]},
+    {"cover": "tarmac", "area": [-753, -3000, -737, 3000]},
+    {"cover": "tarmac", "area": [-723, -3000, -707, 3000]},
+    {"cover": "tarmac", "area": [-460, -280, 260, -60]},
+    {"cover": "tarmac", "area": [-400, -320, 120, -300]}
+  ],
+  "lanes": [{"cover": "ballast", "width": 10, "from": [-1280, -1660], "to": [2000, 800]}]
+}

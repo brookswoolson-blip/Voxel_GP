@@ -1,0 +1,69 @@
+{
+  "id": "chiron",
+  "model": "chiron",
+  "name": "Chiron",
+  "car_class": "S",
+  "pace": -12.8,
+  "max_mph": 261,
+  "skill": 0.99,
+  "paints": [
+    {"name": "French Racing Blue", "colour": [36, 96, 186], "line_bias": -0.4},
+    {"name": "Atlantic Blue", "colour": [18, 36, 82], "line_bias": 0.4}
+  ],
+  "shape": {
+    "length": 4.544,
+    "half_width": 1.09,
+    "height": 1.212,
+    "axles": [-1.469, 1.242],
+    "wheel_radius": 0.35,
+    "wheel_sides": [0.7, 0.99],
+    "contact_radius": 1.02,
+    "engine_at": -1.05
+  },
+  "physics": {
+    "curb_kg": 1996,
+    "power_hp": 1479,
+    "torque_lbft": 1180,
+    "top_mph": 261,
+    "tank_litres": 100,
+    "front_weight": 0.43,
+    "driven_wheels": "A",
+    "lateral_g": 1,
+    "abs": true,
+    "launch_factor": 0.602,
+    "drag_area": 0.75,
+    "limited": true
+  },
+  "gearbox": {
+    "ratios": [10, 6, 4.5, 3.45, 2.8, 2.35, 2.14],
+    "final_drive": 0.95,
+    "tyre_radius": 0.3448,
+    "redline": 6750,
+    "power_peak_rpm": 6700,
+    "torque_peak_rpm": 2000,
+    "shift_time": 0,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "w16", "idle_rpm": 800},
+  "cockpit": {
+    "eye": [-0.4, 0.98],
+    "bonnet": 0,
+    "dash": [36, 32, 30],
+    "dash_top": [52, 46, 42],
+    "pillar": [22, 20, 20],
+    "binnacle": "tubes",
+    "gauges": "tubes",
+    "face": [12, 12, 14],
+    "needle": [255, 255, 255],
+    "spokes": 3,
+    "rim": [26, 24, 22],
+    "hub": "pad",
+    "trim": [176, 178, 184],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

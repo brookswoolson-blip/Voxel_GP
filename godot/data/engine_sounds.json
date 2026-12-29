@@ -1,0 +1,22 @@
+{
+  "loop_hz": 56.25,
+  "sounds": {
+    "i3": {"fires_per_rev": 1.5, "brightness": 12, "noise": 0.3, "electric": false, "level": 2.767},
+    "i4": {"fires_per_rev": 2, "brightness": 8, "noise": 0.22, "electric": false, "level": 2.612},
+    "i5": {"fires_per_rev": 2.5, "brightness": 7, "noise": 0.12, "electric": false, "level": 3.031},
+    "v6": {"fires_per_rev": 3, "brightness": 11, "noise": 0.28, "electric": false, "level": 2.693},
+    "v8x": {"fires_per_rev": 4, "brightness": 7.7, "noise": 0.22, "electric": false, "level": 2.693},
+    "v8ls": {"fires_per_rev": 4, "brightness": 8.6, "noise": 0.27, "electric": false, "level": 2.859},
+    "v8f": {"fires_per_rev": 4, "brightness": 9, "noise": 0.26, "electric": false, "level": 2.757},
+    "v10": {"fires_per_rev": 5, "brightness": 9, "noise": 0.26, "electric": false, "level": 2.793},
+    "v12": {"fires_per_rev": 6, "brightness": 13, "noise": 0.28, "electric": false, "level": 2.815},
+    "w16": {"fires_per_rev": 8, "brightness": 14, "noise": 0.24, "electric": false, "level": 2.981},
+    "rotary": {"fires_per_rev": 2, "brightness": 15.6, "noise": 0.36, "electric": false, "level": 3.746},
+    "ev": {"fires_per_rev": 8, "brightness": 30, "noise": 0.04, "electric": true, "level": 1.644},
+    "v8ftt": {"fires_per_rev": 4, "brightness": 6.4, "noise": 0.34, "electric": false, "level": 2.477},
+    "v6tt": {"fires_per_rev": 3, "brightness": 7.4, "noise": 0.36, "electric": false, "level": 2.452},
+    "v12tt": {"fires_per_rev": 6, "brightness": 9.2, "noise": 0.36, "electric": false, "level": 2.573},
+    "v8sc": {"fires_per_rev": 4, "brightness": 8.2, "noise": 0.22, "electric": false, "level": 2.79},
+    "evhp": {"fires_per_rev": 4, "brightness": 24, "noise": 0.07, "electric": true, "level": 2.536}
+  }
+}

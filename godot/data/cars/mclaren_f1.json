@@ -1,0 +1,69 @@
+{
+  "id": "mclaren_f1",
+  "model": "mclaren_f1",
+  "name": "McLaren F1",
+  "car_class": "S",
+  "pace": -4.4,
+  "max_mph": 240,
+  "skill": 0.97,
+  "paints": [
+    {"name": "Creighton Brown", "colour": [92, 58, 40], "line_bias": 0.2},
+    {"name": "Genesis Dark Blue", "colour": [24, 32, 64], "line_bias": -0.2}
+  ],
+  "shape": {
+    "length": 4.287,
+    "half_width": 0.96,
+    "height": 1.14,
+    "axles": [-1.4545, 1.2635],
+    "wheel_radius": 0.34,
+    "wheel_sides": [0.62, 0.895],
+    "contact_radius": 0.92,
+    "engine_at": -1
+  },
+  "physics": {
+    "curb_kg": 1260,
+    "power_hp": 618,
+    "torque_lbft": 479,
+    "top_mph": 240,
+    "tank_litres": 90,
+    "front_weight": 0.42,
+    "driven_wheels": "R",
+    "lateral_g": 0.9,
+    "abs": false,
+    "launch_factor": 0.73,
+    "drag_area": 0.5,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.23, 2.19, 1.71, 1.39, 1.16, 0.93],
+    "final_drive": 2.914,
+    "tyre_radius": 0.3469,
+    "redline": 8300,
+    "power_peak_rpm": 7400,
+    "torque_peak_rpm": 5600,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v12", "idle_rpm": 800},
+  "cockpit": {
+    "eye": [-0.45, 0.92],
+    "bonnet": 0,
+    "dash": [30, 30, 30],
+    "dash_top": [42, 42, 42],
+    "pillar": [20, 20, 20],
+    "binnacle": "rect",
+    "gauges": "cluster",
+    "face": [12, 12, 12],
+    "needle": [255, 140, 40],
+    "spokes": 3,
+    "rim": [22, 22, 22],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

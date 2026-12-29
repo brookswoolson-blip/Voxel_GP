@@ -1,0 +1,69 @@
+{
+  "id": "viper",
+  "model": "viper",
+  "name": "Viper",
+  "car_class": "S",
+  "pace": -8.2,
+  "max_mph": 206,
+  "skill": 0.97,
+  "paints": [
+    {"name": "Adrenaline Red", "colour": [190, 20, 28], "line_bias": 0.25},
+    {"name": "Competition Blue", "colour": [24, 64, 170], "line_bias": -0.25}
+  ],
+  "shape": {
+    "length": 4.46,
+    "half_width": 1.04,
+    "height": 1.25,
+    "axles": [-1.28, 1.23],
+    "wheel_radius": 0.335,
+    "wheel_sides": [0.6, 0.955],
+    "contact_radius": 0.97,
+    "engine_at": 1.1
+  },
+  "physics": {
+    "curb_kg": 1536,
+    "power_hp": 645,
+    "torque_lbft": 600,
+    "top_mph": 206,
+    "tank_litres": 60.6,
+    "front_weight": 0.496,
+    "driven_wheels": "R",
+    "lateral_g": 1.06,
+    "abs": true,
+    "launch_factor": 0.741,
+    "drag_area": 0.832,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [2.26, 1.58, 1.19, 1, 0.77, 0.63],
+    "final_drive": 3.55,
+    "tyre_radius": 0.3374,
+    "redline": 6400,
+    "power_peak_rpm": 6200,
+    "torque_peak_rpm": 5000,
+    "shift_time": 0.2,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v10", "idle_rpm": 650},
+  "cockpit": {
+    "eye": [-0.45, 1.04],
+    "bonnet": 8,
+    "dash": [30, 30, 32],
+    "dash_top": [44, 44, 46],
+    "pillar": [22, 22, 24],
+    "binnacle": "round",
+    "gauges": "twin",
+    "face": [10, 10, 12],
+    "needle": [255, 140, 40],
+    "spokes": 3,
+    "rim": [26, 26, 28],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

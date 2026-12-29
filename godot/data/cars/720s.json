@@ -1,0 +1,69 @@
+{
+  "id": "720s",
+  "model": "720s",
+  "name": "720S",
+  "car_class": "S",
+  "pace": -10.6,
+  "max_mph": 212,
+  "skill": 0.99,
+  "paints": [
+    {"name": "Azores", "colour": [232, 92, 20], "line_bias": -0.1},
+    {"name": "Glacier White", "colour": [236, 238, 236], "line_bias": 0.1}
+  ],
+  "shape": {
+    "length": 4.54,
+    "half_width": 1.06,
+    "height": 1.2,
+    "axles": [-1.38, 1.29],
+    "wheel_radius": 0.335,
+    "wheel_sides": [0.66, 0.965],
+    "contact_radius": 0.97,
+    "engine_at": -1.1
+  },
+  "physics": {
+    "curb_kg": 1419,
+    "power_hp": 710,
+    "torque_lbft": 568,
+    "top_mph": 212,
+    "tank_litres": 72,
+    "front_weight": 0.42,
+    "driven_wheels": "R",
+    "lateral_g": 1.04,
+    "abs": true,
+    "launch_factor": 0.548,
+    "drag_area": 0.84,
+    "limited": false
+  },
+  "gearbox": {
+    "ratios": [3.98, 2.61, 1.91, 1.48, 1.16, 0.91, 0.69],
+    "final_drive": 3.3,
+    "tyre_radius": 0.3351,
+    "redline": 8350,
+    "power_peak_rpm": 7500,
+    "torque_peak_rpm": 5500,
+    "shift_time": 0,
+    "electric": false,
+    "battery_kwh": 24
+  },
+  "engine": {"sound": "v8ftt", "idle_rpm": 900},
+  "cockpit": {
+    "eye": [-0.4, 0.98],
+    "bonnet": 0,
+    "dash": [28, 28, 30],
+    "dash_top": [40, 40, 42],
+    "pillar": [20, 20, 22],
+    "binnacle": "rect",
+    "gauges": "lcd",
+    "face": [6, 8, 10],
+    "needle": [255, 140, 40],
+    "spokes": 3,
+    "rim": [24, 24, 26],
+    "hub": "pad",
+    "trim": [70, 70, 74],
+    "thin_rim": false,
+    "wide_tunnel": false,
+    "round_vents": false,
+    "one_colour": false,
+    "start_button": false
+  }
+}

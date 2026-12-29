@@ -1,0 +1,23 @@
+{
+  "voxel_size": 0.0425,
+  "names": [
+    "body",
+    "trim",
+    "seam",
+    "blk",
+    "vent",
+    "gl",
+    "tyre",
+    "rim",
+    "rimd",
+    "hub",
+    "tail",
+    "tailr",
+    "amber",
+    "plate",
+    "lamp",
+    "chrome",
+    "rimb",
+    "top"
+  ]
+}

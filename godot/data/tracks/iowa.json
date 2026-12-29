@@ -1,0 +1,31 @@
+{
+  "id": "iowa",
+  "name": "Iowa Speedway",
+  "place": "Newton, Iowa",
+  "country": "USA",
+  "region": "United States",
+  "info": "0.875 mi D-oval · banked 10–14°",
+  "note": "D-shaped oval built to the official 7/8 mile, with 10° frontstretch, 13° turns and 4° backstretch banking.",
+  "theme": "farm",
+  "half_width": 9,
+  "street": false,
+  "oval": true,
+  "board_unit": "",
+  "rainy_days": 85,
+  "pit": {"side": -1, "start": -250, "end": 190},
+  "stands": [
+    {"side": 1, "slope": 0.95, "start": -240, "end": 240},
+    {"side": 1, "slope": 0.45, "from_share": 0.33, "to_share": 0.55}
+  ],
+  "layout": "segments",
+  "length": 1408,
+  "segments": [
+    {"type": "arc", "degrees": -12.5, "radius": 580, "name": "Frontstretch", "end_height": 0, "bank": 10},
+    {"type": "arc", "degrees": -77.5, "radius": 90, "name": "Turn 1", "end_height": 0, "bank": 13},
+    {"type": "arc", "degrees": -77.5, "radius": 90, "name": "Turn 2", "end_height": 0, "bank": 13},
+    {"type": "straight", "length": 415, "name": "Backstretch", "end_height": 0, "bank": 4},
+    {"type": "arc", "degrees": -77.5, "radius": 90, "name": "Turn 3", "end_height": 0, "bank": 13},
+    {"type": "arc", "degrees": -77.5, "radius": 90, "name": "Turn 4", "end_height": 0, "bank": 13},
+    {"type": "arc", "degrees": -12.5, "radius": 580, "name": "Frontstretch", "end_height": 0, "bank": 10}
+  ]
+}
