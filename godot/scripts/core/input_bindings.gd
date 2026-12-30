@@ -48,8 +48,8 @@ static func register() -> void:
 	_free_song_buttons()
 
 
-## The controller's dead zones and how quickly the camera answers. The dead zones of the sticks are
-## Microsoft's own for Xbox controllers: 7849 and 8689 out of 32767.
+## The controller's dead zones, how gently it steers and how quickly the camera answers. The dead
+## zones of the sticks are Microsoft's own for Xbox controllers: 7849 and 8689 out of 32767.
 static func tuning() -> Dictionary:
 	if _tuning.is_empty():
 		_tuning = JsonFile.read(TUNING_PATH)
@@ -64,7 +64,10 @@ static func read_driver(gamepad: bool) -> DriverInput:
 		return DriverInput.new(
 				past_dead_zone(Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT), pedal),
 				past_dead_zone(Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT), pedal),
-				past_dead_zone(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), steer),
+				soften(
+						past_dead_zone(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), steer),
+						tuning()["steer_softness"]
+				),
 				true
 		)
 	return DriverInput.new(
@@ -91,6 +94,12 @@ static func read_look(gamepad: bool) -> Vector2:
 static func past_dead_zone(value: float, dead_zone: float) -> float:
 	var beyond: float = (absf(value) - dead_zone) / (1.0 - dead_zone)
 	return signf(value) * clampf(beyond, 0.0, 1.0)
+
+
+## An axis value made gentler near the middle, with full still full. A softness of 0 changes
+## nothing; 0.4 makes the first movement count for 40% less.
+static func soften(value: float, softness: float) -> float:
+	return lerpf(value, value * value * value, softness)
 
 
 ## Both axes of a stick with the slack taken out by how far it is pushed, whichever way.

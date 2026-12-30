@@ -1,5 +1,6 @@
 {
   "steer_dead_zone": 0.2395,
+  "steer_softness": 0.4,
   "look_dead_zone": 0.2652,
   "pedal_dead_zone": 0.05,
   "look_limit_degrees": 179.0,
