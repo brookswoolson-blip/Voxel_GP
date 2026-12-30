@@ -9,6 +9,8 @@ var title: String
 var is_tyre_model: bool
 ## Grip multiplier, on top of the car's own.
 var grip: float
+## Arcade: how far over the limit, as a share of it, a turn makes the tyres slide fully.
+var full_slip_over: float
 ## How sharply a tyre's grip falls away past its limit.
 var slide_shape: float
 var weight_transfer: float
@@ -36,6 +38,7 @@ func _init(model_id: String, data: Dictionary) -> void:
 	title = data["title"]
 	is_tyre_model = data["tyre_model"]
 	grip = data["grip"]
+	full_slip_over = data.get("full_slip_over", 1.0)
 	slide_shape = data.get("slide_shape", 1.0)
 	weight_transfer = data.get("weight_transfer", 0.0)
 	abs_always = data.get("abs", "") == "always"

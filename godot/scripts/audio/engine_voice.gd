@@ -18,6 +18,7 @@ var _noise := AudioStreamPlayer.new()
 var _squeal := AudioStreamPlayer.new()
 var _kind: String = ""
 var _volume: float = 0.0
+var _squeal_volume: float = 0.0
 
 
 ## Builds the sound bus with the filter and panner of voice `number`.
@@ -54,14 +55,17 @@ func play_tone(tone: EngineTone, delta: float) -> void:
 	_panner.pan = lerpf(_panner.pan, tone.pan, share)
 	_tone.volume_db = linear_to_db(maxf(_volume, SILENCE))
 	_noise.volume_db = linear_to_db(maxf(_volume * tone.noise_volume, SILENCE))
-	_squeal.volume_db = linear_to_db(maxf(_volume * tone.squeal_volume, SILENCE))
-	_squeal.pitch_scale = 0.78 + 0.44 * sqrt(tone.squeal_volume)
+	_squeal_volume = lerpf(_squeal_volume, tone.squeal_volume, share)
+	_squeal.volume_db = linear_to_db(maxf(_volume * _squeal_volume, SILENCE))
+	_squeal.pitch_scale = lerpf(_squeal.pitch_scale, tone.squeal_pitch, share)
 
 
 ## Change to another kind of engine, from silence.
 func _start(tone: EngineTone) -> void:
 	_kind = tone.kind
 	_volume = 0.0
+	_squeal_volume = 0.0
+	_squeal.pitch_scale = tone.squeal_pitch
 	_tone.stream = SoundBus.looping(ENGINES.path_join(tone.kind + ".wav"))
 	_tone.pitch_scale = tone.pitch
 	for player: AudioStreamPlayer in [_tone, _noise, _squeal]:

@@ -33,6 +33,21 @@ func test_doppler() -> void:
 	assert_almost_eq(closing.pitch / still.pitch, 343.0 / 303.0, 0.01)
 
 
+func test_the_squeal_starts_faintly_and_grows() -> void:
+	assert_eq(_squeal_at(0.0), 0.0, "silent while the tyres hold")
+	var full: float = _squeal_at(1.0)
+	assert_almost_eq(full, 1.27, 0.001, "as loud as ever in a full slide")
+	assert_lt(linear_to_db(_squeal_at(0.1) / full), -50.0, "a slight slide is faint")
+	assert_between(linear_to_db(_squeal_at(0.5) / full), -20.0, -15.0, "half a slide")
+
+
+func test_the_squeal_rises_in_pitch() -> void:
+	var car: CarState = Fixtures.car("fiero_v8")
+	var gripping := EngineTone.new(car)
+	car.slip = 1.0
+	assert_gt(EngineTone.new(car).squeal_pitch, gripping.squeal_pitch)
+
+
 func test_every_car_has_a_sound() -> void:
 	for spec: CarSpec in Fixtures.cars().cars:
 		assert_true(EngineTone.sounds().has(spec.engine_sound), spec.id)
@@ -56,6 +71,12 @@ func _tone_at(rpm: float) -> EngineTone:
 	var car: CarState = Fixtures.car("fiero_v8")
 	car.rpm = rpm
 	return EngineTone.new(car)
+
+
+func _squeal_at(slip: float) -> float:
+	var car: CarState = Fixtures.car("fiero_v8")
+	car.slip = slip
+	return EngineTone.new(car).squeal_volume
 
 
 func _from_afar(place: Vector2, moving: Vector2) -> EngineTone:

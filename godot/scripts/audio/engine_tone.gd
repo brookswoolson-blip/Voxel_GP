@@ -17,7 +17,9 @@ var kind: String
 var pitch: float = 1.0
 var volume: float = 0.0
 var noise_volume: float = 0.0
+## Loudness of the tyres, compared with the engine.
 var squeal_volume: float = 0.0
+var squeal_pitch: float = 1.0
 ## Frequencies above this are cut off.
 var cutoff: float = LEAST_CUTOFF
 ## From -1, left, to 1, right.
@@ -69,8 +71,16 @@ func _init(car: CarState) -> void:
 	if kind == "rotary":
 		cutoff *= 0.8 + 0.9 * revs
 	noise_volume = float(sound["noise"]) * (0.4 + 0.8 * throttle)
-	squeal_volume = car.slip * car.slip * 1.27
+	_listen_to_tyres(car.slip)
 	_finish(sound["level"])
+
+
+## The squeal of sliding tyres. The curve keeps a small slide faint, so that the squeal has room to
+## grow as the tyres slide more.
+func _listen_to_tyres(slip: float) -> void:
+	var squeal: Dictionary = _data["squeal"]
+	squeal_volume = float(squeal["volume"]) * pow(slip, float(squeal["curve"]))
+	squeal_pitch = float(squeal["lowest_pitch"]) + float(squeal["pitch_rise"]) * slip
 
 
 ## Turn the frequency into a playback speed. The loops hold a quarter of the firing frequency.

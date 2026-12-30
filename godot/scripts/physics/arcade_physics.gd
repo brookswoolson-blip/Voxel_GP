@@ -7,11 +7,13 @@ const SPIN_TIME = 1.3
 const REVERSE_SPEED = 9.0
 
 var _grip: float
+var _full_slip_over: float
 
 
-## Takes the grip from the handling settings.
+## Takes the grip and the range of the slide from the handling settings.
 func _init(handling: HandlingModel) -> void:
 	_grip = handling.grip
+	_full_slip_over = handling.full_slip_over
 
 
 ## Move a car's speed and heading on by one tick. slope is the climb ahead, bank the rise to the
@@ -123,7 +125,10 @@ func _measure_slip(
 	var slip: float = 0.0
 	var pace: float = absf(next)
 	if pace > 8.0:
-		slip = clampf(over / 0.7, 0.0, 1.0) * clampf((pace - 8.0) / 10.0, 0.0, 1.0)
+		slip = (
+				clampf(over / _full_slip_over, 0.0, 1.0)
+				* clampf((pace - 8.0) / 10.0, 0.0, 1.0)
+		)
 	var driven_weight: float = 1.0 - car.spec.front_weight
 	if car.spec.front_drive >= 1.0:
 		driven_weight = car.spec.front_weight
