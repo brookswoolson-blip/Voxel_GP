@@ -1,5 +1,5 @@
 {
-  "arcade": {"title": "Arcade", "tyre_model": false, "grip": 1.15},
+  "arcade": {"title": "Arcade", "tyre_model": false, "grip": 1.15, "full_slip_over": 2.0},
   "simcade": {
     "title": "Simcade",
     "tyre_model": true,

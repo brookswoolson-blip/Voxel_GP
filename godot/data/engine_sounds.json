@@ -1,5 +1,6 @@
 {
   "loop_hz": 56.25,
+  "squeal": {"volume": 1.27, "curve": 3.0, "lowest_pitch": 0.78, "pitch_rise": 0.5},
   "sounds": {
     "i3": {"fires_per_rev": 1.5, "brightness": 12, "noise": 0.3, "electric": false, "level": 2.767},
     "i4": {"fires_per_rev": 2, "brightness": 8, "noise": 0.22, "electric": false, "level": 2.612},

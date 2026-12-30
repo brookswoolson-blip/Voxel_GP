@@ -40,6 +40,21 @@ func test_the_pitch_follows() -> void:
 	)
 
 
+func test_the_squeal_swells_rather_than_jumps() -> void:
+	var car: CarState = Fixtures.car("miata")
+	var squeal: AudioStreamPlayer = _voice.get_child(2)
+	for _frame: int in 60:
+		_voice.play_tone(EngineTone.new(car), 0.016)
+	var before: float = squeal.volume_db
+	car.slip = 1.0
+	_voice.play_tone(EngineTone.new(car), 0.016)
+	var first: float = squeal.volume_db
+	for _frame: int in 60:
+		_voice.play_tone(EngineTone.new(car), 0.016)
+	assert_gt(first, before)
+	assert_lt(first, squeal.volume_db - 6.0, "well short of full after one frame")
+
+
 func test_performance_of_a_frame() -> void:
 	var tone := EngineTone.new(Fixtures.car("miata"))
 	var work: Callable = func() -> void:
